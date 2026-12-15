@@ -22,3 +22,5 @@ Thumbs.db
 .vercel/
 .vercel
 .env*
+.aeris-cloud.env
+firmware/src/cloud_config.h

@@ -2,7 +2,7 @@
 
 **Movement, translated from Wi-Fi.** Aeris is an experimental Wi-Fi sensing project that records channel state information (CSI) using an ESP32, then classifies recorded or live CSI with a shared 1D convolutional neural network.
 
-**Public site:** [getaeris.vercel.app](https://getaeris.vercel.app) · Vercel hosts the public web pages; live ESP32 sensing still needs a local USB-connected host.
+**Public site:** [getaeris.vercel.app](https://getaeris.vercel.app) · Vercel serves the web pages. Local USB sensing remains available; an optional Render backend supports authenticated cloud inference.
 
 > **Research prototype:** The current model recognizes only the five activities represented in its recordings: Quiet, Walking, Clapping, Squatting, and Jumping. Accuracy can vary across rooms, people, and hardware setups. Aeris does not identify people or determine exact positions.
 
@@ -47,7 +47,9 @@ The Simulation animation is illustrative. Training and evaluation use the record
 
 ## Hosting
 
-The public Vercel site hosts Aeris's static landing and project information pages. **Live sensing and the Simulation Lab require the Python host**, since it reads local recordings and accesses the ESP32's USB serial port. A Vercel serverless deployment cannot access USB devices attached to your PC. Run `python live.py` locally to use those features.
+The Vercel frontend can route live inference requests to the Python service defined in [`render.yaml`](render.yaml). The Render service uses HTTPS CSI batches and a private dashboard session; use the local key in `.aeris-cloud.env` to sign in. The ESP32 cloud settings belong in the ignored `firmware/src/cloud_config.h`, never in Git.
+
+Render's free service can sleep while idle and uses temporary storage. **Recording CSI and training the Simulation Lab stay on the local Python host** so datasets and trained models remain available. Cloud room calibration may need to be repeated after a service restart. A Vercel serverless function cannot access a USB device attached to your PC.
 
 ## Project layout
 

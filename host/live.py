@@ -3,8 +3,9 @@
   python live.py --demo                   no hardware: simulated ESP32 + synthetic signal, for testing the software
   python live.py --model models/mlp.json  choose a trained model (default: the first one found in models/)
 Open http://localhost:8000"""
-import argparse, csv, glob, json, os, queue, re, socket, threading, time
+import argparse, csv, glob, hashlib, hmac, json, os, queue, re, secrets, socket, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.cookies import SimpleCookie
 import numpy as np
 from aeris.config import CLASSES, SLUGS, STARTER_CLASSES, FS, WIN, SMOOTH, MIN_CONFIDENCE, USE, BAUD
 from aeris.preprocess import select, hampel, features, deep_input
@@ -15,7 +16,8 @@ from aeris.train import confidence_decision, vote_probabilities
 HERE = os.path.dirname(os.path.abspath(__file__))
 subs, FQ, INFO = [], queue.Queue(3000), {}
 S = dict(usb=False, port="", wifi=False, ssid="", channel=0, rate=0, internet=False, calibrated=False, calib=0.0,
-         calib_run=False, calib_frames=0, calib_error="", power=False, model="", demo=False, untrained=True, recording=False)
+         calib_run=False, calib_frames=0, calib_error="", power=False, model="", demo=False, cloud=False,
+         device_online=False, untrained=True, recording=False)
 CALIBRATION_SECONDS = 20
 CALIBRATION_FRAMES = CALIBRATION_SECONDS * FS
 CALIBRATION_TIMEOUT_SECONDS = 45
@@ -24,6 +26,14 @@ NETS, NETS_DONE, WIFI_EVT, READY_EVT = [], threading.Event(), threading.Event(),
 SCAN_LOCK = threading.Lock()
 NETS_ERROR = ""
 WIFI_ERROR = ""
+CLOUD_LOCK = threading.Lock()
+CLOUD_LAST_SEEN = 0.0
+CLOUD_FRAME_TIMES = []
+CLOUD_ONLINE_SECONDS = 12
+CLOUD_MAX_BATCH_FRAMES = 100
+CLOUD_MAX_BODY_BYTES = 128 * 1024
+DASHBOARD_SESSION_SECONDS = 12 * 60 * 60
+DASHBOARD_COOKIE_NAME = "aeris_session"
 
 
 def _parse_net_line(line):
@@ -48,6 +58,71 @@ def publish(d):
     for q in list(subs):
         try: q.put_nowait(s)
         except queue.Full: pass
+
+
+def parse_csi_batch(payload):
+    if not isinstance(payload, dict) or not isinstance(payload.get("frames"), list):
+        raise ValueError("Expected a JSON object with a frames array.")
+    frames = payload["frames"]
+    if not 1 <= len(frames) <= CLOUD_MAX_BATCH_FRAMES:
+        raise ValueError(f"Send between 1 and {CLOUD_MAX_BATCH_FRAMES} CSI frames per batch.")
+    parsed = []
+    for index, frame in enumerate(frames):
+        if not isinstance(frame, dict):
+            raise ValueError(f"Frame {index} must be an object.")
+        ms, rssi, amplitudes = frame.get("ms"), frame.get("rssi"), frame.get("amplitudes")
+        if isinstance(ms, bool) or not isinstance(ms, int) or ms < 0:
+            raise ValueError(f"Frame {index} has an invalid timestamp.")
+        if isinstance(rssi, bool) or not isinstance(rssi, int) or not -127 <= rssi <= 0:
+            raise ValueError(f"Frame {index} has an invalid RSSI.")
+        if not isinstance(amplitudes, list) or len(amplitudes) != 64:
+            raise ValueError(f"Frame {index} must contain exactly 64 CSI amplitudes.")
+        if any(isinstance(value, bool) or not isinstance(value, (int, float))
+               or not np.isfinite(value) or not 0 <= value <= 255 for value in amplitudes):
+            raise ValueError(f"Frame {index} contains an invalid CSI amplitude.")
+        parsed.append((ms, rssi, np.asarray(amplitudes, dtype=np.float32)))
+    return parsed
+
+
+def cloud_device_state():
+    global CLOUD_FRAME_TIMES
+    now = time.monotonic()
+    with CLOUD_LOCK:
+        online = bool(S["cloud"] and CLOUD_LAST_SEEN and now - CLOUD_LAST_SEEN < CLOUD_ONLINE_SECONDS)
+        CLOUD_FRAME_TIMES = [stamp for stamp in CLOUD_FRAME_TIMES if now - stamp < 1]
+        S.update(device_online=online, wifi=online, rate=len(CLOUD_FRAME_TIMES) if online else 0)
+    return online
+
+
+def device_ready():
+    return S["wifi"] and (S["usb"] or (S["cloud"] and S.get("device_online", False)))
+
+
+def dashboard_session_value(token):
+    issued = str(int(time.time()))
+    nonce = secrets.token_urlsafe(18)
+    payload = issued + "." + nonce
+    signature = hmac.new(token.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return payload + "." + signature
+
+
+def dashboard_session_valid(cookie_header):
+    token = os.environ.get("AERIS_DASHBOARD_TOKEN", "")
+    if not token:
+        return False
+    try:
+        cookies = SimpleCookie()
+        cookies.load(cookie_header or "")
+        value = cookies[DASHBOARD_COOKIE_NAME].value
+        issued, nonce, signature = value.split(".", 2)
+        age = time.time() - int(issued)
+        if age < 0 or age >= DASHBOARD_SESSION_SECONDS or not nonce:
+            return False
+    except (KeyError, TypeError, ValueError):
+        return False
+    payload = issued + "." + nonce
+    expected = hmac.new(token.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(signature, expected)
 
 
 RECORD_LABELS = STARTER_CLASSES
@@ -416,25 +491,49 @@ def internet():
 class H(BaseHTTPRequestHandler):
     esp, room, clf, lab = None, None, None, None
     def log_message(s, *a): pass
-    def js(s, d, code=200):
-        b = json.dumps(d).encode(); s.send_response(code); s.send_header("Content-Type", "application/json"); s.end_headers(); s.wfile.write(b)
+    def cors(s):
+        origin = s.headers.get("Origin")
+        allowed = {value.strip() for value in os.environ.get(
+            "AERIS_CORS_ORIGINS", "https://getaeris.vercel.app").split(",") if value.strip()}
+        if origin in allowed:
+            s.send_header("Access-Control-Allow-Origin", origin)
+            s.send_header("Vary", "Origin")
+    def js(s, d, code=200, headers=None):
+        b = json.dumps(d).encode(); s.send_response(code); s.send_header("Content-Type", "application/json")
+        s.cors()
+        if headers:
+            for name, value in headers:
+                s.send_header(name, value)
+        s.end_headers(); s.wfile.write(b)
     def body(s):
         n = int(s.headers.get("Content-Length", 0)); return json.loads(s.rfile.read(n) or b"{}") if n else {}
 
     def do_GET(s):
         p = s.path.split("?")[0]
-        if p == "/events":
+        if S["cloud"] and p != "/healthz" and (p.startswith("/api/") or p == "/events") \
+                and not dashboard_session_valid(s.headers.get("Cookie", "")):
+            return s.js(dict(ok=False, error="Dashboard sign-in required."), 401)
+        if p == "/healthz":
+            s.js(dict(ok=True))
+        elif p == "/events":
             q = queue.Queue(50); subs.append(q)
-            s.send_response(200); s.send_header("Content-Type", "text/event-stream"); s.send_header("Cache-Control", "no-cache"); s.end_headers()
+            s.send_response(200); s.send_header("Content-Type", "text/event-stream"); s.send_header("Cache-Control", "no-cache")
+            s.cors(); s.end_headers()
             try:
                 while True: s.wfile.write(q.get().encode()); s.wfile.flush()
             except Exception: pass
             finally: subs.remove(q)
         elif p == "/api/state":
-            S["internet"] = True if S["demo"] else internet(); s.js({**S, **REC.status(), "nf": H.room.nf})
+            if S["cloud"]: cloud_device_state()
+            S["internet"] = True if S["demo"] or S["cloud"] else internet()
+            s.js({**S, **REC.status(), "nf": H.room.nf})
         elif p == "/api/record/state":
-            s.js({**REC.status(), "usb": S["usb"], "wifi": S["wifi"], "rate": S["rate"], "demo": S["demo"]})
+            if S["cloud"]: cloud_device_state()
+            s.js({**REC.status(), "usb": S["usb"], "wifi": S["wifi"], "rate": S["rate"],
+                  "cloud": S["cloud"], "device_online": S["device_online"], "demo": S["demo"]})
         elif p == "/api/lab/state":
+            if S["cloud"]:
+                return s.js(dict(error="Training and simulation require the local CSI dataset; use the desktop host."), 503)
             if H.lab is None: return s.js(dict(error="The Neural Network Lab is not available."), 503)
             s.js(H.lab.status())
         elif p == "/api/info": s.js(INFO)
@@ -446,6 +545,7 @@ class H(BaseHTTPRequestHandler):
             except OSError:
                 s.send_error(404)
         elif p == "/api/ports":
+            if S["cloud"]: return s.js([])
             if S["demo"]: return s.js([dict(port="DEMO", desc="Simulated ESP32", esp=True)])
             try:
                 from serial.tools import list_ports
@@ -466,10 +566,68 @@ class H(BaseHTTPRequestHandler):
         else:
             s.send_error(404)
 
+    def do_OPTIONS(s):
+        s.send_response(204)
+        s.cors()
+        s.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        s.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+        s.send_header("Access-Control-Max-Age", "600")
+        s.end_headers()
+
     def do_POST(s):
         global CALIBRATION_START, NETS_ERROR
-        p, b = s.path, s.body()
+        p = s.path.split("?")[0]
+        if p == "/api/csi":
+            if not S["cloud"]:
+                return s.js(dict(ok=False, error="Cloud CSI ingest is disabled."), 404)
+            configured_token = os.environ.get("AERIS_INGEST_TOKEN", "")
+            if not configured_token:
+                return s.js(dict(ok=False, error="Cloud CSI ingest is not configured."), 503)
+            if not hmac.compare_digest(s.headers.get("Authorization", ""), "Bearer " + configured_token):
+                return s.js(dict(ok=False, error="Unauthorized."), 401)
+            try:
+                length = int(s.headers.get("Content-Length", "0"))
+            except ValueError:
+                return s.js(dict(ok=False, error="Invalid Content-Length."), 400)
+            if length <= 0 or length > CLOUD_MAX_BODY_BYTES:
+                return s.js(dict(ok=False, error="CSI batch is empty or too large."), 413)
+            try:
+                payload = json.loads(s.rfile.read(length))
+                frames = parse_csi_batch(payload)
+            except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
+                return s.js(dict(ok=False, error=str(exc)), 400)
+            now = time.monotonic()
+            with CLOUD_LOCK:
+                global CLOUD_LAST_SEEN
+                CLOUD_LAST_SEEN = now
+                CLOUD_FRAME_TIMES.extend([now] * len(frames))
+                S.update(device_online=True, wifi=True)
+            dropped = 0
+            for ms, rssi, amplitudes in frames:
+                REC.add(ms, rssi, amplitudes)
+                try:
+                    FQ.put_nowait((amplitudes, None, now))
+                except queue.Full:
+                    dropped += 1
+            S["rate"] = max(0, len(CLOUD_FRAME_TIMES))
+            return s.js(dict(ok=True, received=len(frames), accepted=len(frames) - dropped, dropped=dropped))
+        if p == "/api/auth":
+            b = s.body()
+            configured_token = os.environ.get("AERIS_DASHBOARD_TOKEN", "")
+            supplied_token = b.get("token") if isinstance(b, dict) else None
+            if not configured_token:
+                return s.js(dict(ok=False, error="Dashboard sign-in is not configured."), 503)
+            if not isinstance(supplied_token, str) or not hmac.compare_digest(supplied_token, configured_token):
+                return s.js(dict(ok=False, error="Invalid dashboard access key."), 401)
+            cookie = (f"{DASHBOARD_COOKIE_NAME}={dashboard_session_value(configured_token)}; "
+                      f"Max-Age={DASHBOARD_SESSION_SECONDS}; Path=/; HttpOnly; Secure; SameSite=Lax")
+            return s.js(dict(ok=True), headers=[("Set-Cookie", cookie)])
+        if S["cloud"] and not dashboard_session_valid(s.headers.get("Cookie", "")):
+            return s.js(dict(ok=False, error="Dashboard sign-in required."), 401)
+        b = s.body()
         if p == "/api/lab/train":
+            if S["cloud"]:
+                return s.js(dict(ok=False, error="Training requires the local CSI dataset; use the desktop host."), 409)
             if H.lab is None: return s.js(dict(ok=False, error="The Neural Network Lab is not available."), 503)
             try:
                 state = H.lab.start(b.get("epochs", 50), b.get("learning_rate", 0.001))
@@ -477,18 +635,23 @@ class H(BaseHTTPRequestHandler):
             except RuntimeError as e: return s.js(dict(ok=False, error=str(e)), 409)
             s.js(dict(ok=True, state=state))
         elif p == "/api/lab/control":
+            if S["cloud"]:
+                return s.js(dict(ok=False, error="Simulation training is available through the desktop host."), 409)
             if H.lab is None: return s.js(dict(ok=False, error="The Neural Network Lab is not available."), 503)
             try:
                 s.js(dict(ok=True, state=H.lab.control(b.get("action"))))
             except ValueError as e: return s.js(dict(ok=False, error=str(e)), 400)
             except RuntimeError as e: return s.js(dict(ok=False, error=str(e)), 409)
         elif p == "/api/lab/sample":
+            if S["cloud"]:
+                return s.js(dict(ok=False, error="Simulation samples require the local CSI dataset; use the desktop host."), 409)
             if H.lab is None: return s.js(dict(ok=False, error="The Neural Network Lab is not available."), 503)
             try:
                 s.js(dict(ok=True, sample=H.lab.sample(b.get("model", "cnn1d"), b.get("label"))))
             except ValueError as e: return s.js(dict(ok=False, error=str(e)), 400)
             except RuntimeError as e: return s.js(dict(ok=False, error=str(e)), 409)
         elif p == "/api/connect":
+            if S["cloud"]: return s.js(dict(ok=False, error="USB connection is unavailable in cloud mode."), 409)
             try:
                 port = b.get("port", "")
                 if not port: return s.js(dict(ok=False, error="Choose the ESP32 USB port."), 400)
@@ -500,6 +663,7 @@ class H(BaseHTTPRequestHandler):
                 return s.js(dict(ok=False, error="The serial port opened, but the ESP32 did not send its ready message. Check that Aeris V5 firmware is flashed and the board has restarted."), 504)
             s.js(dict(ok=S["usb"], port=S["port"]))
         elif p == "/api/scan":
+            if S["cloud"]: return s.js(dict(ok=False, error="Wi-Fi scanning is managed by the ESP32 in cloud mode."), 409)
             if not S["usb"]: return s.js(dict(ok=False, error="Connect the ESP32 by USB before scanning."), 409)
             if not SCAN_LOCK.acquire(blocking=False):
                 return s.js(dict(ok=False, error="A Wi-Fi search is already running. Wait for it to finish, then try again."), 409)
@@ -517,6 +681,7 @@ class H(BaseHTTPRequestHandler):
                 SCAN_LOCK.release()
         elif p == "/api/wifi":
             global WIFI_ERROR
+            if S["cloud"]: return s.js(dict(ok=False, error="Configure the ESP32 Wi-Fi locally before using cloud mode."), 409)
             if not S["usb"]: return s.js(dict(ok=False, error="Connect the ESP32 by USB first."), 409)
             ssid, password = str(b.get("ssid", "")), str(b.get("password", ""))
             if not ssid.strip(): return s.js(dict(ok=False, error="Choose a Wi-Fi network from the scan."), 400)
@@ -529,7 +694,8 @@ class H(BaseHTTPRequestHandler):
             if S["wifi"]: s.js(dict(ok=True, channel=S["channel"]))
             else: s.js(dict(ok=False, error=WIFI_ERROR or "The ESP32 could not join this network. Check the password and select a 2.4 GHz network."), 400)
         elif p == "/api/calibrate":
-            if not S["usb"] or not S["wifi"]: return s.js(dict(ok=False, error="Connect the ESP32 to USB and Wi-Fi before learning the room."), 409)
+            if S["cloud"]: cloud_device_state()
+            if not device_ready(): return s.js(dict(ok=False, error="Connect the ESP32 to Wi-Fi before learning the room."), 409)
             if S["rate"] < 1: return s.js(dict(ok=False, error="No fresh CSI frames are arriving. Check the router link and try again."), 409)
             if S["calib_run"]: return s.js(dict(ok=False, error="Room learning is already in progress."), 409)
             CALIBRATION_START = time.monotonic()
@@ -540,8 +706,11 @@ class H(BaseHTTPRequestHandler):
             s.js(dict(ok=True, target_frames=CALIBRATION_FRAMES, seconds=CALIBRATION_SECONDS))
         elif p == "/api/power": S["power"] = bool(b.get("on")); s.js(dict(ok=True, power=S["power"]))
         elif p == "/api/record/start":
+            if S["cloud"]:
+                return s.js(dict(ok=False, error="Cloud recordings are temporary on the free host; record locally to keep your data."), 409)
             if S["demo"]: return s.js(dict(ok=False, error="Recording is disabled in demo mode; it would create synthetic data."), 409)
-            if not S["usb"] or not S["wifi"]: return s.js(dict(ok=False, error="Connect the ESP32 to USB and your 2.4 GHz router before recording."), 409)
+            if S["cloud"]: cloud_device_state()
+            if not device_ready(): return s.js(dict(ok=False, error="Connect the ESP32 to Wi-Fi before recording."), 409)
             if S["rate"] < 1: return s.js(dict(ok=False, error="No CSI frames are arriving yet. Check the Wi-Fi link and try again."), 409)
             try:
                 state = REC.start(b.get("label"), b.get("person", "P01"), b.get("room", "roomA"),
@@ -559,8 +728,17 @@ class H(BaseHTTPRequestHandler):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--demo", action="store_true"); ap.add_argument("--model"); ap.add_argument("--http", type=int, default=8000)
+    ap = argparse.ArgumentParser(); ap.add_argument("--demo", action="store_true"); ap.add_argument("--model")
+    ap.add_argument("--http", type=int, default=int(os.environ.get("PORT", "8000")))
     a = ap.parse_args(); S["demo"] = a.demo
+    S["cloud"] = os.environ.get("AERIS_CLOUD_MODE", "").lower() in ("1", "true", "yes")
+    if S["cloud"] and not os.environ.get("AERIS_INGEST_TOKEN"):
+        ap.error("AERIS_INGEST_TOKEN is required when AERIS_CLOUD_MODE is enabled.")
+    if S["cloud"] and not os.environ.get("AERIS_DASHBOARD_TOKEN"):
+        ap.error("AERIS_DASHBOARD_TOKEN is required when AERIS_CLOUD_MODE is enabled.")
+    configured_model = a.model or os.environ.get("AERIS_MODEL_PATH")
+    if configured_model and not os.path.isfile(configured_model):
+        raise FileNotFoundError(f"Configured model file does not exist: {configured_model}")
     models = [p for p in sorted(glob.glob(os.path.join(HERE, "models", "*.json")))
               if os.path.basename(p) != "room_profile.json"]
     preferred_path = os.path.join(HERE, "models", "shared_cnn1d.pt")
@@ -570,7 +748,7 @@ def main():
         preferred_path = os.path.join(HERE, "models", "cnn1d.json")
     fallback_cnn_path = os.path.join(HERE, "models", "ensemble_cnn1d.json")
     ensemble_path = os.path.join(HERE, "models", "ensemble.json")
-    mp = a.model or (preferred_path if os.path.exists(preferred_path)
+    mp = configured_model or (preferred_path if os.path.exists(preferred_path)
                      else fallback_cnn_path if os.path.exists(fallback_cnn_path)
                      else ensemble_path if os.path.exists(ensemble_path)
                      else models[0] if models else None)

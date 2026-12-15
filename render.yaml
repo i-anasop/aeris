@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: aeris-backend-i-anasop
+    runtime: python
+    plan: free
+    buildCommand: pip install -r host/requirements.txt
+    startCommand: cd host && python live.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: AERIS_CLOUD_MODE
+        value: "true"
+      - key: AERIS_CORS_ORIGINS
+        value: https://getaeris.vercel.app
+      - key: AERIS_INGEST_TOKEN
+        sync: false
+      - key: AERIS_DASHBOARD_TOKEN
+        sync: false

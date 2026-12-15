@@ -2,9 +2,13 @@
   "outputDirectory": "dashboard",
   "cleanUrls": true,
   "redirects": [
-    { "source": "/", "destination": "/landing.html", "permanent": false },
-    { "source": "/simulation", "destination": "/hosted", "permanent": false },
-    { "source": "/lab", "destination": "/hosted", "permanent": false },
-    { "source": "/real", "destination": "/hosted", "permanent": false }
+    { "source": "/", "destination": "/landing.html", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://aeris-backend-i-anasop.onrender.com/api/:path*" },
+    { "source": "/events", "destination": "https://aeris-backend-i-anasop.onrender.com/events" },
+    { "source": "/simulation", "destination": "/simulation.html" },
+    { "source": "/lab", "destination": "/simulation.html" },
+    { "source": "/real", "destination": "/index.html" }
   ]
 }

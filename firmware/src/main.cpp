@@ -2,19 +2,33 @@
 //   SCAN; WIFI,<ssid>,<password>; PING
 // Output: # status / # NET,... lines and CSI,<ms>,<rssi>,<64 amplitudes>.
 #include <Arduino.h>
+#include <HTTPClient.h>
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <Preferences.h>
 #include <esp_wifi.h>
 #include <esp_timer.h>
 #include <lwip/ip_addr.h>
 #include <ping/ping_sock.h>
 #include <math.h>
+#include <stdarg.h>
 #include <string.h>
 #include "config.h"
+#include "aeris_isrg_root_x1.h"
+
+#if __has_include("cloud_config.h")
+#include "cloud_config.h"
+#else
+#define AERIS_CLOUD_ENABLED 0
+#define AERIS_CLOUD_URL ""
+#define AERIS_INGEST_TOKEN ""
+#endif
 
 namespace {
 constexpr size_t CSI_BYTES = 128; // 64 complex LLTF values (I/Q byte pairs)
 struct CsiItem { uint64_t ms; int8_t rssi; int8_t iq[CSI_BYTES]; };
+constexpr size_t CLOUD_BATCH_SIZE = 40;
+constexpr size_t CLOUD_PAYLOAD_SIZE = 16000;
 
 QueueHandle_t csiQueue;
 uint8_t routerBssid[6] = {};
@@ -24,6 +38,59 @@ char commandLine[160] = {};
 size_t commandLen = 0;
 volatile uint32_t droppedFrames = 0;
 bool wifiJoined = false;
+uint32_t nextCloudAttempt = 0;
+
+uint8_t amplitudeAt(const CsiItem &item, size_t index) {
+  const float imag = item.iq[index * 2];
+  const float real = item.iq[index * 2 + 1];
+  return (uint8_t)lroundf(sqrtf(real * real + imag * imag));
+}
+
+bool appendFormat(char *buffer, size_t capacity, size_t &length, const char *format, ...) {
+  if (length >= capacity) return false;
+  va_list args;
+  va_start(args, format);
+  const int written = vsnprintf(buffer + length, capacity - length, format, args);
+  va_end(args);
+  if (written < 0 || (size_t)written >= capacity - length) return false;
+  length += (size_t)written;
+  return true;
+}
+
+bool uploadCsiBatch(const CsiItem *items, size_t count) {
+#if AERIS_CLOUD_ENABLED
+  if (!AERIS_CLOUD_URL[0] || !AERIS_INGEST_TOKEN[0] || WiFi.status() != WL_CONNECTED) return false;
+  static char payload[CLOUD_PAYLOAD_SIZE];
+  size_t length = 0;
+  if (!appendFormat(payload, sizeof(payload), length, "{\"frames\":[")) return false;
+  for (size_t i = 0; i < count; ++i) {
+    if (!appendFormat(payload, sizeof(payload), length, "%s{\"ms\":%llu,\"rssi\":%d,\"amplitudes\":[",
+                      i ? "," : "", (unsigned long long)items[i].ms, (int)items[i].rssi)) return false;
+    for (size_t j = 0; j < CSI_BYTES / 2; ++j) {
+      if (!appendFormat(payload, sizeof(payload), length, "%s%u", j ? "," : "",
+                        (unsigned)amplitudeAt(items[i], j))) return false;
+    }
+    if (!appendFormat(payload, sizeof(payload), length, "]}")) return false;
+  }
+  if (!appendFormat(payload, sizeof(payload), length, "]}")) return false;
+
+  WiFiClientSecure client;
+  client.setCACert(AERIS_ISRG_ROOT_X1);
+  HTTPClient http;
+  http.setConnectTimeout(2000);
+  http.setTimeout(2500);
+  if (!http.begin(client, AERIS_CLOUD_URL)) return false;
+  http.addHeader("Authorization", String("Bearer ") + AERIS_INGEST_TOKEN);
+  http.addHeader("Content-Type", "application/json");
+  const int status = http.POST((uint8_t *)payload, length);
+  http.end();
+  return status >= 200 && status < 300;
+#else
+  (void)items;
+  (void)count;
+  return true;
+#endif
+}
 
 void stopPing() {
   if (!pingHandle) return;
@@ -126,6 +193,9 @@ bool joinWifi(const char *ssid, const char *password, bool save) {
     prefs.end();
   }
   Serial.printf("# Aeris: connected, channel %d, router IP %s\n", ap.primary, WiFi.gatewayIP().toString().c_str());
+#if AERIS_CLOUD_ENABLED
+  Serial.println("# Aeris: secure cloud CSI upload enabled");
+#endif
   return true;
 }
 
@@ -193,11 +263,7 @@ void readCommands() {
 
 void printCsi(const CsiItem &item) {
   Serial.printf("CSI,%llu,%d", (unsigned long long)item.ms, (int)item.rssi);
-  for (size_t i = 0; i < CSI_BYTES; i += 2) {
-    const float imag = item.iq[i];
-    const float real = item.iq[i + 1];
-    Serial.printf(",%u", (unsigned)lroundf(sqrtf(real * real + imag * imag)));
-  }
+  for (size_t i = 0; i < CSI_BYTES / 2; ++i) Serial.printf(",%u", (unsigned)amplitudeAt(item, i));
   Serial.write('\n');
 }
 } // namespace
@@ -225,10 +291,32 @@ void setup() {
 
 void loop() {
   readCommands();
+  static CsiItem cloudBatch[CLOUD_BATCH_SIZE];
+  static size_t cloudBatchCount = 0;
+  static uint32_t cloudBatchStarted = 0;
   CsiItem item;
-  while (xQueueReceive(csiQueue, &item, 0) == pdTRUE) printCsi(item);
+  while (xQueueReceive(csiQueue, &item, 0) == pdTRUE) {
+    printCsi(item);
+#if AERIS_CLOUD_ENABLED
+    if (wifiJoined && cloudBatchCount < CLOUD_BATCH_SIZE) {
+      if (!cloudBatchCount) cloudBatchStarted = millis();
+      cloudBatch[cloudBatchCount++] = item;
+    }
+#endif
+  }
+#if AERIS_CLOUD_ENABLED
+  if (cloudBatchCount && (cloudBatchCount == CLOUD_BATCH_SIZE ||
+      (uint32_t)(millis() - cloudBatchStarted) >= 500) &&
+      (int32_t)(millis() - nextCloudAttempt) >= 0) {
+    const bool uploaded = uploadCsiBatch(cloudBatch, cloudBatchCount);
+    cloudBatchCount = 0;
+    nextCloudAttempt = millis() + (uploaded ? 0 : 2000);
+    if (!uploaded) Serial.println("# CLOUD_FAIL upload failed; retrying");
+  }
+#endif
   if (wifiJoined && WiFi.status() != WL_CONNECTED) {
     wifiJoined = false;
+    cloudBatchCount = 0;
     esp_wifi_set_csi(false);
     stopPing();
     Serial.println("# Aeris: Wi-Fi disconnected; retrying saved network");
