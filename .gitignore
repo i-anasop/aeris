@@ -1,0 +1,22 @@
+# Local recordings and room-specific data
+data/*
+!data/.gitkeep
+host/data/
+host/models/
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# PlatformIO build output
+.pio/
+
+# Local editor and OS state
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Vercel local project metadata
+.vercel/

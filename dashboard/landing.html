@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f7fb">
+<meta name="description" content="Aeris explores Wi-Fi movement sensing with recorded CSI, a shared 1D-CNN, and optional live ESP32 hardware.">
+<title>Aeris — movement, seen in Wi-Fi</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--page:#f8f7fb;--ink:#201c2b;--muted:#777386;--accent:#7658e8;--accent-2:#b36be2;--line:rgba(48,39,77,.12);--surface:rgba(255,255,255,.72);--nav:rgba(255,255,255,.78);--shadow:0 24px 80px rgba(58,45,104,.12);--dot:rgba(91,79,132,.25)}
+:root[data-theme=plum]{color-scheme:dark;--page:#100f18;--ink:#f4f1fb;--muted:#aaa5ba;--accent:#a995ff;--accent-2:#dc90ef;--line:rgba(226,216,255,.14);--surface:rgba(29,26,43,.74);--nav:rgba(24,22,35,.78);--shadow:0 28px 90px rgba(0,0,0,.4);--dot:rgba(211,197,255,.23)}
+html,body{min-height:100%;margin:0}
+body{min-height:100vh;overflow-x:hidden;background:var(--page);color:var(--ink);font:15px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 74% 40%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 40%),radial-gradient(ellipse at 12% 100%,color-mix(in srgb,var(--accent-2) 9%,transparent),transparent 38%)}
+.dot-field{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,var(--dot) .8px,transparent 1.15px);background-size:27px 27px;mask-image:radial-gradient(ellipse at 69% 46%,#000 0%,#000 26%,transparent 73%);-webkit-mask-image:radial-gradient(ellipse at 69% 46%,#000 0%,#000 26%,transparent 73%)}
+.signal-backdrop{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;opacity:.7}
+.shell{width:min(1160px,100%);min-height:100svh;margin:auto;padding:20px clamp(18px,5vw,64px) 25px;display:flex;flex-direction:column}
+.top-nav{height:58px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:7px 8px 7px 14px;border:1px solid var(--line);border-radius:18px;background:var(--nav);box-shadow:0 8px 32px rgba(35,27,64,.06);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;font-weight:750;letter-spacing:-.04em;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:11px;filter:drop-shadow(0 3px 8px color-mix(in srgb,var(--accent) 25%,transparent))}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.nav-link,.theme-toggle{height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:650;text-decoration:none;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.nav-link{padding:0 13px}.nav-link:hover,.theme-toggle:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.nav-link svg,.theme-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle{width:40px;padding:0}
+main{flex:1;display:grid;align-items:center;padding:clamp(46px,8vh,92px) 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(360px,.98fr);align-items:center;gap:clamp(35px,7vw,92px)}
+.copy{position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 11px;border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+.eyebrow i,.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 12%,transparent)}
+h1{max-width:680px;margin:25px 0 18px;font-size:clamp(48px,7vw,86px);font-weight:680;line-height:.98;letter-spacing:-.075em;text-wrap:balance}
+h1 em{color:var(--accent);font-style:normal}
+.lead{max-width:490px;margin:0;color:var(--muted);font-size:clamp(16px,1.65vw,18px);line-height:1.75}
+.actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:31px}
+.cta{min-height:52px;padding:0 17px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid transparent;border-radius:14px;font-size:14px;font-weight:700;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s}
+.cta:hover{transform:translateY(-2px)}
+.cta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cta.primary{background:var(--accent);color:white;box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 27%,transparent)}
+.cta.primary:hover{box-shadow:0 14px 32px color-mix(in srgb,var(--accent) 35%,transparent)}
+.cta.secondary{border-color:var(--line);background:var(--surface);color:var(--ink);backdrop-filter:blur(12px)}
+.cta.secondary:hover{border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}
+.trust{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:24px 0 0;color:var(--muted);font-size:12px}
+.trust span{display:inline-flex;align-items:center;gap:8px}.trust svg{width:15px;height:15px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.trust b{color:color-mix(in srgb,var(--muted) 55%,transparent);font-weight:400}
+.visual{position:relative;min-width:0;max-width:500px;justify-self:end;width:100%;aspect-ratio:1/1}
+.orb{position:absolute;inset:7%;border-radius:50%;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--accent) 17%,transparent),color-mix(in srgb,var(--accent-2) 7%,transparent) 43%,transparent 70%);filter:blur(12px)}
+.orbit{position:absolute;left:50%;top:49%;width:82%;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--accent) 17%,transparent);border-radius:50%;transform:translate(-50%,-50%) rotate(-20deg)}
+.orbit.two{width:63%;transform:translate(-50%,-50%) rotate(35deg);border-color:color-mix(in srgb,var(--accent-2) 23%,transparent)}
+.orbit::before,.orbit::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px var(--accent)}
+.orbit::before{left:15%;top:20%}.orbit::after{right:11%;bottom:22%;background:var(--accent-2);box-shadow:0 0 18px var(--accent-2)}
+.signal-card{position:absolute;left:50%;top:50%;width:min(88%,410px);padding:19px;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:22px;background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:var(--shadow);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);transform:translate(-50%,-50%) rotate(-2deg)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;letter-spacing:-.02em}
+.card-label svg{width:17px;height:17px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.live-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px;font-weight:650}
+.live-dot{width:6px;height:6px;box-shadow:none}
+.chart{position:relative;height:172px;margin:22px 0 15px;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 5%,transparent),transparent)}
+.chart svg{width:100%;height:100%;overflow:visible}
+.chart .grid{stroke:color-mix(in srgb,var(--ink) 8%,transparent);stroke-width:1;stroke-dasharray:3 7}
+.chart .area{fill:url(#areaFill)}.chart .trace{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 60%,transparent));stroke-dasharray:720;stroke-dashoffset:0;animation:draw 7s linear infinite}
+.chart .trace-two{fill:none;stroke:var(--accent-2);stroke-width:1.3;stroke-linecap:round;opacity:.7}
+.chart .cursor{fill:var(--accent);filter:drop-shadow(0 0 5px var(--accent));animation:cursor 7s linear infinite}
+@keyframes draw{0%{stroke-dashoffset:720}20%,100%{stroke-dashoffset:0}}
+@keyframes cursor{0%{cx:0;opacity:0}20%{opacity:1}95%{cx:398}100%{opacity:0}}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px}
+.confidence{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:650}
+.confidence i{width:52px;height:5px;border-radius:9px;background:linear-gradient(90deg,var(--accent) 73%,color-mix(in srgb,var(--accent) 12%,transparent) 73%)}
+.float-note{position:absolute;right:-1%;bottom:9%;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 12px 35px rgba(48,39,77,.1);backdrop-filter:blur(16px);transform:rotate(3deg)}
+.float-note small{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.float-note strong{display:block;margin-top:2px;font-size:13px;letter-spacing:-.02em}
+.float-note strong span{color:var(--accent)}
+.bottom-line{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+.bottom-line a{color:var(--muted);text-decoration:none}.bottom-line a:hover{color:var(--accent)}
+.bottom-links{display:flex;gap:17px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:820px){.hero{grid-template-columns:1fr;gap:20px}.copy{max-width:640px;margin:auto;text-align:center}.eyebrow{margin:auto}h1,.lead{margin-left:auto;margin-right:auto}.actions,.trust{justify-content:center}.visual{width:min(88vw,440px);justify-self:center;margin-top:0}.shell{padding-top:14px}main{padding:55px 0 42px}.bottom-line{margin-top:5px}}
+@media(max-width:520px){.shell{padding:10px 15px 16px}.top-nav{height:52px;padding-left:9px;border-radius:15px}.brand{gap:7px;font-size:15px}.brand img{width:32px;height:32px}.nav-link{height:37px;padding:0 10px;font-size:12px}.theme-toggle{width:37px;height:37px}.hero{gap:5px}main{padding:45px 0 35px}.eyebrow{font-size:9px;letter-spacing:.1em}h1{margin-top:19px;font-size:clamp(46px,12vw,62px)}.lead{font-size:15px}.actions{flex-direction:column;width:min(100%,360px);margin:25px auto 0}.cta{width:100%;min-height:50px}.trust{gap:7px;font-size:11px;margin-top:19px}.visual{width:min(100%,380px)}.signal-card{padding:14px;border-radius:19px}.chart{height:145px;margin:17px 0 13px}.float-note{right:-2%;bottom:6%;padding:9px 11px}.bottom-line{font-size:10px}.bottom-links{gap:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="dot-field" aria-hidden="true"></div>
+<canvas class="signal-backdrop" id="signalBackdrop" aria-hidden="true"></canvas>
+<div class="shell">
+ <nav class="top-nav" aria-label="Main navigation">
+  <a class="brand" href="/" aria-label="Aeris home"><img src="/favicon.svg" alt=""><span>Aeris</span></a>
+  <div class="nav-actions"><a class="nav-link" href="/how-it-works">How it works <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true"></svg></button></div>
+ </nav>
+ <main>
+  <section class="hero" aria-labelledby="heroTitle">
+   <div class="copy">
+    <div class="eyebrow"><i></i> Wi-Fi movement sensing</div>
+    <h1 id="heroTitle">Movement leaves a trace in <em>Wi-Fi.</em></h1>
+    <p class="lead">See how channel signals shift with movement. Explore real recorded data—or connect an ESP32 to sense live.</p>
+    <div class="actions">
+     <a class="cta primary" href="/simulation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/><circle cx="4" cy="12" r="1"/></svg>Explore the simulation <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+     <a class="cta secondary" href="/real"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="10" height="18" rx="2"/><path d="M7 6h4m-4 3h4m6-4a5 5 0 0 1 0 10m2-13a9 9 0 0 1 0 16"/></svg>Try live sensing</a>
+    </div>
+    <p class="trust"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>CSI data, no camera or audio</span><b>·</b><span>Research prototype</span></p>
+   </div>
+   <div class="visual" aria-label="Illustration of a changing Wi-Fi signal">
+    <div class="orb"></div><div class="orbit"></div><div class="orbit two"></div>
+    <div class="signal-card">
+     <div class="card-head"><div class="card-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a4 4 0 0 1 6 0"/><circle cx="12" cy="18" r="1"/></svg>Channel response</div><span class="live-pill"><i class="live-dot"></i>CSI signal</span></div>
+     <div class="chart" aria-hidden="true"><svg viewBox="0 0 400 170" preserveAspectRatio="none"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".2"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><path class="grid" d="M0 34H400M0 68H400M0 102H400M0 136H400M50 0V170M100 0V170M150 0V170M200 0V170M250 0V170M300 0V170M350 0V170"/><path class="area" d="M0 97 C18 91 23 105 36 96 S56 75 69 92 S87 119 100 95 S119 57 131 85 S151 126 163 94 S182 70 194 93 S213 117 225 89 S245 50 256 84 S275 130 288 94 S306 72 319 91 S337 108 350 82 S374 69 400 84V170H0Z"/><path class="trace" d="M0 97 C18 91 23 105 36 96 S56 75 69 92 S87 119 100 95 S119 57 131 85 S151 126 163 94 S182 70 194 93 S213 117 225 89 S245 50 256 84 S275 130 288 94 S306 72 319 91 S337 108 350 82 S374 69 400 84"/><path class="trace-two" d="M0 112 C30 101 40 122 67 108 S100 91 130 107 S160 122 192 108 S220 96 254 110 S290 124 320 107 S370 96 400 105"/><circle class="cursor" cy="85" r="4"/></svg></div>
+     <div class="card-foot"><span>Signal pattern · illustrative</span><span class="confidence"><i></i>Movement response</span></div>
+    </div>
+    <div class="float-note"><small>One model · two modes</small><strong>From CSI to <span>movement</span></strong></div>
+   </div>
+  </section>
+ </main>
+ <footer class="bottom-line"><span>Wi-Fi sensing, made observable.</span><span class="bottom-links"><a href="/how-it-works">How it works</a><a href="https://github.com/i-anasop/aeris" target="_blank" rel="noreferrer">GitHub ↗</a></span></footer>
+</div>
+<script>
+const themeStore={get(){try{return localStorage.getItem('aeris.heat')}catch{return null}},set(value){try{localStorage.setItem('aeris.heat',value)}catch{}}};
+const canvas=document.querySelector('#signalBackdrop'),ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawSignal(now=0){const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const spacing=31,t=reduced?0:now*.00035,accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),cx=w*.7,cy=h*.47;for(let y=spacing/2;y<h;y+=spacing){for(let x=spacing/2;x<w;x+=spacing){const r=Math.hypot((x-cx)*.8,y-cy),wave=Math.sin(r*.035-t*2),travel=Math.pow(Math.max(0,Math.sin((x+y*.6)*.012-t*2.7)),8),focus=Math.max(0,1-r/Math.max(w,h)*.8),alpha=Math.min(.38,focus*(.06+Math.max(0,wave)*.13+travel*.35));if(alpha<.025)continue;ctx.globalAlpha=alpha;ctx.fillStyle=travel>.6?'#b36be2':accent;ctx.beginPath();ctx.arc(x,y+wave*2.3,.8+travel*1.1,0,Math.PI*2);ctx.fill()}}ctx.globalAlpha=1;if(!reduced)requestAnimationFrame(drawSignal)}
+function setTheme(theme){document.documentElement.dataset.theme=theme;const light=theme!=='plum';document.querySelector('#themeIcon').innerHTML=light?'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>';document.querySelector('#themeToggle').setAttribute('aria-label',`Switch to ${light?'dark':'light'} theme`);document.querySelector('meta[name=theme-color]').content=light?'#f8f7fb':'#100f18';themeStore.set(theme)}
+setTheme(themeStore.get()||'latte');drawSignal(performance.now());window.addEventListener('resize',()=>{if(reduced)drawSignal(0)});document.querySelector('#themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='plum'?'latte':'plum'));
+</script>
+</body>
+</html>

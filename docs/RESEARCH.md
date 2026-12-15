@@ -1,0 +1,4 @@
+# Starter classes and collection protocol
+The available Aeris dataset supports five labels: **Quiet (empty room), Walking, Clapping, Squatting, and Jumping**. Running, sitting, standing still, lying down, and falling do not have labeled takes in the current dataset and are not part of the active model.
+
+Collect at least three separate 30-second takes per label. Keep the router and ESP32 fixed, about 2 m apart; move in the space between them. Quiet means nobody is in the room for the whole take. Walk back and forth, clap repeatedly, repeat full squat down-and-up movements, or do small vertical jumps in place. Vary position and pace between takes while keeping one activity consistent in each recording. The current small pilot is only an initial same-room check; broader claims need more takes, sessions, people, and eventually rooms.

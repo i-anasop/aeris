@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aeris</title>
+<meta name="theme-color" content="#1a1220">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{--bg:#f3ebe4;--ink:#3a2530;--m:#8a7480;--dot:rgba(58,37,48,.13);--pill:#fff9f4;--btn:#efe3da;--on:#3a2530;--onink:#fff4ec;--sh:0 8px 28px rgba(58,37,48,.16),0 1px 2px rgba(58,37,48,.1);--zone:rgba(58,37,48,.22);--ac:#c2543d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=plum]{--bg:#1a1220;--ink:#f1dfd6;--m:#a8909b;--dot:rgba(241,223,214,.09);--pill:#251a2d;--btn:#33253c;--on:#f1dfd6;--onink:#1a1220;--sh:0 10px 32px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.4);--zone:rgba(241,223,214,.2);--ac:#f5a35c}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Arial,sans-serif;transition:background .4s,color .4s}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle,var(--dot) 1.1px,transparent 1.4px);background-size:22px 22px;pointer-events:none}
+header{position:fixed;top:calc(24px + env(safe-area-inset-top,0px));left:28px;display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;letter-spacing:-.01em}
+header svg{width:28px;height:28px;color:var(--ac)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.dev{position:fixed;top:45%;transform:translateY(-52%);display:grid;justify-items:center;gap:10px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.28))}
+.dev span{font:11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--m);letter-spacing:.04em;filter:none}
+#l{left:max(26px,4vw)}#r{right:max(26px,4vw)}.dev svg{display:block}
+.st{position:fixed;left:0;right:0;top:calc(45% + 132px);text-align:center}
+.st b{display:inline-flex;align-items:center;gap:11px;font-size:clamp(26px,4.2vw,36px);font-weight:600;letter-spacing:-.02em}
+.st b i{width:11px;height:11px;border-radius:50%;background:var(--m);transition:background .4s,box-shadow .4s}
+.st p{margin:6px 0 0;color:var(--m);font-size:14px;min-height:21px}
+#dock{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;padding:7px;border-radius:20px;background:var(--pill);box-shadow:var(--sh)}
+#dock button{width:42px;height:42px;border:0;border-radius:14px;background:var(--btn);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .1s,background .2s}
+#dock button:active{transform:scale(.92)}#dock svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#pw[aria-pressed=true]{background:var(--on);color:var(--onink)}button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:620px){.dev svg{transform:scale(.8);margin:-8px -8px}header{left:20px}.lgd{display:none}.st{top:calc(45% + 118px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.mt{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;pointer-events:none}
+.mt small{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--m);margin-bottom:2px}.mt b{font-size:clamp(22px,3.4vw,30px);font-weight:600;letter-spacing:-.02em}
+.mt span{margin-left:12px;padding:3px 11px;border-radius:99px;background:var(--btn);font-size:13px;font-weight:600;vertical-align:middle}
+.sheet{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(440px,calc(100vw - 24px));max-height:72vh;overflow:auto;scrollbar-width:none;background:var(--pill);border-radius:24px;box-shadow:var(--sh);padding:18px;z-index:9}
+.sheet[hidden]{display:none}.sheet::-webkit-scrollbar{display:none}.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.sh b{font-size:17px}
+.tag{font-size:11.5px;font-weight:650;padding:3px 10px;border-radius:99px;background:var(--btn);color:var(--m)}
+.sheet h4{margin:16px 0 8px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--m);font-weight:650}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--btn);font-size:13.5px;color:var(--m)}.kv:first-of-type{border:0}.kv b{color:var(--ink);font-weight:600;text-align:right}
+.sheet table{width:100%;border-collapse:collapse;font-size:13px}.sheet th{text-align:left;color:var(--m);font-weight:600;padding:5px 4px}.sheet td{padding:7px 4px;border-top:1px solid var(--btn)}.sheet td.n,.sheet th.n{text-align:right;font-variant-numeric:tabular-nums}.sheet tr.hi td{font-weight:650;color:var(--ink)}
+.cm{display:grid;grid-template-columns:62px repeat(4,1fr);gap:3px;font-size:11.5px;text-align:center;align-items:center}.cm div{padding:6px 2px;border-radius:6px;color:var(--ink)}.cm .l{color:var(--m);text-align:left;padding-left:0}
+.note{font-size:12.5px;color:var(--m);margin-top:12px;line-height:1.5}
+.sheet{width:min(460px,calc(100vw - 24px));padding:0;max-height:74vh;display:flex;flex-direction:column;overflow:hidden}
+.sh{padding:16px 16px 4px 20px;align-items:flex-start;margin:0}.sh>div{display:grid;gap:6px;justify-items:start}.sh b{font-size:19px;letter-spacing:-.01em}
+#mx{width:34px;height:34px;border:0;border-radius:11px;background:var(--btn);color:var(--ink);display:grid;place-items:center;cursor:pointer}#mx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.tabs{display:flex;gap:2px;margin:10px 20px 6px;padding:3px;border-radius:13px;background:var(--btn)}.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:8px 4px;font:inherit;font-size:13px;font-weight:600;color:var(--m);cursor:pointer}.tabs button[aria-pressed=true]{background:var(--pill);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#mb{padding:6px 20px 20px;overflow:auto;scrollbar-width:none}#mb::-webkit-scrollbar{display:none}
+.hero{padding:16px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,transparent),color-mix(in srgb,var(--ac) 6%,transparent));margin:8px 0 12px}.hero small{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--m)}.hero b{display:block;font-size:28px;letter-spacing:-.02em;margin:2px 0 4px}.hero p{margin:0;color:var(--m);font-size:13.5px;line-height:1.5}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px}.flow span{padding:6px 11px;border-radius:99px;background:var(--btn);font-size:12.5px;font-weight:600}.flow u{text-decoration:none;color:var(--m)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles div{padding:12px 8px;border-radius:14px;background:var(--btn);text-align:center}.tiles b{display:block;font-size:17px;letter-spacing:-.01em}.tiles span{font-size:11.5px;color:var(--m)}
+#mb h4{margin:18px 0 10px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--m);font-weight:650}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips span{padding:7px 13px;border-radius:99px;border:1px solid var(--btn);font-size:13px;font-weight:600}
+.mr{display:grid;grid-template-columns:110px 1fr 42px;gap:10px;align-items:center;font-size:13px;margin:7px 0}.mr b{text-align:right;font-variant-numeric:tabular-nums}.mr.hi span,.mr.hi b{color:var(--ac);font-weight:700}.br{height:7px;border-radius:7px;background:var(--btn);overflow:hidden}.br i{display:block;height:100%;border-radius:7px;background:var(--ac)}
+.curve{padding:10px;border-radius:12px;background:var(--btn)}.curve svg{display:block;width:100%;height:auto}.curve-legend{display:flex;gap:16px;margin-bottom:4px;color:var(--m);font-size:12px}.curve-legend span:before{content:"";display:inline-block;width:10px;height:3px;margin:0 6px 3px 0;background:var(--ac)}.curve-legend .val:before{background:#ff8a2b}.fi .mr{grid-template-columns:minmax(90px,145px) 1fr 50px}.fi .mr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mb .note{font-size:12.5px;color:var(--m);margin:14px 0 0;line-height:1.5}
+header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radius:9px;filter:drop-shadow(0 4px 10px rgba(217,86,127,.25))}header span{font-size:20px;font-weight:650;letter-spacing:.01em}
+#pw:disabled{opacity:.32;cursor:not-allowed}#pw.ready:not(:disabled){box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 35%,transparent)}
+#prq{width:min(410px,calc(100vw - 24px));padding-bottom:18px}#prq .sh,#mdl .sh{padding-bottom:6px}
+#mx,#px{width:34px;height:34px;border:0;border-radius:11px;background:var(--btn);color:var(--ink);display:grid;place-items:center;cursor:pointer}#px svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.steps{padding:6px 20px}.pr{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--btn)}.pr b{display:block;font-size:14.5px}.pr span{font-size:12.5px;color:var(--m)}
+.sd{width:24px;height:24px;border-radius:50%;border:2px solid var(--m);opacity:.6;display:block;position:relative}.sd.busy{border-color:var(--btn);border-top-color:var(--ink);opacity:1;animation:sp .8s linear infinite}.sd.ok{background:#34c77b;border-color:#34c77b;opacity:1}.sd.ok::after{content:"";position:absolute;left:6px;top:2.5px;width:5px;height:10px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}@keyframes sp{to{transform:rotate(360deg)}}
+.mini{border:0;border-radius:11px;padding:8px 14px;background:var(--btn);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}.mini.go{background:var(--on);color:var(--onink)}.mini:disabled{opacity:.4;cursor:not-allowed}
+.form{display:grid;gap:8px;padding:12px 0 4px 40px}.form[hidden]{display:none}.form select,.form input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--btn);background:var(--btn);color:var(--ink);font:inherit;font-size:14px}
+.hint{margin:10px 20px 0;font-size:12.5px;color:var(--m)}
+.steps{padding-top:10px}.pr{grid-template-columns:26px minmax(0,1fr) auto}.pr:last-of-type{border-bottom:0}.pr span{display:block;margin-top:3px;line-height:1.4}.sd.error{border-color:#e35e66;background:#e35e66;opacity:1}.sd.error::after{content:"!";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 14px/1 system-ui}
+.wifi-flow{margin:4px 0 4px 38px;padding:14px;border:1px solid var(--btn);border-radius:16px;background:color-mix(in srgb,var(--btn) 45%,transparent)}.wifi-flow[hidden]{display:none}.field-label{display:block;margin:10px 0 6px;font-size:12px;color:var(--m);font-weight:650}.wifi-flow select,.wifi-flow input{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--btn);background:var(--pill);color:var(--ink);font:inherit;font-size:14px}.scan-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;color:var(--m);font-size:12.5px}.scan-state{display:inline-flex;align-items:center;gap:8px}.scan-wheel{width:15px;height:15px;border:2px solid var(--btn);border-top-color:var(--ac);border-radius:50%;animation:sp .7s linear infinite}.scan-wheel[hidden]{display:none}.scan-error{margin-top:10px;padding:10px 12px;border:1px solid color-mix(in srgb,#e35e66 45%,transparent);border-radius:12px;background:color-mix(in srgb,#e35e66 12%,transparent);color:color-mix(in srgb,#e35e66 80%,var(--ink));font-size:12.5px;line-height:1.45}.scan-error[hidden]{display:none}.connect-main{width:100%;min-height:46px;margin-top:12px;border:0;border-radius:13px;background:var(--on);color:var(--onink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s,transform .15s}.connect-main:active:not(:disabled){transform:scale(.985)}.connect-main:disabled{opacity:.45;cursor:not-allowed}.learn{margin-top:14px}.learn[hidden]{display:none}.learn-head{display:flex;justify-content:space-between;gap:12px;color:var(--m);font-size:12.5px}.learn-track{height:7px;margin-top:8px;border-radius:99px;background:var(--btn);overflow:hidden}.learn-fill{width:0;height:100%;border-radius:inherit;background:var(--ac);transition:width .4s}.setup-foot{padding:8px 20px 18px;color:var(--m);font-size:12px;line-height:1.45}
+#mdl{width:min(800px,calc(100vw - 24px));height:min(82vh,700px);max-height:none}#mdl #mb{flex:1}#mdl .tabs{margin:8px 24px 4px}#mdl .sh{padding:20px 20px 6px 24px}#mb{padding:6px 24px 24px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.card{padding:14px 16px;border-radius:16px;background:var(--btn)}.card b{display:flex;align-items:center;gap:8px;font-size:14.5px;margin-bottom:4px}.card i{width:9px;height:9px;border-radius:50%;background:var(--ac)}.card p{margin:0;font-size:13px;color:var(--m);line-height:1.45}
+.mx8{display:grid;grid-template-columns:44px repeat(8,1fr);gap:3px;font-size:11px;text-align:center;align-items:center}.mx8 div{padding:7px 0;border-radius:6px}.mx8 .l{color:var(--m);text-align:left;padding-left:0}
+@media (max-width:620px){.cards{grid-template-columns:1fr}#mdl{height:78vh}}
+#prq{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-height:calc(100dvh - 130px);scrollbar-width:none}#prq[hidden]{display:none}#prq::-webkit-scrollbar,#mdl #mb::-webkit-scrollbar,.sheet::-webkit-scrollbar{display:none;width:0}#prq .sh{position:sticky;top:0;background:var(--pill);z-index:2}#mdl #mb{min-height:0;overscroll-behavior:contain}
+#recPanel{display:block;overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - 130px);scrollbar-width:none}#recPanel[hidden]{display:none}#recPanel::-webkit-scrollbar{display:none}
+.rec-form{padding:8px 20px 18px}.rec-form select,.rec-form input{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--btn);border-radius:11px;background:var(--btn);color:var(--ink);font:inherit;font-size:14px}
+.rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rec-grid label{display:grid;gap:5px;font-size:12px;color:var(--m);font-weight:650}.rec-guidance{min-height:38px;margin:9px 0;color:var(--m);font-size:12.5px;line-height:1.45}
+.rec-status{min-height:36px;margin:10px 0 0;color:var(--m);font-size:12.5px;line-height:1.45}.rec-form .connect-main{margin-top:8px}.rec-consent{display:flex;align-items:flex-start;gap:8px;margin:12px 0;color:var(--m);font-size:12px;line-height:1.4}.rec-form #recConsent{width:16px;min-height:16px;margin:1px 0 0;accent-color:var(--ac)}
+#recClose{width:34px;height:34px;border:0;border-radius:11px;background:var(--btn);color:var(--ink);display:grid;place-items:center;cursor:pointer}#recClose svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#overlay{position:fixed;inset:0;z-index:19;background:rgba(12,8,16,.48);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:1;transition:opacity .2s}
+#overlay[hidden]{display:none}
+.sheet{position:fixed;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(900px,calc(100vw - 32px));height:min(82dvh,820px);max-height:calc(100dvh - 24px);padding:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:26px;box-shadow:0 28px 90px rgba(0,0,0,.32);z-index:20}
+.sheet[hidden]{display:none}
+#mdl,#prq,#recPanel{width:min(900px,calc(100vw - 32px));height:min(82dvh,820px);max-height:calc(100dvh - 24px)}
+#prq,#recPanel{display:flex}
+.sheet .sh{flex:0 0 auto;align-items:center;padding:22px 26px 12px;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.sheet .sh>div{gap:5px}
+.sheet .sh b{font-size:21px}
+.sheet .close-panel{flex:0 0 40px;width:40px;height:40px;border:0;border-radius:13px;background:var(--btn);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .15s}
+.sheet .close-panel:hover{background:color-mix(in srgb,var(--ac) 18%,var(--btn));transform:rotate(4deg)}
+.sheet .close-panel svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#mdl .tabs{margin:14px 26px 8px;flex:0 0 auto}
+#mdl #mb{flex:1;min-height:0;padding:10px 26px 28px;overflow:auto;overscroll-behavior:contain}
+#mdl .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+#mdl .tiles>div{min-height:82px;display:flex;flex-direction:column;justify-content:center}
+#mdl .cards{grid-auto-rows:1fr}
+#mdl .card{height:100%}
+#prq .steps{flex:1;min-height:0;padding:18px 26px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+#prq .steps::-webkit-scrollbar,#recPanel .rec-form::-webkit-scrollbar{display:none}
+#prq .setup-foot{flex:0 0 auto;padding:14px 26px 20px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+#prq .wifi-flow{margin-right:0}
+#recPanel .rec-form{flex:1;min-height:0;padding:16px 28px 28px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+#recPanel .note{font-size:14px;line-height:1.55}
+#recPanel .field-label{font-size:13px}
+#recPanel .rec-grid{gap:14px}
+#recPanel .rec-grid label{font-size:13px}
+#recPanel .rec-consent{font-size:13px}
+#recPanel .rec-status{font-size:13px}
+#dock{z-index:10;transition:opacity .2s}
+.record-launch{width:34px;height:34px;margin-left:4px;padding:0;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:12px;background:var(--pill);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--sh);transition:transform .15s,background .15s}
+.record-launch:hover{background:var(--btn);transform:translateY(-1px)}
+.record-launch[aria-expanded=true]{background:var(--on);color:var(--onink)}
+.record-launch svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.metric-table-wrap{overflow:auto;border:1px solid var(--btn);border-radius:14px}
+.metric-table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}
+.metric-table th,.metric-table td{padding:11px 12px;border-bottom:1px solid var(--btn);text-align:right;font-variant-numeric:tabular-nums}
+.metric-table th:first-child,.metric-table td:first-child{text-align:left}
+.metric-table thead{background:var(--btn);color:var(--m)}
+.metric-table tbody tr:last-child td{border-bottom:0}
+.metric-table td:first-child{font-weight:650}
+@media(max-width:620px){.sheet,#mdl,#prq,#recPanel{width:calc(100vw - 20px);height:min(88dvh,820px);max-height:calc(100dvh - 20px);border-radius:22px}.sheet .sh{padding:17px 18px 10px}.sheet .sh b{font-size:19px}#mdl .tabs{margin:12px 18px 6px}#mdl #mb{padding:8px 18px 22px}#mdl .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#prq .steps{padding:14px 18px}#prq .setup-foot{padding:12px 18px 16px}#recPanel .rec-form{padding:12px 18px 22px}.record-launch{width:32px;height:32px}}
+.record-launch{position:fixed;top:calc(24px + env(safe-area-inset-top,0px));right:28px;left:auto;z-index:12;width:42px;height:42px;margin:0;pointer-events:auto;background:var(--pill);color:var(--ac)}
+.record-launch svg{width:21px;height:21px}
+.mode-launch{position:fixed;top:calc(24px + env(safe-area-inset-top,0px));right:82px;z-index:12;min-height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:14px;background:var(--pill);color:var(--ink);font-size:12px;font-weight:650;text-decoration:none;box-shadow:var(--sh);transition:transform .15s,background .15s,border-color .15s}
+.mode-launch:hover{background:var(--btn);border-color:color-mix(in srgb,var(--ac) 45%,transparent);transform:translateY(-1px)}
+.mode-launch svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#mdl{width:min(960px,calc(100vw - 32px))}
+#prq,#recPanel{width:min(760px,calc(100vw - 32px))}
+#prq{height:auto;max-height:calc(100dvh - 40px)}
+#prq .steps{flex:0 1 auto;max-height:calc(100dvh - 220px);padding:18px 28px}
+#prq .pr b{font-size:16px}
+#prq .pr span{font-size:14px;line-height:1.45}
+#prq .wifi-flow{margin:10px 0;padding:16px}
+#prq .field-label{font-size:14px}
+#prq .wifi-flow select,#prq .wifi-flow input{font-size:16px}
+#prq .scan-row{font-size:14px}
+#prq .setup-foot{font-size:13.5px;line-height:1.5}
+#prq .calibration-help{margin:12px 0 4px;color:var(--m);font-size:14px;line-height:1.5}
+#prq .connect-main{font-size:15px}
+#mdl .tabs button{font-size:14px}
+#mdl .hero p{font-size:15px}
+#mdl .movement-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:620px){
+ .record-launch{top:calc(18px + env(safe-area-inset-top,0px));right:18px;width:40px;height:40px}.mode-launch{top:calc(18px + env(safe-area-inset-top,0px));right:66px;min-height:40px;padding:0 10px;font-size:11px}
+ #mdl{width:calc(100vw - 20px)}
+ #prq,#recPanel{width:calc(100vw - 20px)}
+ #prq{height:auto;max-height:calc(100dvh - 24px)}
+ #prq .steps{max-height:calc(100dvh - 210px);padding:14px 18px}
+ #prq .setup-foot{padding:12px 18px 16px}
+ #prq .wifi-flow{padding:13px}
+ #mdl .movement-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.brand-home{display:flex;align-items:center;gap:11px;color:var(--ink);font-size:20px;font-weight:650;letter-spacing:.01em;text-decoration:none}
+.brand-home img{width:38px;height:38px;object-fit:contain;border-radius:9px;filter:drop-shadow(0 4px 10px rgba(217,86,127,.25))}
+.mode-label{position:fixed;left:28px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:8;color:var(--m);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+@media(max-width:620px){.brand-home{gap:8px;font-size:17px}.brand-home img{width:32px;height:32px}.mode-label{left:20px;bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+</style>
+</head>
+<body>
+<header><a class="brand-home" href="/" aria-label="Aeris home"><img class="lg" src="/favicon.svg" alt=""><span>Aeris</span></a><a class="mode-launch" href="/" aria-label="Return to mode selection" title="Mode selection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Modes</span></a><button id="rc" class="record-launch" aria-label="Open CSI recorder" aria-expanded="false" title="Record labeled CSI"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M14 9v6M18 6v12"/></svg></button></header>
+<span class="mode-label">Real-time</span>
+<canvas id="cv" aria-label="Heat map of movement between the ESP32 on the left and the router on the right. Yellow means a clear signal, green means a faint one, orange and red mean strong movement."></canvas>
+
+<div class="dev" id="l"><svg width="54" height="110" viewBox="0 0 74 150" aria-hidden="true"><defs><linearGradient id="pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3b44"/><stop offset="1" stop-color="#17232a"/></linearGradient><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset="1" stop-color="#a9b3ba"/></linearGradient></defs>
+ <rect x="4" y="2" width="66" height="146" rx="8" fill="url(#pcb)" stroke="#0f181d" stroke-width="1.2"/>
+ <g id="pins"></g>
+ <path d="M16 10h8v7h8v-7h8v7h8v-7h8" fill="none" stroke="#d9b45a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="15" y="24" width="44" height="38" rx="3" fill="url(#mt)" stroke="#8c979e" stroke-width=".8"/>
+ <text x="37" y="40" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="5.6" fill="#44525b">ESP32</text><text x="37" y="48" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="4.2" fill="#6c7a83">WROOM-32</text>
+ <rect x="26" y="70" width="22" height="14" rx="2" fill="#10191e"/><circle id="led1" cx="52" cy="76" r="2.4" fill="#3fe08a"/><circle cx="22" cy="76" r="2" fill="#e04b4b" opacity=".7"/>
+ <rect x="15" y="96" width="8" height="8" rx="2" fill="#c9d0d5"/><rect x="51" y="96" width="8" height="8" rx="2" fill="#c9d0d5"/>
+ <rect x="22" y="130" width="30" height="18" rx="2.5" fill="url(#mt)" stroke="#8c979e" stroke-width=".8"/><rect x="28" y="136" width="18" height="6" rx="1.5" fill="#2a343a"/></svg><span>ESP32</span></div>
+
+<div class="dev" id="r"><svg width="110" height="88" viewBox="0 0 150 120" aria-hidden="true"><defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfc"/><stop offset="1" stop-color="#d4d8dc"/></linearGradient><linearGradient id="an" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a4046"/><stop offset="1" stop-color="#1c2024"/></linearGradient></defs>
+ <g transform="rotate(-9 34 62)"><rect x="28" y="10" width="11" height="54" rx="5.5" fill="url(#an)"/></g><g transform="rotate(9 116 62)"><rect x="111" y="10" width="11" height="54" rx="5.5" fill="url(#an)"/></g>
+ <rect x="8" y="58" width="134" height="46" rx="12" fill="url(#rb)" stroke="#aeb4ba" stroke-width="1"/>
+ <rect x="8" y="58" width="134" height="12" rx="6" fill="#fff" opacity=".6"/>
+ <g id="rl"><circle cx="30" cy="86" r="3" fill="#3fe08a"/><circle cx="44" cy="86" r="3" fill="#3fe08a"/><circle cx="58" cy="86" r="3" fill="#f2c14e"/><circle cx="72" cy="86" r="3" fill="#7fb6ff"/></g>
+ <rect x="98" y="80" width="34" height="12" rx="6" fill="#2a3036" opacity=".12"/><rect x="26" y="104" width="10" height="5" rx="2" fill="#30363c"/><rect x="114" y="104" width="10" height="5" rx="2" fill="#30363c"/></svg><span>Router</span></div>
+
+<div class="mt" aria-live="polite"><small>Movement type</small><b id="mty">No movement</b><span id="mac" style="display:none"></span></div>
+<div class="st"><b><i id="bd"></i><span id="lab">Movement</span></b><p id="sub"></p></div>
+<nav id="dock" aria-label="Controls">
+ <button id="pre" aria-label="Setup checklist" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5V3h6v1.5M9 13l2.2 2.2L15.5 11"/></svg></button>
+ <button id="pw" aria-label="Power on or off" aria-pressed="false" disabled><svg viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></button>
+ <button id="inf" aria-label="Movement model details" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2.2"/><path d="M6.8 7l3.6 3.9M6.8 17l3.6-3.9M14 12h2.8"/></svg></button>
+ <button id="th" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" id="thi"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+</nav>
+<div id="overlay" hidden aria-hidden="true"></div>
+<div class="sheet" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdlTitle"><div class="sh"><div><b id="mdlTitle">Movement model</b><span class="tag">Planned · demo values</span></div><button id="mx" class="close-panel" aria-label="Close movement model"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="tabs" id="tabs"><button data-t="o" aria-pressed="true">Overview</button><button data-t="c" aria-pressed="false">Movement types</button><button data-t="r" aria-pressed="false">Results</button></div><div id="mb"></div></div>
+<div class="sheet" id="prq" hidden role="dialog" aria-modal="true" aria-labelledby="setupTitle"><div class="sh"><div><b id="setupTitle">Connect Aeris</b><span class="tag" id="pgs">0 of 2 complete</span></div><button id="px" class="close-panel" aria-label="Close setup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="steps">
+ <div class="pr" id="r1"><i class="sd"></i><div><b>1. Connect the ESP32</b><span id="r1s">Plug it into this laptop with USB.</span></div><button class="mini go" id="r1b">Connect USB</button></div>
+ <div class="pr" id="r2"><i class="sd"></i><div><b>2. Connect Wi-Fi & learn the room</b><span id="r2s">We'll connect to your router, then measure a quiet-room baseline from 20 seconds of CSI.</span></div><button class="mini" id="learnAgain" type="button" hidden>Learn again</button></div>
+ <div class="wifi-flow" id="wifiFlow" hidden>
+  <div id="wifiFields">
+   <div class="scan-row"><span class="scan-state"><i class="scan-wheel" id="scanWheel" hidden></i><span id="scanText" aria-live="polite">Ready to search nearby 2.4 GHz networks.</span></span><button class="mini" id="scanAgain" type="button">Search again</button></div>
+   <label class="field-label" for="ssid">Your 2.4 GHz Wi-Fi</label>
+   <select id="ssid" aria-label="Wi-Fi network"><option value="" selected disabled>Search for nearby networks</option></select>
+   <label class="field-label" for="wpw">Wi-Fi password</label>
+   <input id="wpw" name="aeris_wifi_password" type="password" placeholder="Enter your Wi-Fi password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Wi-Fi password">
+  </div>
+  <div class="scan-error" id="setupError" role="alert" hidden></div>
+   <p class="calibration-help">Room learning measures 20 seconds of fresh CSI (about 2,000 frames) while the room is quiet. Only the numeric noise baseline is saved; those frames are not added to your dataset.</p>
+  <button class="connect-main" id="connectLearn" type="button" disabled>Connect & learn this room</button>
+   <div class="learn" id="learnProgress" hidden><div class="learn-head"><span id="learnText">Collecting fresh quiet-room CSI frames…</span><b id="learnPct">0%</b></div><div class="learn-track"><div class="learn-fill" id="learnFill"></div></div></div>
+ </div>
+</div><p class="setup-foot" id="pft">Only nearby 2.4 GHz Wi-Fi networks are supported. Keep the room still during learning.</p></div>
+<div class="sheet" id="recPanel" hidden role="dialog" aria-modal="true" aria-labelledby="recordTitle">
+ <div class="sh"><div><b id="recordTitle">Record labeled takes</b><span class="tag">ESP32 CSI · five starter classes</span></div><button id="recClose" class="close-panel" aria-label="Close recording panel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="rec-form">
+  <p class="note">Choose the true activity and keep it consistent for the whole take. Aeris compares each prediction with your selected label after the first 3 seconds. This checks the model; it does not train it automatically. Retrain after saving labeled takes.</p>
+  <label class="field-label" for="recLabel">What is happening?</label>
+  <select id="recLabel">
+   <option value="Quiet">Empty room (no person present)</option>
+   <option value="Person walking">Walking</option>
+   <option value="Person clapping">Clapping</option>
+   <option value="Person squatting">Squatting</option>
+   <option value="Person jumping">Jumping</option>
+  </select>
+  <p class="rec-guidance" id="recGuidance" aria-live="polite"></p>
+  <label class="rec-consent"><input id="recConsent" type="checkbox">I agree to record this take. Only CSI numbers are saved; no audio, images, or real names.</label>
+  <div class="rec-grid">
+   <label for="recPerson">Participant ID<input id="recPerson" value="P01" maxlength="24" autocomplete="off"></label>
+   <label for="recRoom">Room ID<input id="recRoom" value="roomA" maxlength="24" autocomplete="off"></label>
+  </div>
+  <label class="field-label" for="recSeconds">Take length</label>
+  <select id="recSeconds"><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select>
+  <button class="connect-main" id="recAction" type="button" disabled>Record take</button>
+  <p class="rec-status" id="recStatus" role="status">Connect the ESP32 and learn the room before recording.</p>
+  <div class="scan-error" id="recError" role="alert" hidden></div>
+ </div>
+</div>
+<script>
+const $$=q=>[...document.querySelectorAll(q)];
+const $=s=>document.querySelector(s),cv=$('#cv'),cx=cv.getContext('2d'),tr=document.createElement('canvas'),tx=tr.getContext('2d');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+$('#pins').innerHTML=Array.from({length:12},(_,i)=>`<rect x="7" y="${34+i*9}" width="5" height="5" rx="1.2" fill="#d9b45a"/><rect x="62" y="${34+i*9}" width="5" height="5" rx="1.2" fill="#d9b45a"/>`).join('');
+const SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',MOON='<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+let dark=true,bgc='#1a1220';const th=t=>{document.documentElement.dataset.theme=t;dark=t==='plum';bgc=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();store.set('aeris.heat',t);$('#thi').innerHTML=dark?SUN:MOON};
+th(store.get('aeris.heat')||'plum');$('#th').onclick=()=>th(dark?'latte':'plum');
+let on=false,T=0,lev=0,tgt=0,next=2,pat='',W=0,H=0,blobs=[],sp=0,Z={};
+$('#pw').onclick=()=>{on=!on;$('#pw').setAttribute('aria-pressed',on);$('#led1').style.opacity=on?1:.15;$('#rl').style.opacity=on?1:.2;if(!on){tgt=0;epi=null}};
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=tr.width=W*d;cv.height=tr.height=H*d;
+ const a=$('#l').getBoundingClientRect(),b=$('#r').getBoundingClientRect();const x0=a.right+34,x1=b.left-34;Z={x0,x1,cy:H*.45,h:Math.min(H*.36,300)}}
+addEventListener('resize',size);size();setTimeout(size,200);
+const heat=I=>I>.8?'#ff4d3d':I>.55?'#ff8a2b':I>.3?'#ffd23f':'#9bdc4a';
+const TP=[['walk','Person walking','Walk back and forth through the space between the devices'],['run','Person running','Faster, taller waves'],['stand','Person standing still','Stand between the devices and stay still'],['sit','Person sitting','Sit before recording and stay seated'],['clap','Person clapping','Clap at a comfortable, repeatable pace'],['squat','Person squatting','Repeat a comfortable squat down-and-up'],['lie','Person lying down','A slow swell as the body settles'],['fall','Person falling','A sharp spike, then stillness'],['jump','Person jumping','Small vertical jumps in place']],NM=Object.fromEntries(TP.map(t=>[t[0],t[1]]));
+NM.sitdown='Person sitting down';
+const DUR={walk:[4,11],run:[3,7],stand:[5,12],sit:[3,3.6],clap:[3,7],squat:[4,8],fall:[4.2,5],lie:[5,6],jump:[3,7]},RN=(a,b)=>a+Math.random()*(b-a),pick=w=>{let s=w.reduce((a,b)=>a+b[1],0)*Math.random();for(const x of w){s-=x[1];if(s<=0)return x[0]}return w[0][0]};
+let ev=null,gap=2.5,hold=0,pred={k:null,c:.97},sg=new Array(140).fill(0),drift=0,fo=0,fk='walk',chain=null,acc=0,ready=false,D=[],K=0;
+const CHAIN={sit:[['stand',.4],[null,.6]],walk:[['sit',.3],['lie',.15],[null,.55]]};
+function startEv(k){k=k||chain||pick([['walk',3],['run',1.2],['stand',1.6],['sit',1],['clap',1],['squat',1],['fall',.55],['lie',1],['jump',1.2]]);const d=DUR[k],near={walk:'run',run:'walk',stand:'sit',sit:'stand',clap:'walk',squat:'stand',lie:'sit',jump:'run',fall:'lie'};
+ ev={k,age:0,dur:RN(d[0],d[1]),f:{walk:RN(1.5,2.3),run:RN(2.7,3.5),jump:RN(2.2,2.8)}[k]||1,A:RN(.8,1.2),c0:RN(.8,.97),tau:RN(.7,1.4),wrong:Math.random()<.18?near[k]:null}}
+function sv(e){const a=e.age,A=e.A,env=Math.min(1,a/.4)*Math.min(1,(e.dur-a)/.5);switch(e.k){case'walk':return env*A*.5*(Math.sin(6.28*e.f*a)+.35*Math.sin(12.56*e.f*a+1));case'run':return env*A*.8*(Math.sin(6.28*e.f*a)+.3*Math.sin(12.56*e.f*a));
+ case'clap':return env*A*Math.pow(Math.max(0,Math.sin(6.28*2.2*a)),8);case'squat':return env*A*.6*Math.max(0,Math.sin(6.28*.4*a));
+ case'stand':return env*A*.14*Math.sin(6.28*.27*a);case'sit':return -A*.55/(1+Math.exp(-(a-1)*5))+A*.35*Math.exp(-(a-.9)*(a-.9)*8)*Math.sin(a*9);case'fall':return a<.4||a>1.8?0:A*1.5*Math.exp(-(a-.4)*2.2)*Math.cos((a-.4)*16);
+ case'lie':return -A*.4/(1+Math.exp(-(a-1.6)*2.5))+A*.2*Math.exp(-(a-1.4)*(a-1.4)*3)*Math.sin(a*6);case'jump':return env*A*Math.pow(Math.max(0,Math.sin(6.28*e.f*a)),3)}return 0}
+function step(dt){T+=dt;
+ if(on){if(ev){ev.age+=dt;const p=ev.c0*(1-Math.exp(-ev.age/ev.tau));pred={k:ev.wrong&&ev.age<ev.tau*1.3?ev.wrong:ev.k,c:p};if(ev.age>=ev.dur){const L=CHAIN[ev.k];chain=L?pick(L.map(x=>[x[0]||'none',x[1]])):null;if(chain==='none')chain=null;hold=.5;gap=chain?RN(.6,1.4):RN(2.5,7);ev=null}}
+  else{if(hold>0)hold-=dt;else pred={k:null,c:.97};gap-=dt;if(gap<=0)startEv()}}
+ drift+=-drift*.8*dt+RN(-1,1)*.07*Math.sqrt(dt);const v=on?drift+(ev?sv(ev):0)+RN(-.025,.025):0;sg.push(v);sg.shift();
+ const rec=sg.slice(-24),m=rec.reduce((a,b)=>a+b)/24;lev=on?Math.min(1,Math.sqrt(rec.reduce((a,b)=>a+(b-m)*(b-m),0)/24)*2.6):0;
+ const sh=on&&pred.k&&pred.c>.5;if(sh)fk=pred.k;fo+=((sh?1:0)-fo)*Math.min(1,dt*3.5)}
+function logic(dt){if(REAL){T+=dt;realStep(dt);return}acc+=dt;while(acc>1/30){acc-=1/30;step(1/30)}}
+const hc=h=>{const S=[[0,[47,191,113]],[.35,[200,217,58]],[.65,[255,154,43]],[1,[255,77,61]]];h=Math.max(0,Math.min(1,h));for(let k=1;k<4;k++)if(h<=S[k][0]){const a=S[k-1],b=S[k],t=(h-a[0])/(b[0]-a[0]);return`rgb(${a[1].map((v,i)=>Math.round(v+(b[1][i]-v)*t)).join(',')})`}return'rgb(255,77,61)'};
+function realStep(dt){if(ev)ev.age+=dt;const rec=sg.slice(-24),m=rec.reduce((a,b)=>a+b)/24;lev=on?Math.min(1,Math.sqrt(rec.reduce((a,b)=>a+(b-m)*(b-m),0)/24)*2.6):0;const sh=on&&pred.k&&pred.c>.5;if(sh)fk=pred.k;fo+=((sh?1:0)-fo)*Math.min(1,dt*3.5)}
+function ui(){const m=on&&pred.k&&pred.c>.45,an=on&&ev&&!m,bd=$('#bd'),c=m||an?heat(Math.max(lev,.35)):'';
+ $('#lab').textContent=!ready?'Setup needed':!on?'Off':m||an?'Movement':'Quiet';bd.style.background=c||'var(--m)';bd.style.boxShadow=c?`0 0 0 5px ${c}33`:'none';
+ $('#sub').textContent=!ready?'Open the checklist below':!on?'Press power to start':m?`${NM[pred.k]} · ${Math.round(pred.c*100)}% ${INFO?.model==='ensemble'?'model votes':'model score'}`:an?(UNT?'Movement detected. Train a model to name it.':'Analyzing movement…'):'Nothing between the two';
+ $('#mty').textContent=!ready?'Setup needed':!on?'Powered off':m?NM[pred.k]:an?(UNT?'Movement detected. Train a model to name it.':'Analyzing movement…'):'No movement';$('#mty').style.color=m||an?'':'var(--m)';$('#mac').textContent=m?Math.round(pred.c*100)+'% '+(INFO?.model==='ensemble'?'model votes':'score'):'';$('#mac').style.display=m?'inline-block':'none'}
+const E=t=>t*t*(3-2*t),CC=110,RW=14,NK=CC*RW,GA=2.399963,PHI=.618034,PH2=.754877;
+function initDots(){D=[];K=NK;for(let i=0;i<NK;i++){const c=i%CC,r=Math.floor(i/CC);D.push({x:0,y:0,z:0,u:c/(CC-1),rn:(r-(RW-1)/2)/((RW-1)/2),s:i,lag:Math.random()*.6,sw:(Math.random()-.5)*5,r:Math.random()*.25,ph:Math.random()*6})}}
+const jk=(rx,ry,a,b,l1,l2)=>{const mx=rx+Math.sin(a)*l1,my=ry+Math.cos(a)*l1;return[mx,my,mx+Math.sin(b)*l2,my+Math.cos(b)*l2]};
+function pose(k,age){const P={lean:0,hy:0,hx:0,rot:0,sit:0,arm:[[.05,.12],[-.05,.12]],leg:[[0,0],[0,0]]},ph=T*(k==='run'?9:5),s=Math.sin(ph);
+ if(k==='walk'){P.lean=.04;P.hx=Math.sin(ph*.5)*2.5;P.hy=-Math.abs(s)*4.5;P.arm=[[-s*.72,-s*.72+.38],[s*.72,s*.72+.38]];P.leg=[[s*.82,s*.82-Math.max(0,-s)*.9],[-s*.82,-s*.82-Math.max(0,s)*.9]]}
+ else if(k==='run'){P.lean=.24;P.hy=-Math.abs(s)*8;P.arm=[[-s*.95,-s*.95+1.35],[s*.95,s*.95+1.35]];P.leg=[[s*.95,s*.95-Math.max(0,-s)*1.2],[-s*.95,-s*.95-Math.max(0,s)*1.2]]}
+ else if(k==='stand'){const b=Math.sin(T*1.7);P.hy=b*1.2;P.hx=Math.sin(T*.8)*1.6;P.arm=[[.06+b*.02,.2],[-.06-b*.02,.2]];P.leg=[[.05,.05],[-.05,-.05]]}
+ else if(k==='lie'){const p=E(Math.min(1,age/2.4));P.rot=p*1.5;P.arm=[[.2*p,.3*p],[-.2*p,-.3*p]]}
+ else if(k==='jump'){const cycle=Math.sin(T*4.4),j=Math.max(0,cycle),prep=Math.max(0,-cycle);P.hy=-j*50+prep*9;P.lean=.12*prep;P.arm=[[1.15*j-.12,1.9*j],[ -1.15*j+.12,-1.9*j]];P.leg=[[.55*j+.22*prep,.8*j],[ -.55*j-.22*prep,-.8*j]]}
+ else if(k==='clap'){const c=.5+.5*Math.sin(T*8.5),reach=.12+c*.88;P.hy=-Math.abs(Math.sin(T*4.25))*2;P.arm=[[-reach*.5,reach*1.05],[reach*.5,-reach*1.05]]}
+ else if(k==='squat'){const p=.5-.5*Math.cos(T*2.4);P.lean=.16*p;P.hy=36*p;P.arm=[[-(.15+.3*p),.35+.3*p],[.15+.3*p,-(.35+.3*p)]];P.leg=[[-.82*p,.55*p],[.82*p,-.55*p]]}
+ else if(k==='sit'||k==='sitdown'){const p=E(Math.min(1,age/2));P.sit=p;P.hy=52*p;P.hx=-12*p;P.leg=[[1.45*p,0],[1.45*p,0]];P.arm=[[.25*p,1.35*p],[.25*p,1.35*p]]}
+ else if(k==='fall'){const p=E(Math.max(0,Math.min(1,(age-.4)/.9)));P.rot=p*1.5;P.arm=[[.5*p+.05,.8*p],[-.5*p,-.7*p]];P.leg=[[.25*p,.55*p],[-.2*p,.3*p]]}
+ return P}
+function bones(k,age){const B=[],cyl=(a,b,r0,r1,w,sz)=>B.push({t:'cy',a,b,r0,r1,w,sz}),sph=(c,r,w)=>B.push({t:'sp',c,r,w}),pl=(o,u,v,w,cols)=>B.push({t:'pl',o,u,v,w,cols}),gd=(w,sc)=>B.push({t:'gd',w,sc});
+ if(k==='door'){const th=E(Math.min(1,age/2.6))*1.3,hx=-72,cs=Math.cos(th),sn=Math.sin(th);
+  cyl([-80,-108,0],[80,-108,0],4,4,90);cyl([-80,-108,0],[-80,108,0],4,4,130);cyl([80,-108,0],[80,108,0],4,4,130);
+  pl([hx,-100,0],[144*cs,0,-144*sn],[0,200,0],560,11);sph([hx+132*cs,0,-132*sn],5,24);gd(140,0);return B}
+ const P=pose(k,age),co=Math.cos(P.rot),si=Math.sin(P.rot),rt=(x,y)=>[x*co-(y-102)*si,x*si+(y-102)*co+102],hx=P.hx,hy=P.hy,sn=Math.sin(P.lean),cs=Math.cos(P.lean);
+ const H=[hx,hy],nk=[hx+sn*70,hy-cs*70],hd=[nk[0]+sn*27,nk[1]-cs*27],sh=[[nk[0]-13,nk[1]+3],[nk[0]+13,nk[1]+3]],hp=[[hx-8,hy],[hx+8,hy]];
+ const L=(p,q,z,r0,r1,w,sz)=>{const A=rt(p[0],p[1]),C=rt(q[0],q[1]);cyl([A[0],A[1],z],[C[0],C[1],z],r0,r1,w,sz)};
+ const bre=1+.03*Math.sin(T*1.7),hb=[nk[0]+sn*28,nk[1]-cs*28],nb=[nk[0]+sn*10,nk[1]-cs*10];L(H,nk,0,10.5*bre,12*bre,430,1.9);L(nk,nb,0,5,4.5,28);const h2=rt(hb[0],hb[1]);sph([h2[0],h2[1],k==='stand'?Math.sin(T*.7)*3:0],13,150);
+ [0,1].forEach(i=>{const za=k==='clap'?0:(i?21:-21),zl=i?9:-9,a=jk(sh[i][0],sh[i][1],P.arm[i][0],P.arm[i][1],38,34),l=jk(hp[i][0],hp[i][1],P.leg[i][0],P.leg[i][1],52,50),hand=rt(a[2],a[3]),foot=rt(l[2]+15,l[3]+3);
+  L(sh[i],[a[0],a[1]],za,7,5.5,90);L([a[0],a[1]],[a[2],a[3]],za,5.5,4.2,80);sph([hand[0],hand[1],za],5.5,26);L(hp[i],[l[0],l[1]],zl,10,7.5,150);L([l[0],l[1]],[l[2],l[3]],zl,7.5,5.5,130);L([l[2],l[3]],[l[2]+15,l[3]+3],zl,5,3.6,26);sph([foot[0],foot[1],zl],5.8,30)});
+ gd(190,k==='walk'?85:k==='run'?160:k==='jump'?45:0);
+ if((k==='sit'||k==='sitdown')&&P.sit>.05){const sy=hy+10;pl([-34+hx,sy,-24],[66,0,0],[0,0,48],110,9);pl([-34+hx,sy-72,-24],[0,72,0],[0,0,48],90,6);[[-32,-22],[-32,22],[30,-22],[30,22]].forEach(c=>cyl([c[0]+hx,sy,c[1]],[c[0]+hx,108,c[1]],3,3,24))}
+ return B}
+const KU=NK;
+function alloc(B){const tw=B.reduce((a,b)=>a+b.w,0);let u=0;B.forEach((b,i)=>{b.n=i===B.length-1?KU-u:Math.round(KU*b.w/tw);b.c0=u;u+=b.n});return B}
+function bp(b,j,n){switch(b.t){
+ case'sp':{const y=1-2*(j+.5)/n,r=Math.sqrt(Math.max(0,1-y*y)),a=j*GA;return[b.c[0]+Math.cos(a)*r*b.r,b.c[1]+y*b.r,b.c[2]+Math.sin(a)*r*b.r]}
+ case'cy':{const t=(j*PHI)%1,a=6.2832*((j*PH2)%1),dx=b.b[0]-b.a[0],dy=b.b[1]-b.a[1],dz=b.b[2]-b.a[2],l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l],e=Math.abs(d[2])>.9?[1,0,0]:[0,0,1];
+  let n1=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];const m=Math.hypot(n1[0],n1[1],n1[2])||1;n1=[n1[0]/m,n1[1]/m,n1[2]/m];
+  const n2=[d[1]*n1[2]-d[2]*n1[1],d[2]*n1[0]-d[0]*n1[2],d[0]*n1[1]-d[1]*n1[0]],r=b.r0+(b.r1-b.r0)*t,c=Math.cos(a)*r,s=Math.sin(a)*r*(b.sz||1);
+  return[b.a[0]+dx*t+n1[0]*c+n2[0]*s,b.a[1]+dy*t+n1[1]*c+n2[1]*s,b.a[2]+dz*t+n1[2]*c+n2[2]*s]}
+ case'pl':{let u,v;if(b.cols){u=(j%b.cols)/(b.cols-1);v=Math.floor(j/b.cols)/Math.max(1,Math.ceil(n/b.cols)-1)}else{u=(j*PHI)%1;v=(j*PH2)%1}return[b.o[0]+b.u[0]*u+b.v[0]*v,b.o[1]+b.u[1]*u+b.v[1]*v,b.o[2]+b.u[2]*u+b.v[2]*v]}
+ case'gd':{const u=(j*PHI)%1,v=(j*PH2)%1;return[-130+((u*260-T*b.sc)%260+260)%260,108,-95+190*v]}}return[0,0,0]}
+const rgbH=h=>{const S=[[0,[47,191,113]],[.35,[200,217,58]],[.65,[255,154,43]],[1,[255,77,61]]];h=Math.max(0,Math.min(1,h));for(let k=1;k<4;k++)if(h<=S[k][0]){const a=S[k-1],b=S[k],t=(h-a[0])/(b[0]-a[0]);return a[1].map((v,i)=>v+(b[1][i]-v)*t)}return[255,77,61]};
+const rgbG=(u,f)=>{const S=f?[[217,58,48],[255,90,70]]:null;if(S){const q=1-u;return S[0].map((v,i)=>v+(S[1][i]-v)*q)}const A=[228,240,106],M=[70,219,169],Z=[61,140,240];return u<.5?A.map((v,i)=>v+(M[i]-v)*u*2):M.map((v,i)=>v+(Z[i]-v)*(u-.5)*2)};
+function draw(){const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,W,H);if(!D.length)initDots();
+ const{x0,x1,cy}=Z,span=x1-x0,mx=(x0+x1)/2,sc=Math.min(1.3,Z.h/250),B=fo>.01?alloc(bones(fk,ev?ev.age:3.2)):null,fall=fk==='fall';
+ const yw=(Math.sin(T*.35)*.3+(fk==='door'?.6:.85))*fo,cY=Math.cos(yw),sY=Math.sin(yw),pt=.45,cP=Math.cos(pt),sP=Math.sin(pt);let bi=0;
+ D.forEach(p=>{const w=sg[Math.floor(p.u*(sg.length-1))];let X=x0+p.u*span-mx,Y=26-w*85*(1-.4*Math.abs(p.rn)),Zz=p.rn*140,b=0;
+  if(B){while(bi<B.length-1&&p.s>=B[bi].c0+B[bi].n)bi++;const q=bp(B[bi],p.s-B[bi].c0,B[bi].n);b=E(Math.max(0,Math.min(1,fo*1.6-p.lag)));
+   X+=(q[0]*sc-X)*b;Y+=(q[1]*sc-Y)*b;Zz+=(q[2]*sc-Zz)*b;if(b<1){const a=(1-b)*p.sw,c=Math.cos(a),s2=Math.sin(a),X2=X*c+Zz*s2;Zz=-X*s2+Zz*c;X=X2}Y+=Math.sin(T*3+p.ph)*1.1*b}
+  const k2=.2+.55*b;p.x+=(X-p.x)*k2;p.y+=(Y-p.y)*k2;p.z+=(Zz-p.z)*k2;
+  const xr=p.x*cY+p.z*sY,zr=-p.x*sY+p.z*cY,yr=p.y*cP-zr*sP,z2=p.y*sP+zr*cP,s=650/(650+z2);
+  const hr=rgbH(on?Math.min(.62,.1+lev*.5+p.r):.05),gr=rgbG(Math.max(0,Math.min(1,(p.y/sc+105)/215)),fall),gg=B&&B[bi].t==='gd';cx.globalAlpha=(on?1:.4)*(.3+.7*Math.max(0,Math.min(1,(s-.78)/.42)))*(gg?.5:1);cx.fillStyle=`rgb(${(hr[0]+(gr[0]-hr[0])*b)|0},${(hr[1]+(gr[1]-hr[1])*b)|0},${(hr[2]+(gr[2]-hr[2])*b)|0})`;
+  cx.beginPath();cx.arc(mx+xr*s,cy+yr*s,(1.7-b*.35)*s*1.1,0,6.3);cx.fill()});cx.globalAlpha=1}
+const tile=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`,bar=v=>`<div class="br"><i style="width:${v}%"></i></div>`;
+const trainingCurve=(h,kind,label)=>{
+ const rows=(Array.isArray(h)?h:[]).filter(r=>Number.isFinite(Number(r.train_loss)));
+ if(!rows.length)return '';
+ const hasEval=rows.some(r=>r.val_loss!=null&&Number.isFinite(Number(r.val_loss)));
+ const W=360,H=132,P=18,losses=rows.flatMap(r=>[Number(r.train_loss),...(r.val_loss!=null&&Number.isFinite(Number(r.val_loss))?[Number(r.val_loss)]:[])]),lo=Math.min(...losses),hi=Math.max(...losses),range=hi-lo||1;
+ const x=i=>P+(rows.length===1?0:i*(W-2*P)/(rows.length-1)),y=v=>P+(hi-v)*(H-2*P)/range;
+ const points=k=>rows.map((r,i)=>r[k]!=null&&Number.isFinite(Number(r[k]))?`${x(i).toFixed(1)},${y(Number(r[k])).toFixed(1)}`:null).filter(Boolean).join(' ');
+ const trainLabel=label?`${label} training loss`:'Training loss',heldOut=kind==='held-out-fold';
+ const evalLabel=heldOut?`${label||'Model'} held-out fold loss`:'Validation loss';
+ const note=heldOut?'Training curve is training-only. Held-out takes are evaluated after fixed training and never guide weight updates or stopping.':'Lower is better. If validation loss rises while training loss falls, the model may be overfitting.';
+ return `<h4>Training curve</h4><div class="curve"><div class="curve-legend"><span>${trainLabel}</span>${hasEval?`<span class="val">${evalLabel}</span>`:''}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Training loss by epoch"><line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="var(--m)" opacity=".35"/><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${points('train_loss')}"/>${hasEval?`<polyline fill="none" stroke="#ff8a2b" stroke-width="2.5" points="${points('val_loss')}"/>`:''}<text x="${P}" y="${H-3}" fill="var(--m)" font-size="9">Epoch 1</text><text x="${W-P}" y="${H-3}" text-anchor="end" fill="var(--m)" font-size="9">Epoch ${rows[rows.length-1].epoch}</text></svg><p class="note">${note}</p></div>`
+};
+const featureImportance=a=>{
+ const rows=(Array.isArray(a)?a:[]).filter(r=>Number.isFinite(Number(r.accuracy_drop))).slice(0,8);
+ if(!rows.length)return '';
+ const max=Math.max(...rows.map(r=>Math.max(0,Number(r.accuracy_drop))),1e-6);
+ return `<h4>Feature importance (permutation)</h4><div class="fi">${rows.map(r=>{const v=Number(r.accuracy_drop);return `<div class="mr"><span title="${r.name}">${r.name.replace(/_/g,' ')}</span>${bar(Math.max(0,v)/max*100)}<b>${v>=0?'+':''}${(v*100).toFixed(1)}pp</b></div>`}).join('')}<p class="note">Accuracy drop when each feature is shuffled across held-out windows. Exploratory only; the dataset is small and windows overlap.</p></div>`
+};
+let REAL=false,INFO=null,UNT=false;
+const P={o:()=>{
+ const ensemble=INFO?.model==='ensemble';
+ const cnn=INFO?.model==='cnn1d';
+ const cnnlstm=INFO?.model==='cnnlstm';
+ const modelName=ensemble?'MLP + 1D-CNN + CNN-LSTM':cnn?'1D-CNN (PyTorch)':cnnlstm?'CNN-LSTM (PyTorch)':'MLP · ANN';
+ const modelDescription=ensemble?'Each 3-second CSI window gets one vote from each model. The majority class wins; averaged probabilities break a three-way tie.':cnn?'A 1D convolutional neural network learns temporal patterns from each 3-second CSI window.':cnnlstm?'A CNN-LSTM learns local CSI patterns and how they unfold over each 3-second window.':'A small neural network learns from features extracted from each 3-second CSI window.';
+ return `<div class="hero"><small>Trained model</small><b>${modelName}</b><p>${modelDescription} See Results for scores and the learning curve.</p></div>
+<div class="flow"><span>CSI from router</span><u>›</u><span>Clean</span><u>›</u><span>3 s window</span><u>›</u><span>Model</span><u>›</u><span>Confidence gate</span><u>›</u><span>Movement type</span></div>
+<div class="tiles">${tile('53','Active CSI bins')+tile('~100/s','Signal readings')+tile('3 s','Window')+tile('50%','Overlap')+tile(INFO?.temporal_smoothing_windows??2,'Recent predictions smoothed')+tile(INFO?.confidence_gate_enabled===false?'Off':Math.round((INFO?.minimum_confidence??.9)*100)+'%','Confidence gate')}</div>
+<div class="cards" style="margin-top:12px"><div class="card"><b>Goes in</b><p>Wi-Fi channel data (CSI) between the ESP32 and the router.</p></div><div class="card"><b>Comes out</b><p>A movement type and how sure the model is.</p></div></div>
+<p class="note">${INFO?.confidence_gate_enabled===false?'Every window displays the model’s top class; the score is not a calibrated probability, so false labels are possible.':ensemble?'Movement is shown only when the recent outputs meet the configured vote threshold; otherwise the display stays Quiet.':cnnlstm?'The CNN-LSTM was selected for the Quiet, Walking and Clapping pilot based on held-out-take results.':'The live 1D-CNN is used for this pilot.'} The 3-second window can still blur the exact timing of short actions. Treat results as a small same-person, same-room pilot.</p>`
+},
+c:()=>{
+ const classes=Array.isArray(INFO?.classes)&&INFO.classes.length?INFO.classes:['Quiet','Person walking','Person clapping','Person squatting','Person jumping'];
+ const cards=classes.map(label=>{const type=TP.find(t=>t[1]===label);return `<div class="card"><b><i${label==='Quiet'?' style="background:var(--m)"':''}></i>${label.replace('Person ','')}</b><p>${label==='Quiet'?'Empty room with no person present.':type?.[2]||'A class learned from labeled CSI recordings.'}</p></div>`}).join('');
+ return `<div class="hero"><small>Current model</small><b>${classes.length} trained classes</b><p>These are the only movement labels this model can predict${classes.includes('Quiet')?' (including Quiet).':'.'}</p></div><div class="cards movement-cards">${cards}</div><p class="note">New movement types appear here only after collecting labeled examples and retraining.</p>`
+},
+r:()=>{
+ const I=INFO;
+ if(!I||I.accuracy==null)return `<div class="hero"><small>Not trained yet</small><b>No results</b><p>Record the five starter classes, then train. Real test results and the learning curve will appear here.</p></div>`;
+ const K=I.classes.length,nm=I.classes.map(c=>c.replace('Person ','')),C=I.confusion_percent;
+ const percent=v=>v==null||!Number.isFinite(Number(v))?'-':Math.round(Number(v)*100)+'%';
+ const tiles=I.cv_folds
+  ? tile(percent(I.accuracy),`${I.cv_folds}-fold CV window accuracy`)+tile(percent(I.take_accuracy),'Take-majority accuracy')+tile(percent(I.macro_precision),'Macro precision')+tile(percent(I.macro_sensitivity),'Macro sensitivity / recall')+tile(percent(I.macro_specificity),'Macro specificity')+tile(percent(I.macro_f1),'Macro F1')
+  : tile(percent(I.accuracy),'Test accuracy')+tile(percent(I.macro_precision),'Macro precision')+tile(percent(I.macro_sensitivity),'Macro sensitivity / recall')+tile(percent(I.macro_specificity),'Macro specificity')+tile(percent(I.macro_f1),'Macro F1')+tile(percent(I.weighted_f1),'Weighted F1');
+ const note=I.cv_folds
+  ? `${I.cv_folds}-fold split holds out ${I.evaluated_takes} complete recordings (${I.evaluated_windows} overlapping windows).${I.cv_noise_floor_fit?' Room noise floor uses training Quiet takes only; feature scaling uses training windows.':''}${I.vote_method?` Vote rule: ${I.vote_method}.`:''} Small same-person/same-room pilot; treat results as preliminary.${I.trained_on_synthetic_only?' Synthetic data only.':''} Model: ${I.model}.`
+  : `Measured on held-out recordings${I.trained_on_synthetic_only?' (SYNTHETIC data, not a real room)':''}. Model: ${I.model}.`;
+ const metricRows=nm.map((name,i)=>`<tr><td>${name}</td><td>${percent(I.precision?.[i])}</td><td>${percent(I.sensitivity?.[i]??I.recall?.[i])}</td><td>${percent(I.specificity?.[i])}</td><td>${percent(I.f1?.[i])}</td><td>${I.support?.[i]??'-'}</td></tr>`).join('');
+ const modelNames={mlp:'MLP',cnn1d:'1D-CNN',cnnlstm:'CNN-LSTM',majority_vote:'Majority vote',soft_vote:'Soft vote'};
+ const comparisonRows=Object.entries(I.candidate_metrics||{}).map(([name,value])=>`<tr><td>${modelNames[name]||name}</td><td>${percent(value.window?.accuracy)}</td><td>${percent(value.window?.macro_precision)}</td><td>${percent(value.window?.macro_f1)}</td><td>${percent(value.take?.accuracy)}</td></tr>`).join('');
+ const comparisonTable=comparisonRows?`<h4>Same-fold model comparison</h4><div class="metric-table-wrap"><table class="metric-table"><thead><tr><th>Predictor</th><th>Window accuracy</th><th>Macro precision</th><th>Macro F1</th><th>Take accuracy</th></tr></thead><tbody>${comparisonRows}</tbody></table><p class="note">Each complete take stays in one fold. Voting scores are computed from out-of-fold predictions.</p></div>`:'';
+ const matched=I.matched_comparison;
+ const matchedTable=matched?`<h4>Matched data-size comparison</h4><div class="metric-table-wrap"><table class="metric-table"><thead><tr><th>Training data</th><th>Training takes</th><th>Same-test MLP accuracy</th><th>MLP macro P</th><th>Vote accuracy</th><th>Vote macro P</th></tr></thead><tbody>${[['earliest_15','all_25_same_test_takes']].map(([oldKey,newKey])=>[[oldKey,matched[oldKey]],[newKey,matched[newKey]]].map(([key,data])=>{if(!data)return '';const single=data.models.mlp,vote=data.models.majority_vote;return `<tr><td>${key==='earliest_15'?'Original data':'With 10 added takes'}</td><td>${data.training_takes??data.takes}</td><td>${percent(single?.window_accuracy)}</td><td>${percent(single?.window_macro_precision)}</td><td>${percent(vote?.window_accuracy)}</td><td>${percent(vote?.window_macro_precision)}</td></tr>`}).join('')).join('')}</tbody></table><p class="note">Both training sets are evaluated on the exact same 15 original held-out takes using 3 folds. This isolates the effect of adding the new recordings more fairly.</p></div>`:'';
+ return `<div class="tiles">${tiles}</div>${trainingCurve(I.history,I.history_kind,I.history_label)}${featureImportance(I.feature_importance)}${comparisonTable}${matchedTable}<h4>Per-class precision, sensitivity / recall, specificity and F1</h4><div class="metric-table-wrap"><table class="metric-table"><thead><tr><th>Movement</th><th>Precision</th><th>Sensitivity / recall</th><th>Specificity</th><th>F1</th><th>Support</th></tr></thead><tbody>${metricRows}</tbody></table></div><h4>Confusion matrix (% of each true type)</h4><div class="mx8" style="grid-template-columns:48px repeat(${K},1fr)"><div></div>${nm.map(n=>`<div class="l" style="text-align:center">${n.slice(0,5)}</div>`).join('')}${C.map((r,i)=>`<div class="l">${nm[i].slice(0,5)}</div>`+r.map((v,j)=>`<div style="background:${i===j?`color-mix(in srgb,var(--ac) ${v*.7}%,transparent)`:`rgba(255,77,61,${Math.min(.6,v/9)})`}">${Math.round(v)}</div>`).join('')).join('')}</div><p class="note">${note}</p>`
+}
+};
+function panel(t){$('#mb').innerHTML=typeof P[t]==='function'?P[t]():P[t];$('#mb').scrollTop=0;$$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
+$$('#tabs button').forEach(b=>b.onclick=()=>panel(b.dataset.t));panel('o');
+/* setup: USB connection, then one combined router + room-learning action */
+const ST3={1:0,2:0};let was=false,wifiConnected=false,scanning=false,settingUp=false;
+const KEY=Object.fromEntries(TP.map(t=>[t[1],t[0]]));KEY['Person sitting down']='sitdown';
+const api=async(p,b,timeout=10000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(p,{...(b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}),signal:c.signal,cache:'no-store'});let j;try{j=await r.json()}catch{throw new Error('The server returned an unreadable response. Restart Aeris and try again.')}if(!r.ok)throw new Error(j.error||`Request failed (${r.status})`);return j}catch(e){if(e.name==='AbortError')throw new Error('The device took too long to respond. Check its USB connection and try again.');throw e}finally{clearTimeout(t)}};
+const recordGuidance={
+ Quiet:'Quiet means an empty room with no person present. Keep the room empty for the whole take.',
+ 'Person walking':'Walk back and forth through the space between the ESP32 and router.',
+ 'Person clapping':'Clap repeatedly at a comfortable pace between the devices; vary pace between takes.',
+ 'Person squatting':'Repeat comfortable squat down-and-up movements; vary pace between takes.',
+ 'Person jumping':'Do small vertical jumps in place in a clear, safe area.',
+};
+let recordBusy=false,recordPoll=false,recordState=null;
+function showRecordError(message){const e=$('#recError');e.textContent=message||'';e.hidden=!message}
+function updateRecordGuidance(){$('#recGuidance').textContent=recordGuidance[$('#recLabel').value]||''}
+function renderRecord(s){
+ const wasRecording=recordState&&recordState.recording;
+ recordState=s;const active=!!s.recording;
+ if(wasRecording&&!active)$('#recConsent').checked=false;
+ for(const id of ['recLabel','recSeconds','recPerson','recRoom','recConsent'])$(`#${id}`).disabled=active||recordBusy;
+ $('#recAction').textContent=recordBusy?'Starting…':active?'Stop and save take':`Record ${$('#recSeconds').value}-second take`;
+ $('#recAction').disabled=recordBusy||(!active&&(!REAL||!ready||!s.usb||!s.wifi||s.demo||!$('#recConsent').checked));
+ if(s.record_error)showRecordError(s.record_error);
+ else if(!recordBusy)showRecordError('');
+ if(recordBusy)return;
+ if(active)$('#recStatus').textContent=s.prediction_total?`Recording ${s.record_label}: ${s.prediction_correct}/${s.prediction_total} live windows matched (${Math.round(s.prediction_accuracy*100)}%); ${s.record_rows} CSI frames · ${s.record_elapsed}s / ${s.record_duration}s`:`Recording ${s.record_label}: warming up model check · ${s.record_elapsed}s / ${s.record_duration}s`;
+ else if(s.record_file)$('#recStatus').textContent=`Saved ${s.record_file} · ${s.record_rows} CSI frames · ${s.prediction_correct}/${s.prediction_total} live windows matched${s.prediction_total?` (${Math.round(s.prediction_accuracy*100)}%)`:''}.`;
+ else $('#recStatus').textContent=ready?'Ready. Record at least 3 separate takes for every class.':'Connect USB and Wi-Fi, then learn the room first.';
+}
+async function refreshRecord(){
+ if(!REAL||recordPoll)return;recordPoll=true;
+ try{renderRecord(await api('/api/record/state'))}
+ catch(e){if(!$('#recPanel').hidden)showRecordError(e.message||'Could not read recording status.')}
+ finally{recordPoll=false}
+}
+async function startRecord(){
+ if(recordBusy)return;recordBusy=true;renderRecord(recordState||{});
+ const payload={label:$('#recLabel').value,person:$('#recPerson').value,room:$('#recRoom').value,seconds:Number($('#recSeconds').value),consent:$('#recConsent').checked};
+ const countdown=payload.label==='Quiet'?10:5;
+ for(let n=countdown;n>0;n--){$('#recStatus').textContent=`Starting in ${n}s. Prepare the selected take; for an empty-room Quiet take, leave before recording starts.`;await new Promise(r=>setTimeout(r,1000))}
+ let failure='';
+ try{renderRecord(await api('/api/record/start',payload));showRecordError('')}
+ catch(e){failure=e.message||'Could not start recording.'}
+ finally{recordBusy=false;await refreshRecord();if(failure)showRecordError(failure)}
+}
+async function stopRecord(){
+ if(recordBusy)return;recordBusy=true;renderRecord(recordState||{});
+ let failure='';
+ try{renderRecord(await api('/api/record/stop',{}));showRecordError('')}
+ catch(e){failure=e.message||'Could not save recording.'}
+ finally{recordBusy=false;await refreshRecord();if(failure)showRecordError(failure)}
+}
+$('#recLabel').onchange=updateRecordGuidance;
+$('#recSeconds').onchange=()=>{if(recordState)renderRecord(recordState)};
+$('#recConsent').onchange=()=>{if(recordState)renderRecord(recordState)};
+$('#recAction').onclick=()=>recordState&&recordState.recording?stopRecord():startRecord();
+updateRecordGuidance();
+function showSetupError(message){const e=$('#setupError');e.textContent=message||'';e.hidden=!message}
+function stp(n,v,sub){ST3[n]=v;const dot=$(`#r${n} .sd`);dot.className='sd'+(v===1?' busy':v===2?' ok':v<0?' error':'');if(sub)$(`#r${n}s`).textContent=sub;
+ const d=Object.values(ST3).filter(x=>x===2).length;$('#pgs').textContent=d+' of 2 complete';ready=d===2;$('#pw').disabled=!ready;$('#pw').classList.toggle('ready',ready);$('#wifiFlow').hidden=ST3[1]!==2||ST3[2]===2;
+ if(ready&&!was){was=true;$('#pft').textContent='Connected and room learned. Aeris is ready.';closePanel(prq,pre,false)}else if(!ready)was=false}
+function updateConnectButton(){const canStart=wifiConnected||($('#ssid').value&&$('#wpw').value.trim());$('#connectLearn').disabled=!canStart||scanning||settingUp||ST3[1]!==2}
+async function loadNets(){
+ if(scanning)return;
+ if(!REAL){$('#scanText').textContent='Aeris is not connected to the server.';showSetupError('Restart Aeris, then search again.');return}
+ if(ST3[1]!==2){$('#scanText').textContent='Connect the ESP32 before searching.';showSetupError('Reconnect the ESP32 by USB, then search again.');return}
+ scanning=true;showSetupError('');$('#scanWheel').hidden=false;$('#scanText').textContent='Searching for nearby 2.4 GHz networks…';$('#scanAgain').disabled=true;$('#scanAgain').textContent='Searching…';$('#ssid').disabled=true;$('#connectLearn').disabled=true;
+ try{
+  const result=await api('/api/scan',{},48000);
+  if(result.ok===false)throw new Error(result.error||'The ESP32 could not scan for networks.');
+  if(!Array.isArray(result.networks))throw new Error('The server returned an invalid Wi-Fi scan. Try searching again.');
+  const sel=$('#ssid'),previous=sel.value,nets=result.networks.filter(network=>typeof network.ssid==='string'&&network.ssid.trim());
+  sel.replaceChildren();
+  if(!nets.length){sel.add(new Option('No nearby 2.4 GHz networks found',''));$('#scanText').textContent='No 2.4 GHz networks found. Laptop hotspot? Set its band to 2.4 GHz, then search again.'}
+  else{sel.add(new Option('Select your Wi-Fi network',''));for(const network of nets){const ssid=network.ssid.trim(),detail=`${ssid}  ·  Ch ${network.ch}  ·  ${network.rssi} dBm`;sel.add(new Option(detail,ssid))}if(nets.some(network=>network.ssid.trim()===previous))sel.value=previous;$('#scanText').textContent=`Found ${nets.length} nearby network${nets.length===1?'':'s'}. Select yours below.`}
+ }catch(error){
+  $('#scanText').textContent='Network search failed. You can try again.';
+  showSetupError(error.message||'Could not scan. Check the ESP32 connection and search again.');
+  try{const deviceState=await api('/api/state');if(!deviceState.usb){wifiConnected=false;$('#r1b').hidden=false;$('#r1b').textContent='Reconnect USB';stp(1,0,'USB serial link lost. Reconnect the ESP32, then try again.')}}
+  catch(statusError){showSetupError(`${error.message||'Could not scan.'} Also could not refresh device state: ${statusError.message}`)}
+ }finally{scanning=false;$('#scanWheel').hidden=true;$('#scanAgain').disabled=false;$('#scanAgain').textContent='Search again';$('#ssid').disabled=false;updateConnectButton()}
+}
+$('#scanAgain').onclick=()=>loadNets();$('#ssid').onchange=updateConnectButton;$('#wpw').oninput=updateConnectButton;
+$('#learnAgain').onclick=()=>{if(settingUp||!wifiConnected)return;showSetupError('');$('#learnProgress').hidden=true;$('#learnFill').style.width='0%';$('#learnPct').textContent='0%';$('#wifiFields').hidden=true;$('#wifiFlow').hidden=false;$('#connectLearn').textContent='Measure fresh room baseline';stp(2,0,'Re-measure the saved baseline from 20 seconds of quiet-room CSI.');updateConnectButton()};
+async function learnRoom(){
+ const result=await api('/api/calibrate',{},5000),target=Number(result.target_frames)||2000;
+ $('#learnProgress').hidden=false;$('#learnText').textContent=`Captured 0 / ${target.toLocaleString()} fresh CSI frames; keep the room empty.`;
+ const started=Date.now();let frames=0;
+ while(Date.now()-started<50000){
+  await new Promise(r=>setTimeout(r,800));
+  const s=await api('/api/state',null,6000),pct=Math.max(0,Math.min(100,Math.round((s.calib||0)*100)));
+  frames=Math.max(0,Math.min(target,Number(s.calib_frames)||0));
+  $('#learnPct').textContent=pct+'%';$('#learnFill').style.width=pct+'%';
+  $('#learnText').textContent=`Captured ${frames.toLocaleString()} / ${target.toLocaleString()} fresh CSI frames; keep the room empty.`;
+  if(s.calib_error)throw new Error(s.calib_error);
+  if(s.calibrated&&!s.calib_run&&pct>=100){
+   const nf=Number(s.nf),measured=Number.isFinite(nf)?` · noise floor ${nf.toFixed(2)}`:'';
+   $('#learnText').textContent=`Room learned from ${frames.toLocaleString()} live CSI frames${measured}.`;
+   $('#learnAgain').hidden=false;
+   stp(2,2,`Room profile measured${measured}`);$('#connectLearn').textContent='Room learned · Ready';return
+  }
+ }
+ throw new Error(`Room learning timed out after collecting ${frames.toLocaleString()} of ${target.toLocaleString()} fresh CSI frames. Keep the ESP32 connected and the room quiet, then retry.`);
+}
+$('#connectLearn').onclick=async()=>{if(settingUp)return;const ssid=$('#ssid').value;if(!wifiConnected&&(!ssid||!$('#wpw').value.trim())){showSetupError('Select your 2.4 GHz Wi-Fi and enter its password.');return}settingUp=true;showSetupError('');$('#connectLearn').disabled=true;$('#learnAgain').disabled=true;
+ try{if(!wifiConnected){stp(2,1,'Connecting the ESP32 to '+ssid+'…');$('#connectLearn').textContent='Connecting to Wi-Fi…';const r=await api('/api/wifi',{ssid,password:$('#wpw').value},28000);if(!r.ok)throw new Error(r.error||'Could not join this network. Check the password and confirm it is 2.4 GHz.');wifiConnected=true;$('#wpw').value='';$('#wifiFields').hidden=true;stp(2,1,'Connected to '+ssid+' · starting room learning…')}
+  stp(2,1,'Measuring 20 seconds of fresh CSI · keep the room quiet');$('#connectLearn').textContent='Measuring quiet-room signal…';await learnRoom()
+ }catch(e){stp(2,-1,wifiConnected?'Router connected · room learning needs attention':'Could not connect to Wi-Fi');showSetupError(e.message||'Setup failed. Check the connection and try again.')}
+ finally{settingUp=false;$('#learnAgain').disabled=false;if(ST3[2]!==2)$('#connectLearn').textContent=wifiConnected?'Try room learning again':'Connect & learn this room';updateConnectButton()}};
+$('#r1b').onclick=async()=>{const bt=$('#r1b');bt.disabled=true;bt.textContent='Connecting…';showSetupError('');stp(1,1,'Looking for the ESP32 over USB…');
+ try{const ps=await api('/api/ports'),e=ps.find(x=>x.esp)||ps[0];if(!e)throw new Error('No ESP32 serial port found. Plug in the board with a data USB cable and close Serial Monitor.');const r=await api('/api/connect',{port:e.port},8000);if(!r.ok)throw new Error(r.error||`Could not open ${e.port}. Close PlatformIO or any other serial monitor.`);$('#r1b').hidden=true;stp(1,2,`Connected on ${e.port}`);await syncSetup()}
+ catch(e){stp(1,-1,'USB connection failed');showSetupError(e.message||'Could not connect to the ESP32. Check USB and close other serial tools.')}
+ finally{if(ST3[1]!==2){bt.disabled=false;bt.textContent='Try USB again'}}};
+async function syncSetup(){if(!REAL)return;try{const s=await api('/api/state');if(!s.usb){wifiConnected=false;$('#r1b').hidden=false;$('#r1b').disabled=false;$('#r1b').textContent='Connect USB';stp(1,0,'Plug in the ESP32, then connect by USB.');return}$('#r1b').hidden=true;stp(1,2,`Connected on ${s.port||'USB'}`);if(s.wifi){wifiConnected=true;$('#wifiFields').hidden=true;$('#wifiFlow').hidden=false;if(s.calibrated){const nf=Number(s.nf),measured=Number.isFinite(nf)?` · noise floor ${nf.toFixed(2)}`:'';$('#learnAgain').hidden=false;stp(2,2,`Saved room baseline loaded${measured}`);$('#connectLearn').textContent='Room learned · Ready'}else{$('#learnAgain').hidden=true;stp(2,0,'Router connected · keep the room empty, then start learning');$('#connectLearn').textContent='Learn this room';updateConnectButton()}}else{wifiConnected=false;$('#learnAgain').hidden=true;await loadNets()}}
+ catch(e){stp(1,-1,'Could not read device status');showSetupError(e.message||'Aeris could not read the ESP32 status.')}}
+const prq=$('#prq'),pre=$('#pre'),recPanel=$('#recPanel'),rc=$('#rc'),mdl=$('#mdl'),inf=$('#inf'),overlay=$('#overlay');
+const panels=[[prq,pre],[recPanel,rc],[mdl,inf]];
+function updateModalState(){const opened=panels.some(([panel])=>!panel.hidden);overlay.hidden=!opened;overlay.setAttribute('aria-hidden',String(!opened));document.body.classList.toggle('panel-open',opened)}
+function closePanel(panel,trigger,restoreFocus=true){panel.hidden=true;trigger.setAttribute('aria-expanded','false');updateModalState();if(restoreFocus)trigger.focus()}
+function openPanel(panel,trigger){for(const [other,button] of panels){other.hidden=true;button.setAttribute('aria-expanded','false')}panel.hidden=false;trigger.setAttribute('aria-expanded','true');updateModalState();panel.querySelector('.close-panel').focus({preventScroll:true})}
+function togglePanel(panel,trigger){if(panel.hidden)openPanel(panel,trigger);else closePanel(panel,trigger)}
+pre.onclick=e=>{e.stopPropagation();togglePanel(prq,pre)};
+$('#px').onclick=()=>closePanel(prq,pre);$('#recClose').onclick=()=>closePanel(recPanel,rc);
+rc.onclick=e=>{e.stopPropagation();const opening=recPanel.hidden;togglePanel(recPanel,rc);if(opening)refreshRecord()};
+inf.onclick=e=>{e.stopPropagation();togglePanel(mdl,inf)};
+$('#mx').onclick=()=>closePanel(mdl,inf);
+overlay.onclick=()=>{const opened=panels.find(([panel])=>!panel.hidden);if(opened)closePanel(opened[0],opened[1],false)};
+addEventListener('keydown',e=>{if(e.key==='Escape'){const opened=panels.find(([panel])=>!panel.hidden);if(opened)closePanel(opened[0],opened[1])}});
+$('#pw').onclick=()=>{if(!ready)return;on=!on;if(REAL)api('/api/power',{on});$('#pw').setAttribute('aria-pressed',on);$('#led1').style.opacity=on?1:.15;$('#rl').style.opacity=on?1:.2;if(!on){ev=null;pred={k:null,c:.97};hold=0}};
+fetch('/api/state').then(r=>r.json()).then(s=>{REAL=true;on=!!s.power;$('#pw').setAttribute('aria-pressed',on);$('#led1').style.opacity=on?1:.15;$('#rl').style.opacity=on?1:.2;const es=new EventSource('/events');es.onmessage=m=>{const d=JSON.parse(m.data);sg.push(d.sig);sg.shift();UNT=!!d.untrained;if(d.label&&d.label!=='Quiet'&&KEY[d.label]){const k=KEY[d.label];if(!ev||ev.k!==k)ev={k,age:0,dur:99};pred={k,c:d.conf}}else if(d.untrained&&d.moving){pred={k:null,c:0};ev=ev||{k:'stand',age:0,dur:99}}else{ev=null;pred={k:null,c:.97}}};es.onerror=()=>{};return api('/api/info')}).then(i=>{INFO=i;if(i&&i.accuracy!=null)document.querySelector('#mdl .tag').textContent=i.trained_on_synthetic_only?'Trained on synthetic data':i.classes?.length<8?`Pilot · ${i.classes.length} classes`:'Trained model';const activeTab=$('#tabs button[aria-pressed="true"]');if(activeTab)panel(activeTab.dataset.t)}).catch(()=>{REAL=false}).finally(()=>{syncSetup();refreshRecord()});
+setInterval(refreshRecord,1000);
+setTimeout(()=>{if(!ready)openPanel(prq,pre)},600);
+let last=performance.now();(function loop(n){logic(Math.min(.05,(n-last)/1000));last=n;ui();draw();requestAnimationFrame(loop)})(last);
+</script>
+</body>
+</html>

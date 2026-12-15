@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f7fb">
+<meta name="description" content="Learn how Aeris uses Wi-Fi channel state information and a shared 1D-CNN to explore movement sensing.">
+<title>How Aeris works</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--page:#f8f7fb;--ink:#201c2b;--muted:#777386;--accent:#7658e8;--accent-2:#a976e7;--line:rgba(48,39,77,.12);--surface:rgba(255,255,255,.72);--nav:rgba(255,255,255,.78);--shadow:0 20px 70px rgba(58,45,104,.09);--dot:rgba(91,79,132,.19)}
+:root[data-theme=plum]{color-scheme:dark;--page:#100f18;--ink:#f4f1fb;--muted:#aaa5ba;--accent:#a995ff;--accent-2:#dc90ef;--line:rgba(226,216,255,.14);--surface:rgba(29,26,43,.74);--nav:rgba(24,22,35,.78);--shadow:0 25px 80px rgba(0,0,0,.32);--dot:rgba(211,197,255,.18)}
+html{scroll-behavior:smooth}body{min-height:100vh;margin:0;overflow-x:hidden;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 40%),var(--page);color:var(--ink);font:15px/1.55 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,var(--dot) .8px,transparent 1.1px);background-size:28px 28px;mask-image:linear-gradient(180deg,#000 0%,#000 44%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 44%,transparent 100%)}
+.shell{width:min(1100px,100%);margin:0 auto;padding:18px clamp(16px,4vw,48px) 55px}
+.top-nav{position:sticky;top:12px;z-index:5;height:56px;display:flex;align-items:center;justify-content:space-between;padding:7px 8px 7px 13px;border:1px solid var(--line);border-radius:17px;background:var(--nav);box-shadow:0 8px 30px rgba(35,27,64,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:15px;font-weight:750;letter-spacing:-.04em;text-decoration:none}.brand img{width:34px;height:34px;border-radius:10px}
+.nav-actions{display:flex;align-items:center;gap:8px}.nav-link,.theme{height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;font-weight:650;text-decoration:none;cursor:pointer;transition:transform .18s,border-color .18s}.nav-link:hover,.theme:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}.nav-link svg,.theme svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.theme{width:38px;padding:0}
+.intro{max-width:760px;margin:clamp(65px,10vw,112px) auto 48px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 11px;border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 12%,transparent)}
+h1{margin:22px 0 14px;font-size:clamp(45px,7vw,76px);font-weight:680;line-height:1;letter-spacing:-.075em;text-wrap:balance}h1 em{color:var(--accent);font-style:normal}
+.intro p{max-width:620px;margin:0 auto;color:var(--muted);font-size:clamp(15px,1.7vw,18px);line-height:1.75}
+.section-label{display:flex;align-items:center;gap:10px;margin:0 0 15px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.15em;text-transform:uppercase}.section-label::after{content:"";height:1px;flex:1;background:var(--line)}
+.flow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.flow::before{content:"";position:absolute;top:35px;left:17%;right:17%;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,var(--line)),color-mix(in srgb,var(--accent) 45%,var(--line)),color-mix(in srgb,var(--accent-2) 12%,var(--line)))}
+.step{position:relative;min-height:191px;padding:20px 19px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);backdrop-filter:blur(14px);transition:transform .2s,border-color .2s}.step:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.step-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
+.step-icon{width:43px;height:43px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent)}
+.step-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.step-no{color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.1em}.step h2{margin:0 0 7px;font-size:16px;letter-spacing:-.025em}.step p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.65}
+.signal-panel{display:grid;grid-template-columns:.94fr 1.06fr;gap:clamp(22px,5vw,58px);align-items:center;margin-top:68px;padding:clamp(22px,4vw,38px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface) 68%);box-shadow:var(--shadow);backdrop-filter:blur(16px)}
+.signal-copy h2{margin:0 0 12px;font-size:clamp(25px,3.3vw,37px);line-height:1.08;letter-spacing:-.055em}.signal-copy p{margin:0;color:var(--muted);font-size:14px;line-height:1.75}
+.signal-copy .small-note{display:flex;gap:10px;align-items:flex-start;margin-top:17px;padding-top:14px;border-top:1px solid var(--line);font-size:11px}.small-note svg{width:16px;height:16px;flex:0 0 16px;margin-top:1px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.model-card{padding:17px;border:1px solid var(--line);border-radius:17px;background:color-mix(in srgb,var(--page) 75%,transparent)}
+.model-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.model-head strong{font-size:13px;letter-spacing:-.02em}.model-head span{padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:9px;font-weight:700}
+.layers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:stretch}
+.layer{min-height:79px;padding:9px 5px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));border-radius:11px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));text-align:center}
+.layer b{font-size:11px;letter-spacing:-.02em}.layer small{color:var(--muted);font-size:9px;line-height:1.3}.layer-arrow{align-self:center;color:var(--accent);font-size:11px}
+.model-foot{margin:13px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.modes-section{margin-top:64px}.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mode-card{display:flex;flex-direction:column;min-height:208px;padding:21px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+.mode-title{display:flex;align-items:center;gap:10px;margin-bottom:10px}.mode-title i{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent)}
+.mode-title svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mode-title h3{margin:0;font-size:15px;letter-spacing:-.02em}
+.mode-card p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.7}.mode-card .mode-foot{margin-top:auto;padding-top:15px;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.04em}
+.truth{display:flex;align-items:flex-start;gap:13px;margin-top:14px;padding:15px 17px;border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));border-radius:15px;background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.truth svg{width:18px;height:18px;flex:0 0 18px;margin-top:1px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.truth p{margin:0;color:var(--muted);font-size:11.5px;line-height:1.65}.truth b{color:var(--ink)}
+.cta-panel{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:58px;padding:22px 24px;border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));border-radius:20px;background:linear-gradient(105deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface))}
+.cta-panel h2{margin:0 0 4px;font-size:19px;letter-spacing:-.035em}.cta-panel p{margin:0;color:var(--muted);font-size:12px}
+.cta{flex:0 0 auto;min-height:44px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;text-decoration:none;transition:transform .18s,box-shadow .18s;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 22%,transparent)}.cta:hover{transform:translateY(-2px);box-shadow:0 12px 25px color-mix(in srgb,var(--accent) 30%,transparent)}.cta svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+footer{display:flex;justify-content:space-between;gap:15px;margin-top:25px;color:var(--muted);font-size:10px}footer a{color:inherit;text-decoration:none}footer a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:720px){.shell{padding-top:12px}.intro{margin-top:70px;margin-bottom:36px}.flow{grid-template-columns:1fr;gap:10px}.flow::before{top:26px;bottom:26px;left:41px;right:auto;width:1px;height:auto}.step{min-height:0;padding:16px}.step-head{margin-bottom:13px}.step h2{font-size:15px}.signal-panel{grid-template-columns:1fr;margin-top:48px}.signal-copy h2{max-width:500px}.modes-section{margin-top:48px}}
+@media(max-width:520px){.shell{padding:10px 14px 32px}.top-nav{height:52px}.brand img{width:31px;height:31px}.nav-link{height:36px;padding:0 9px;font-size:11px}.theme{width:36px;height:36px}.intro{margin-top:62px;margin-bottom:31px}h1{font-size:clamp(43px,12vw,58px)}.intro p{font-size:14px}.signal-panel{padding:18px;border-radius:19px}.model-card{padding:12px}.layers{gap:4px}.layer{min-height:70px;padding:7px 3px}.layer b{font-size:10px}.layer small{font-size:8px}.mode-grid{grid-template-columns:1fr}.mode-card{min-height:0;padding:17px}.mode-card .mode-foot{padding-top:12px}.cta-panel{align-items:flex-start;flex-direction:column;margin-top:42px;padding:19px}.cta{width:100%}footer{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <nav class="top-nav" aria-label="Main navigation">
+  <a class="brand" href="/" aria-label="Aeris home"><img src="/favicon.svg" alt=""><span>Aeris</span></a>
+  <div class="nav-actions"><a class="nav-link" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>Back to home</a><button class="theme" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true"></svg></button></div>
+ </nav>
+ <main>
+  <header class="intro"><div class="eyebrow"><i></i> The idea behind Aeris</div><h1>Movement, translated from <em>Wi-Fi.</em></h1><p>Aeris studies how motion subtly changes a wireless signal, then uses a neural network to classify patterns in that change.</p></header>
+  <section aria-labelledby="flowTitle"><h2 class="section-label" id="flowTitle">From radio waves to a movement label</h2>
+   <div class="flow">
+    <article class="step"><div class="step-head"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="9" height="18" rx="2"/><path d="M7 6h3m-3 3h3m6-4a6 6 0 0 1 0 12m2-15a10 10 0 0 1 0 18"/></svg></span><span class="step-no">01 / CAPTURE</span></div><h2>Measure the channel</h2><p>An ESP32 exchanges Wi-Fi packets with a router and records channel state information (CSI)—a snapshot of how the signal travels.</p></article>
+    <article class="step"><div class="step-head"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/><circle cx="18" cy="15" r="2"/><circle cx="15" cy="20" r="1.5"/></svg></span><span class="step-no">02 / PROCESS</span></div><h2>Shape a signal window</h2><p>The local host selects 53 CSI channels, removes the room noise floor, and prepares each time window in the format expected by the CNN.</p></article>
+    <article class="step"><div class="step-head"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="m6.8 7 3.5 3.7m0 2.6L6.8 17m7-5 3.4-4.1m-3.4 4.2 3.4 3.8"/></svg></span><span class="step-no">03 / CLASSIFY</span></div><h2>Estimate a known class</h2><p>The shared 1D-CNN scores the window against its learned classes. Aeris displays the highest-scoring class—not a person or exact location.</p></article>
+   </div>
+  </section>
+  <section class="signal-panel" aria-labelledby="modelTitle">
+   <div class="signal-copy"><h2 id="modelTitle">One trained model. Two ways to explore.</h2><p>The Simulation Lab trains and replays the same 1D-CNN used by Real-time mode. It is trained on recorded CSI takes, with held-out takes kept separate for evaluation—not on the decorative animation.</p><div class="small-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Preprocessing and prediction run on the host computer. In live mode, the ESP32 supplies the Wi-Fi measurements over USB.</span></div></div>
+   <div class="model-card" aria-label="CNN architecture: 53 inputs, convolution layers, pooling and five class outputs">
+    <div class="model-head"><strong>Shared 1D-CNN</strong><span>RECORDED CSI</span></div>
+    <div class="layers"><div class="layer"><b>53</b><small>CSI inputs</small></div><span class="layer-arrow">→</span><div class="layer"><b>64 → 128</b><small>Conv filters</small></div><span class="layer-arrow">→</span><div class="layer"><b>5 classes</b><small>Scores</small></div></div>
+    <p class="model-foot">Temporal filters · pooling · output scores for Quiet, Walking, Clapping, Squatting, and Jumping.</p>
+   </div>
+  </section>
+  <section class="modes-section" aria-labelledby="modesTitle"><h2 class="section-label" id="modesTitle">Choose how to explore</h2>
+   <div class="mode-grid">
+    <article class="mode-card"><div class="mode-title"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg></i><h3>Simulation Lab</h3></div><p>Train the shared model on the available recorded CSI, inspect its layers and evaluation, and replay held-out signal windows. The movement illustration is visual context, not synthetic training data.</p><div class="mode-foot">RECORDED DATA · NO ESP32 REQUIRED</div></article>
+    <article class="mode-card"><div class="mode-title"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="9" height="18" rx="2"/><path d="M16 8a4 4 0 0 1 0 8m2-11a8 8 0 0 1 0 14"/></svg></i><h3>Real-time sensing</h3></div><p>Connect an ESP32 to a 2.4 GHz Wi-Fi router, learn a quiet room baseline, then view rolling model predictions from fresh CSI.</p><div class="mode-foot">LIVE DATA · ESP32 + LOCAL HOST REQUIRED</div></article>
+   </div>
+   <aside class="truth"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><p><b>Know the limits.</b> Aeris recognizes only activities represented in its recordings. The current model is an experimental, single-person/room prototype; performance can change across people, rooms, and setups. It does not identify people or provide exact positions.</p></aside>
+  </section>
+  <section class="cta-panel"><div><h2>See the model in action</h2><p>Explore recorded signals first, then connect hardware when you’re ready.</p></div><a class="cta" href="/simulation">Open Simulation Lab <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></section>
+ </main>
+ <footer><span>Aeris · Wi-Fi movement sensing research prototype</span><a href="https://github.com/i-anasop/aeris" target="_blank" rel="noreferrer">View source on GitHub ↗</a></footer>
+</div>
+<script>
+const store={get(){try{return localStorage.getItem('aeris.heat')}catch{return null}},set(value){try{localStorage.setItem('aeris.heat',value)}catch{}}};
+function setTheme(theme){document.documentElement.dataset.theme=theme;const light=theme!=='plum';document.querySelector('#themeIcon').innerHTML=light?'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>';document.querySelector('#themeToggle').setAttribute('aria-label',`Switch to ${light?'dark':'light'} theme`);document.querySelector('meta[name=theme-color]').content=light?'#f8f7fb':'#100f18';store.set(theme)}
+setTheme(store.get()||'latte');document.querySelector('#themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='plum'?'latte':'plum'));
+</script>
+</body>
+</html>

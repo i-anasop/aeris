@@ -1,0 +1,8 @@
+# CSI must be enabled in the Wi-Fi library (name differs between ESP-IDF versions, both are set)
+CONFIG_ESP32_WIFI_CSI_ENABLED=y
+CONFIG_ESP_WIFI_CSI_ENABLED=y
+# Fast serial console: CSI lines are about 300 bytes at 100 per second
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+# Keep the Wi-Fi radio awake so packets arrive at a steady rate
+CONFIG_FREERTOS_HZ=1000
