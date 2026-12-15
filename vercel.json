@@ -1,11 +1,10 @@
 {
   "outputDirectory": "dashboard",
   "cleanUrls": true,
-  "rewrites": [
-    { "source": "/", "destination": "/landing.html" },
-    { "source": "/how-it-works", "destination": "/how-it-works.html" },
-    { "source": "/simulation", "destination": "/hosted.html" },
-    { "source": "/lab", "destination": "/hosted.html" },
-    { "source": "/real", "destination": "/hosted.html" }
+  "redirects": [
+    { "source": "/", "destination": "/landing.html", "permanent": false },
+    { "source": "/simulation", "destination": "/hosted", "permanent": false },
+    { "source": "/lab", "destination": "/hosted", "permanent": false },
+    { "source": "/real", "destination": "/hosted", "permanent": false }
   ]
 }
