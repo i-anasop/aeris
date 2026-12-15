@@ -1,0 +1,8 @@
+.git
+.vercel
+.env*
+data/
+host/
+firmware/
+docs/
+README.md
