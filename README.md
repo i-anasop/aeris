@@ -2,7 +2,8 @@
 
 **Movement, translated from Wi-Fi.** Aeris is an experimental Wi-Fi sensing project that records channel state information (CSI) using an ESP32, then classifies recorded or live CSI with a shared 1D convolutional neural network.
 
-**Public site:** [getaeris.vercel.app](https://getaeris.vercel.app) · Vercel serves the web pages. Local USB sensing remains available; an optional Render backend supports authenticated cloud inference.
+**Public site:** [getaeris.vercel.app](https://getaeris.vercel.app) 
+· Vercel serves the web pages. Local USB sensing remains available; an optional Render backend supports authenticated cloud inference.
 
 > **Research prototype:** The current model recognizes only the five activities represented in its recordings: Quiet, Walking, Clapping, Squatting, and Jumping. Accuracy can vary across rooms, people, and hardware setups. Aeris does not identify people or determine exact positions.
 
