@@ -378,13 +378,14 @@ header .brand-home img{width:38px;height:38px;object-fit:contain;border-radius:9
 :root[data-theme=latte] .dialog.full-screen .network-svg .output-label{fill:#3a2538}
 @media(max-width:760px){.dialog.full-screen .screen-head{min-height:124px;padding:58px 14px 12px}.network-head{min-height:124px;padding:58px 14px 12px}.network-head .close{top:64px;right:14px}}
 body.dialog-open{background:#09090b;color:#f4f4f6}
-body.dialog-open::before{display:block;opacity:.1;background-image:radial-gradient(circle,#ffffff 1px,transparent 1.35px);background-size:28px 28px}
+body.dialog-open::before{display:block;opacity:.16;background-image:radial-gradient(circle,#ffffff 1px,transparent 1.35px);background-size:28px 28px}
 body.dialog-open header{top:calc(env(safe-area-inset-top,0px) + 20px);left:20px;z-index:32;padding:6px 16px 6px 6px;border:1px solid #25252b;border-radius:999px;background:#141418;box-shadow:0 4px 18px #0005;font-size:13px}
 body.dialog-open header .brand-home{gap:10px;font-size:13px;font-weight:650}
 body.dialog-open header .brand-home img{width:26px;height:26px;border-radius:8px;filter:none;background:#ff2d8a}
 body.dialog-open .mode-link,body.dialog-open .mode-label,body.dialog-open #cv,body.dialog-open .dev,body.dialog-open .mt,body.dialog-open .movement-menu,body.dialog-open .st{display:none!important}
 body.dialog-open .theme-link{top:calc(env(safe-area-inset-top,0px) + 14px);right:20px;z-index:32;width:54px;height:54px;border-radius:50%;border-color:#25252b;background:#141418;box-shadow:none}
 body.dialog-open .dialog.full-screen{--bg:#09090b;--panel:#141418;--ink:#f4f4f6;--muted:#8b8b95;--line:#25252b;--purple:#ff2d8a;--mint:#9678ff;position:fixed;inset:0;z-index:30;width:100vw;height:100dvh;background:#09090b;color:#f4f4f6}
+body.dialog-open .dialog[data-dialog="network"]{background:rgba(9,9,11,.78)}
 body.dialog-open .dialog[data-dialog="network"] .network-head,body.dialog-open .dialog[data-dialog="results"] .screen-head{display:none}
 body.dialog-open .network-stage{position:absolute;inset:0;padding:94px 86px 100px 24px}
 body.dialog-open .network-stage .network-scroll{width:min(1200px,100%);padding:0;opacity:0;transform:scale(.97);transition:opacity .8s,transform .8s}
