@@ -544,6 +544,18 @@ body.dialog-open .dialog.full-screen .screen-head{display:none}
 :root[data-theme=latte] body.dialog-open .network-svg .node-label,:root[data-theme=latte] body.dialog-open .network-source{color:#806c7c;fill:#806c7c}
 @media(max-width:700px){body.dialog-open .evaluation-card.gauge{display:block}.evaluation-ring{width:96px;height:96px}}
 @media(max-width:700px){.evaluation-cards{grid-template-columns:1fr}.evaluation-card.wide{grid-column:auto}.evaluation-card.gauge{padding:18px}.evaluation-ring{width:100px;height:100px}.evaluation-ring-label b{font-size:22px}.evaluation-page{margin:auto}.evaluation-page h2{font-size:30px}.evaluation-parameter-layout{justify-content:center}.evaluation-parameter-wrap{width:100px;height:100px}body.dialog-open .evaluation-body{padding:82px 14px 92px}body.dialog-open .network-stage{padding:80px 12px 104px}.network-detail{right:12px;bottom:84px;top:auto;transform:none}body.dialog-open .network-controls{right:12px}}
+.movement-menu{width:min(340px,calc(100vw - 32px));gap:7px;padding:10px;border-color:color-mix(in srgb,var(--ink) 14%,transparent);border-radius:22px;background:color-mix(in srgb,var(--pill) 94%,transparent);box-shadow:0 24px 70px #0008,0 0 0 1px #ffffff08;transform:translateX(-50%);animation:movement-menu-in .2s ease-out both}
+.movement-menu::before{content:"CHOOSE A MOVEMENT";padding:7px 10px 5px;color:var(--muted);font-size:9px;font-weight:750;letter-spacing:.15em}
+.movement-option{min-height:54px;padding:8px 10px;border-radius:14px;transition:background .18s,border-color .18s,transform .18s}
+.movement-option:hover{transform:translateX(2px);background:color-mix(in srgb,var(--purple) 8%,var(--btn))}
+.movement-option:focus-visible{outline:2px solid var(--purple);outline-offset:1px}
+.movement-option[aria-pressed=true]{border-color:color-mix(in srgb,var(--purple) 42%,transparent);background:color-mix(in srgb,var(--purple) 13%,var(--btn));box-shadow:inset 3px 0 var(--purple)}
+.movement-option .option-icon{width:34px;height:34px;flex-basis:34px;border-radius:11px}
+.movement-option .option-copy b{font-size:13px}
+.movement-option .option-copy small{font-size:11px}
+.movement-option .option-check{stroke:currentColor;stroke-width:2;fill:none}
+@keyframes movement-menu-in{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:620px){.movement-menu{top:calc(138px + env(safe-area-inset-top,0px));width:min(360px,calc(100vw - 28px))}}
 </style>
 </head>
 <body>
@@ -614,14 +626,14 @@ const motions=[{label:'Quiet',kind:'quiet'},{label:'Walking',kind:'walk'},{label
 let D=[],motionIndex=0,motionElapsed=0,T=0,drift=0,energy=0,fo=0,fk='walk',ev=null,lastFrame=performance.now(),Z={x0:0,x1:innerWidth,cy:innerHeight*.45,h:Math.min(innerHeight*.36,300)};
 function initDots(){D=[];for(let index=0;index<NK;index++){const column=index%CC,row=Math.floor(index/CC);D.push({x:0,y:0,z:0,u:column/(CC-1),rn:(row-(RW-1)/2)/((RW-1)/2),s:index,lag:Math.random()*.6,sw:(Math.random()-.5)*5,r:Math.random()*.25,ph:Math.random()*6})}}
 const jk=(rx,ry,a,b,l1,l2)=>{const mx=rx+Math.sin(a)*l1,my=ry+Math.cos(a)*l1;return[mx,my,mx+Math.sin(b)*l2,my+Math.cos(b)*l2]};
-function pose(k,age){const P={lean:0,hy:0,hx:0,rot:0,sit:0,arm:[[.05,.12],[-.05,.12]],leg:[[0,0],[0,0]]},ph=T*(k==='run'?9:5),s=Math.sin(ph);
- if(k==='walk'){P.lean=.04;P.hx=Math.sin(ph*.5)*2.5;P.hy=-Math.abs(s)*4.5;P.arm=[[-s*.72,-s*.72+.38],[s*.72,s*.72+.38]];P.leg=[[s*.82,s*.82-Math.max(0,-s)*.9],[-s*.82,-s*.82-Math.max(0,s)*.9]]}
- else if(k==='run'){P.lean=.24;P.hy=-Math.abs(s)*8;P.arm=[[-s*.95,-s*.95+1.35],[s*.95,s*.95+1.35]];P.leg=[[s*.95,s*.95-Math.max(0,-s)*1.2],[-s*.95,-s*.95-Math.max(0,s)*1.2]]}
- else if(k==='stand'){const b=Math.sin(T*1.7);P.hy=b*1.2;P.hx=Math.sin(T*.8)*1.6;P.arm=[[.06+b*.02,.2],[-.06-b*.02,.2]];P.leg=[[.05,.05],[-.05,-.05]]}
+function pose(k,age){const P={lean:0,hy:0,hx:0,rot:0,sit:0,arm:[[.05,.12],[-.05,-.12]],leg:[[0,0],[0,0]]},clamp=value=>Math.max(0,Math.min(1,value)),phase=T*5.45,s=Math.sin(phase);
+ if(k==='walk'){const liftL=Math.max(0,s),liftR=Math.max(0,-s);P.lean=.035;P.hx=Math.sin(phase*.5)*1.5;P.hy=-1.5*(1-Math.cos(phase*2));P.arm=[[-.18-s*.34,-.16-s*.24],[.18+s*.34,.16+s*.24]];P.leg=[[.48*s,-.62*liftL],[ -.48*s,.62*liftR]]}
+ else if(k==='run'){const liftL=Math.max(0,s),liftR=Math.max(0,-s);P.lean=.2;P.hy=-2*(1-Math.cos(phase*2));P.arm=[[-.22-s*.55,-.15-s*.4],[.22+s*.55,.15+s*.4]];P.leg=[[.72*s,-.9*liftL],[ -.72*s,.9*liftR]]}
+ else if(k==='stand'){const b=Math.sin(T*1.7);P.hy=b*.8;P.hx=Math.sin(T*.8)*.8;P.arm=[[-.08+b*.04,-.04],[.08-b*.04,.04]];P.leg=[[.04,.02],[-.04,-.02]]}
  else if(k==='lie'){const p=E(Math.min(1,age/2.4));P.rot=p*1.5;P.arm=[[.2*p,.3*p],[-.2*p,-.3*p]]}
- else if(k==='jump'){const cycle=Math.sin(T*4.4),j=Math.max(0,cycle),prep=Math.max(0,-cycle);P.hy=-j*50+prep*9;P.lean=.12*prep;P.arm=[[1.15*j-.12,1.9*j],[-1.15*j+.12,-1.9*j]];P.leg=[[.55*j+.22*prep,.8*j],[-.55*j-.22*prep,-.8*j]]}
- else if(k==='clap'){const c=.5+.5*Math.sin(T*8.5),reach=.12+c*.88;P.hy=-Math.abs(Math.sin(T*4.25))*2;P.arm=[[-reach*.5,reach*1.05],[reach*.5,-reach*1.05]]}
- else if(k==='squat'){const p=.5-.5*Math.cos(T*2.4);P.lean=.16*p;P.hy=36*p;P.arm=[[-(.15+.3*p),.35+.3*p],[.15+.3*p,-(.35+.3*p)]];P.leg=[[-.82*p,.55*p],[.82*p,-.55*p]]}
+ else if(k==='jump'){const cycle=(T/1.35)%1,ramp=(start,end)=>E(clamp((cycle-start)/(end-start))),anticipation=ramp(.5,.62)*(1-ramp(.62,.68)),air=Math.sin(Math.PI*ramp(.64,.9)),landing=Math.sin(Math.PI*ramp(.9,1));P.hy=10*anticipation-60*air+10*landing;P.lean=.15*anticipation-.035*air;P.arm=[[-.15-.65*anticipation+3.03*air,.18-.75*anticipation+2.92*air],[.15+.65*anticipation-3.03*air,-.18+.75*anticipation-2.92*air]];P.leg=[[-.08-.6*anticipation-.32*air,.12+.7*anticipation+.35*air],[.08+.6*anticipation+.32*air,-.12-.7*anticipation-.35*air]]}
+ else if(k==='clap'){const close=.5+.5*Math.sin(T*6.4);P.hy=-.6-Math.abs(Math.sin(T*3.2))*1.1;P.hx=Math.sin(T*3.2)*.5;P.arm=[[1.05+.75*close,-1.42+.58*close],[-1.05-.75*close,1.42-.58*close]]}
+ else if(k==='squat'){const down=.5-.5*Math.cos(T*2.7);P.lean=.2*down;P.hy=38*down;P.hx=.6*Math.sin(T*1.35);P.arm=[[-.2-.22*down,.15+.22*down],[.2+.22*down,-.15-.22*down]];P.leg=[[-.28-.22*down,.25+.55*down],[.28+.22*down,-.25-.55*down]]}
  else if(k==='sit'||k==='sitdown'){const p=E(Math.min(1,age/2));P.sit=p;P.hy=52*p;P.hx=-12*p;P.leg=[[1.45*p,0],[1.45*p,0]];P.arm=[[.25*p,1.35*p],[.25*p,1.35*p]]}
  else if(k==='fall'){const p=E(Math.max(0,Math.min(1,(age-.4)/.9)));P.rot=p*1.5;P.arm=[[.5*p+.05,.8*p],[-.5*p,-.7*p]];P.leg=[[.25*p,.55*p],[-.2*p,.3*p]]}
  return P}

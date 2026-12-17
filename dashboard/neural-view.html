@@ -157,9 +157,21 @@ frame.addEventListener('load',async()=>{
   return;
  }
  const style=app.document.createElement('style');
- style.textContent='.logo,.top,.dock{display:none!important}';
+ style.textContent='.logo,.top,.dock{display:none!important}.meta{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 22px)!important;max-width:calc(100vw - 32px);white-space:normal;line-height:1.5}.view{scrollbar-width:none;overscroll-behavior:contain}.view::-webkit-scrollbar{display:none;width:0;height:0}';
  app.document.head.append(style);
  app.setTheme('dark');
+ if(typeof app.layout==='function'){
+  app.dpr=Math.min(app.devicePixelRatio||1,1.5);
+  app.layout();
+ }
+ const scheduleFrame=app.requestAnimationFrame.bind(app);
+ let lastFrame=0;
+ const smoothFrame=callback=>scheduleFrame(timestamp=>{
+  if(timestamp-lastFrame<25){smoothFrame(callback);return}
+  lastFrame=timestamp;
+  callback(timestamp);
+ });
+ app.requestAnimationFrame=smoothFrame;
  app.document.addEventListener('keydown',event=>{
   if(event.key==='Escape'){
    event.preventDefault();
