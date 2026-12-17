@@ -559,7 +559,7 @@ class H(BaseHTTPRequestHandler):
             s.wfile.write(open(os.path.join(HERE, "..", "dashboard", "simulation.html"), "rb").read())
         elif p == "/real":
             s.send_response(200); s.send_header("Content-Type", "text/html; charset=utf-8"); s.end_headers()
-            s.wfile.write(open(os.path.join(HERE, "..", "dashboard", "index.html"), "rb").read())
+            s.wfile.write(open(os.path.join(HERE, "..", "dashboard", "real.html"), "rb").read())
         elif p == "/":
             s.send_response(200); s.send_header("Content-Type", "text/html; charset=utf-8"); s.end_headers()
             s.wfile.write(open(os.path.join(HERE, "..", "dashboard", "landing.html"), "rb").read())

@@ -1,4 +1,4 @@
-"""Shared settings. The class names must match the dashboard (dashboard/index.html)."""
+"""Shared settings. The class names must match the dashboard (dashboard/real.html)."""
 CLASSES = ["Quiet", "Person walking", "Person running", "Person standing still", "Person sitting",
            "Person clapping", "Person squatting", "Person jumping", "Person lying down", "Person falling"]
 STARTER_CLASSES = ("Quiet", "Person walking", "Person clapping", "Person squatting", "Person jumping")
