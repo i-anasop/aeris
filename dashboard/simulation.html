@@ -466,7 +466,9 @@ function renderPublicPreview(info){
  $$('[data-dialog="results"] .network-source').forEach(element=>element.textContent='Held-out test metrics');
  const networkDialog=$('[data-dialog="network"]');
  networkDialog.setAttribute('aria-label','Neural network architecture preview');
- networkDialog.querySelector('.control-group').hidden=true;
+ const flowControls=networkDialog.querySelector('.control-group');
+ flowControls.hidden=true;
+ flowControls.style.display='none';
  $('#dock [data-open="network"]').setAttribute('aria-label','View model architecture');
  $('#lab').textContent='Public model preview';
  $('#sub').textContent='Illustrative animation · scores use held-out CSI recordings. Training with your own CSI requires local data.';
