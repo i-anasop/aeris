@@ -544,7 +544,8 @@ body.dialog-open .dialog.full-screen .screen-head{display:none}
 :root[data-theme=latte] body.dialog-open .network-svg .node-label,:root[data-theme=latte] body.dialog-open .network-source{color:#806c7c;fill:#806c7c}
 @media(max-width:700px){body.dialog-open .evaluation-card.gauge{display:block}.evaluation-ring{width:96px;height:96px}}
 @media(max-width:700px){.evaluation-cards{grid-template-columns:1fr}.evaluation-card.wide{grid-column:auto}.evaluation-card.gauge{padding:18px}.evaluation-ring{width:100px;height:100px}.evaluation-ring-label b{font-size:22px}.evaluation-page{margin:auto}.evaluation-page h2{font-size:30px}.evaluation-parameter-layout{justify-content:center}.evaluation-parameter-wrap{width:100px;height:100px}body.dialog-open .evaluation-body{padding:82px 14px 92px}body.dialog-open .network-stage{padding:80px 12px 104px}.network-detail{right:12px;bottom:84px;top:auto;transform:none}body.dialog-open .network-controls{right:12px}}
-.movement-menu{width:min(340px,calc(100vw - 32px));gap:7px;padding:10px;border-color:color-mix(in srgb,var(--ink) 14%,transparent);border-radius:22px;background:color-mix(in srgb,var(--pill) 94%,transparent);box-shadow:0 24px 70px #0008,0 0 0 1px #ffffff08;transform:translateX(-50%);animation:movement-menu-in .2s ease-out both}
+.movement-menu{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 180px - env(safe-area-inset-top,0px));overflow-y:auto;scrollbar-width:none;gap:7px;padding:10px;border-color:color-mix(in srgb,var(--ink) 14%,transparent);border-radius:22px;background:color-mix(in srgb,var(--pill) 94%,transparent);box-shadow:0 24px 70px #0008,0 0 0 1px #ffffff08;transform:translateX(-50%);animation:movement-menu-in .2s ease-out both}
+.movement-menu::-webkit-scrollbar{display:none}
 .movement-menu::before{content:"CHOOSE A MOVEMENT";padding:7px 10px 5px;color:var(--muted);font-size:9px;font-weight:750;letter-spacing:.15em}
 .movement-option{min-height:54px;padding:8px 10px;border-radius:14px;transition:background .18s,border-color .18s,transform .18s}
 .movement-option:hover{transform:translateX(2px);background:color-mix(in srgb,var(--purple) 8%,var(--btn))}
@@ -555,7 +556,7 @@ body.dialog-open .dialog.full-screen .screen-head{display:none}
 .movement-option .option-copy small{font-size:11px}
 .movement-option .option-check{stroke:currentColor;stroke-width:2;fill:none}
 @keyframes movement-menu-in{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
-@media(max-width:620px){.movement-menu{top:calc(138px + env(safe-area-inset-top,0px));width:min(360px,calc(100vw - 28px))}}
+@media(max-width:620px){.movement-menu{width:min(360px,calc(100vw - 28px))}}
 </style>
 </head>
 <body>
