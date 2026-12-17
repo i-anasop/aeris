@@ -307,7 +307,7 @@ header .brand-home img{width:38px;height:38px;object-fit:contain;border-radius:9
 .detail-bars{display:flex;align-items:flex-end;gap:2px;height:42px;margin:7px 0 12px}
 .detail-bars i{flex:1;min-width:2px;border-radius:2px 2px 0 0;background:#dc70b0}
 .detail-bars i.negative{background:#9878b8}
-.evaluation-body{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.evaluation-body{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;padding-bottom:100px}
 .eval-wide{grid-column:1/-1}
 .eval-card{border-color:rgba(246,220,241,.14);background:rgba(37,27,45,.84)}
 .eval-card h3{color:#fff1fa}
@@ -352,9 +352,10 @@ header .brand-home img{width:38px;height:38px;object-fit:contain;border-radius:9
 .weight-range-track i{position:absolute;top:-3px;width:2px;height:15px;background:#fff}
 .weight-range-value{text-align:right;font-size:8px;font-variant-numeric:tabular-nums}
 .eval-note{margin-top:12px;padding:10px 12px;border-left:2px solid #dc70b0;border-radius:0 9px 9px 0;background:rgba(220,112,176,.08);color:#c5b5c8;font-size:10px;line-height:1.5}
-@media(max-width:760px){.evaluation-body{grid-template-columns:1fr;padding:16px 14px 24px}.eval-wide{grid-column:auto}.network-head{min-height:72px;padding:12px 14px}.network-stage{padding:8px 10px 94px}.network-detail{top:auto;right:12px;bottom:96px;max-height:54dvh;transform:none}.evaluation-eyebrow{font-size:8px}}
+@media(max-width:760px){.evaluation-body{grid-template-columns:1fr;padding:16px 14px 100px}.eval-wide{grid-column:auto}.network-head{min-height:72px;padding:12px 14px}.network-stage{padding:8px 10px 94px}.network-detail{top:auto;right:12px;bottom:96px;max-height:54dvh;transform:none}.evaluation-eyebrow{font-size:8px}}
 @media(max-width:420px){.evaluation-metrics{gap:5px}.evaluation-metric{padding:9px 4px}.score-ring{width:72px;height:72px}.score-ring b{font-size:13px}.model-parameter-layout{grid-template-columns:90px minmax(0,1fr);gap:10px}.parameter-ring-wrap,.parameter-ring{width:90px;height:90px}.parameter-total{font-size:14px}.weight-range{grid-template-columns:44px minmax(0,1fr);gap:6px}.weight-range-value{grid-column:2;text-align:left}}
 .overlay{z-index:5}
+.dialog-open .mode-label{display:none}
 .dialog.full-screen .screen-head{min-height:140px;padding:68px clamp(16px,3vw,42px) 12px}
 .network-head{min-height:140px;padding:68px clamp(16px,3vw,42px) 12px}
 .network-head .screen-title{margin:0 auto;text-align:center}
@@ -486,8 +487,8 @@ $('#led1').style.opacity='1';
 $('#rl').style.opacity='1';
 async function api(path){let response=await fetch(path,{cache:'no-store'});if(response.status===401){const auth=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!auth.ok)throw new Error('Could not connect to the hosted Aeris dashboard.');response=await fetch(path,{cache:'no-store'})}let result;try{result=await response.json()}catch{throw new Error('The server returned an unreadable response.')}if(!response.ok){const error=new Error(result.error||`Request failed (${response.status}).`);error.status=response.status;throw error}return result}
 function selectedSample(){return state.server?.validation_samples?.cnn1d||null}
-function openDialog(name,trigger){closeDialog(false);const dialog=$(`[data-dialog="${name}"]`);if(!dialog)return;state.activeDialog=name;state.selectedLayerIndex=null;state.returnFocus=trigger||document.activeElement;$('#overlay').hidden=false;dialog.hidden=false;$('#networkDetail').hidden=true;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.open===name)));dialog.querySelector('.screen-head .close').focus({preventScroll:true});renderDialog()}
-function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true}state.activeDialog=null;state.selectedLayerIndex=null;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
+function openDialog(name,trigger){closeDialog(false);const dialog=$(`[data-dialog="${name}"]`);if(!dialog)return;state.activeDialog=name;state.selectedLayerIndex=null;state.returnFocus=trigger||document.activeElement;document.body.classList.add('dialog-open');$('#overlay').hidden=false;dialog.hidden=false;$('#networkDetail').hidden=true;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.open===name)));dialog.querySelector('.screen-head .close').focus({preventScroll:true});renderDialog()}
+function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true}state.activeDialog=null;state.selectedLayerIndex=null;document.body.classList.remove('dialog-open');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
 $$('#dock button').forEach(button=>button.addEventListener('click',()=>openDialog(button.dataset.open,button)));
 $$('.close:not(#closeLayerDetail)').forEach(button=>button.addEventListener('click',()=>closeDialog()));
 $('#overlay').addEventListener('click',event=>{if(event.target===$('#overlay'))closeDialog()});
