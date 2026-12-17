@@ -284,6 +284,98 @@ header .brand-home img{width:38px;height:38px;object-fit:contain;border-radius:9
 #dock button{width:42px;height:42px;padding:0;display:grid;place-items:center;justify-content:center;gap:0;border:0;border-radius:14px;background:var(--btn);color:var(--ink);text-align:center}
 #dock button>svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:420px){.movement-trigger{min-width:170px}.movement-menu{top:calc(136px + env(safe-area-inset-top,0px))}}
+.dialog.full-screen .screen-head{background:rgba(23,18,30,.68)}
+.dialog.full-screen .screen-title small{color:#ff78b4}
+.network-head{position:relative;inset:auto;min-height:78px;padding:14px clamp(16px,3vw,42px);justify-content:flex-start;pointer-events:auto}
+.network-head .close{margin-left:auto}
+.network-stage{position:relative}
+.network-stage .network-scroll{padding:10px 0}
+.network-layer{cursor:pointer}
+.network-layer:hover .layer-label,.network-layer:focus .layer-label{fill:#ff9bc7}
+.network-layer:focus{outline:none}
+.network-layer:focus .node{stroke:#ff9bc7;stroke-width:2}
+.network-detail{position:absolute;z-index:6;top:50%;right:clamp(16px,3vw,42px);width:min(310px,calc(100vw - 32px));max-height:calc(100dvh - 130px);overflow:auto;transform:translateY(-50%);padding:20px;border:1px solid rgba(246,220,241,.18);border-radius:20px;background:rgba(38,27,48,.96);color:#f5eaf4;box-shadow:0 20px 60px #0008;backdrop-filter:blur(20px)}
+.network-detail[hidden]{display:none}
+.network-detail .close{position:absolute;top:12px;right:12px;width:30px;height:30px}
+.network-detail small{color:#ff78b4;font-size:10px;font-weight:750;letter-spacing:.13em}
+.network-detail h3{margin:5px 36px 2px 0;font-size:19px}
+.network-detail p{margin:0 0 12px;color:#c5b5c8;font-size:11px;line-height:1.55}
+.network-detail .detail-steps{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 12px}
+.network-detail .detail-steps span{padding:3px 8px;border:1px solid rgba(246,220,241,.16);border-radius:99px;color:#f5eaf4;font-size:9px}
+.network-detail .detail-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid rgba(246,220,241,.12);font-size:10px}
+.network-detail .detail-row b{color:#fff;font-variant-numeric:tabular-nums;text-align:right}
+.detail-bars{display:flex;align-items:flex-end;gap:2px;height:42px;margin:7px 0 12px}
+.detail-bars i{flex:1;min-width:2px;border-radius:2px 2px 0 0;background:#dc70b0}
+.detail-bars i.negative{background:#9878b8}
+.evaluation-body{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.eval-wide{grid-column:1/-1}
+.eval-card{border-color:rgba(246,220,241,.14);background:rgba(37,27,45,.84)}
+.eval-card h3{color:#fff1fa}
+.eval-card p,.evaluation-split{color:#c5b5c8}
+.evaluation-eyebrow{margin-right:auto;color:#ff78b4;font-size:9px;font-weight:750;letter-spacing:.14em}
+.evaluation-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.evaluation-metric{display:grid;justify-items:center;gap:8px;min-width:0;padding:12px 8px;border:1px solid rgba(246,220,241,.12);border-radius:15px;background:rgba(255,255,255,.04);text-align:center}
+.score-ring{position:relative;width:90px;height:90px}
+.score-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.score-ring circle{fill:none;stroke-width:8}
+.score-ring .track{stroke:rgba(255,255,255,.1)}
+.score-ring .value{stroke:#dc70b0;stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:var(--offset)}
+.evaluation-metric:nth-child(2) .score-ring .value{stroke:#b49ace}
+.score-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
+.evaluation-metric>span{color:#c5b5c8;font-size:10px}
+.evaluation-metric .count{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.model-parameter-layout{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:16px;margin:14px 0}
+.parameter-ring-wrap{position:relative;width:110px;height:110px}
+.parameter-ring{width:110px;height:110px;transform:rotate(-90deg)}
+.parameter-ring circle{fill:none;stroke-width:12}
+.parameter-ring .parameter-track{stroke:rgba(255,255,255,.1)}
+.parameter-ring .parameter-segment{stroke-dasharray:var(--dash) 100;stroke-dashoffset:var(--offset)}
+.parameter-ring .parameter-segment:nth-of-type(2){stroke:#dc70b0}
+.parameter-ring .parameter-segment:nth-of-type(3){stroke:#b49ace}
+.parameter-ring .parameter-segment:nth-of-type(4){stroke:#f0a1c8}
+.parameter-total{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:17px;font-weight:700}
+.parameter-total small{color:#c5b5c8;font-size:8px;font-weight:600}
+.parameter-legend{display:grid;gap:8px}
+.parameter-legend div{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:7px;color:#c5b5c8;font-size:10px}
+.parameter-legend i{width:8px;height:8px;border-radius:50%;background:#dc70b0}
+.parameter-legend div:nth-child(2) i{background:#b49ace}
+.parameter-legend div:nth-child(3) i{background:#f0a1c8}
+.parameter-legend b{color:#fff;font-variant-numeric:tabular-nums}
+.dataflow-chart{width:100%;height:auto;display:block;margin:10px 0 5px}
+.dataflow-chart text{fill:#c5b5c8;font:9px "Segoe UI",sans-serif;text-anchor:middle}
+.dataflow-chart .flow-line{fill:none;stroke:#dc70b0;stroke-width:2}
+.dataflow-chart .flow-node{fill:#261b30;stroke:#b49ace;stroke-width:2}
+.dataflow-chart .flow-guide{stroke:rgba(255,255,255,.1);stroke-dasharray:3 4}
+.weight-ranges{display:grid;gap:10px;margin-top:12px}
+.weight-range{display:grid;grid-template-columns:52px minmax(0,1fr) 116px;align-items:center;gap:8px;color:#c5b5c8;font-size:9px}
+.weight-range-track{position:relative;height:9px;border-radius:99px;background:linear-gradient(90deg,#9878b8 0%,rgba(255,255,255,.12) 50%,#dc70b0 100%)}
+.weight-range-track i{position:absolute;top:-3px;width:2px;height:15px;background:#fff}
+.weight-range-value{text-align:right;font-size:8px;font-variant-numeric:tabular-nums}
+.eval-note{margin-top:12px;padding:10px 12px;border-left:2px solid #dc70b0;border-radius:0 9px 9px 0;background:rgba(220,112,176,.08);color:#c5b5c8;font-size:10px;line-height:1.5}
+@media(max-width:760px){.evaluation-body{grid-template-columns:1fr;padding:16px 14px 24px}.eval-wide{grid-column:auto}.network-head{min-height:72px;padding:12px 14px}.network-stage{padding:8px 10px 94px}.network-detail{top:auto;right:12px;bottom:96px;max-height:54dvh;transform:none}.evaluation-eyebrow{font-size:8px}}
+@media(max-width:420px){.evaluation-metrics{gap:5px}.evaluation-metric{padding:9px 4px}.score-ring{width:72px;height:72px}.score-ring b{font-size:13px}.model-parameter-layout{grid-template-columns:90px minmax(0,1fr);gap:10px}.parameter-ring-wrap,.parameter-ring{width:90px;height:90px}.parameter-total{font-size:14px}.weight-range{grid-template-columns:44px minmax(0,1fr);gap:6px}.weight-range-value{grid-column:2;text-align:left}}
+.overlay{z-index:5}
+.dialog.full-screen .screen-head{min-height:140px;padding:68px clamp(16px,3vw,42px) 12px}
+.network-head{min-height:140px;padding:68px clamp(16px,3vw,42px) 12px}
+.network-head .screen-title{margin:0 auto;text-align:center}
+.network-head .close{position:absolute;top:72px;right:clamp(16px,3vw,42px)}
+#dock button[aria-expanded=true]{background:var(--purple);color:#fff;box-shadow:0 0 24px color-mix(in srgb,var(--purple) 45%,transparent)}
+:root[data-theme=latte] .dialog.full-screen{--ink:#3a2538;--muted:#806c7c;--panel:#fffafd;--purple:#bb4b8f;--mint:#8c70a9;--line:#d8cad8;background:radial-gradient(ellipse at 50% 42%,#f6ebf4 0%,#fffafd 52%,#f7f0f5 100%);color:#3a2538}
+:root[data-theme=latte] .dialog.full-screen .screen-head{border-color:rgba(58,37,56,.12);background:rgba(255,250,253,.8)}
+:root[data-theme=latte] .dialog.full-screen .screen-title p,:root[data-theme=latte] .dialog.full-screen .eval-card p,:root[data-theme=latte] .dialog.full-screen .evaluation-split{color:#806c7c}
+:root[data-theme=latte] .dialog.full-screen .eval-card{border-color:rgba(58,37,56,.14);background:rgba(255,250,253,.88);box-shadow:0 12px 30px rgba(58,37,56,.08)}
+:root[data-theme=latte] .dialog.full-screen .network-detail{border-color:rgba(58,37,56,.15);background:rgba(255,250,253,.96);color:#3a2538}
+:root[data-theme=latte] .dialog.full-screen .network-detail p,:root[data-theme=latte] .dialog.full-screen .network-detail .detail-row{color:#806c7c}
+:root[data-theme=latte] .dialog.full-screen .network-detail .detail-row b,:root[data-theme=latte] .dialog.full-screen .network-detail .detail-steps span{color:#3a2538}
+:root[data-theme=latte] .dialog.full-screen .evaluation-metric,:root[data-theme=latte] .dialog.full-screen .metric-tile{border-color:rgba(58,37,56,.13);background:rgba(58,37,56,.035)}
+:root[data-theme=latte] .dialog.full-screen .evaluation-metric>span,:root[data-theme=latte] .dialog.full-screen .parameter-legend,:root[data-theme=latte] .dialog.full-screen .parameter-total small{color:#806c7c}
+:root[data-theme=latte] .dialog.full-screen .parameter-legend b,:root[data-theme=latte] .dialog.full-screen .score-ring b{color:#3a2538}
+:root[data-theme=latte] .dialog.full-screen .score-ring .track,:root[data-theme=latte] .dialog.full-screen .parameter-ring .parameter-track{stroke:rgba(58,37,56,.13)}
+:root[data-theme=latte] .dialog.full-screen .dataflow-chart text{fill:#806c7c}
+:root[data-theme=latte] .dialog.full-screen .network-svg .layer-label{fill:#3a2538}
+:root[data-theme=latte] .dialog.full-screen .network-svg .node-label{fill:#806c7c}
+:root[data-theme=latte] .dialog.full-screen .network-svg .output-label{fill:#3a2538}
+@media(max-width:760px){.dialog.full-screen .screen-head{min-height:124px;padding:58px 14px 12px}.network-head{min-height:124px;padding:58px 14px 12px}.network-head .close{top:64px;right:14px}}
 </style>
 </head>
 <body>
@@ -309,20 +401,29 @@ header .brand-home img{width:38px;height:38px;object-fit:contain;border-radius:9
 </nav>
 <div class="overlay" id="overlay" hidden>
  <section class="dialog full-screen" data-dialog="network" hidden role="dialog" aria-modal="true" aria-label="Neural activity visualization">
-  <div class="screen-head network-head"><button class="close" aria-label="Close neural activity">×</button></div>
+  <div class="screen-head network-head"><div class="screen-title"><small>NEURAL NETWORK · RECORDED CSI</small><h2 id="networkTitle">Aeris 1D-CNN</h2><p id="networkSubtitle">Select a layer to inspect its real activations and trained weights.</p></div><button class="close" aria-label="Close neural activity">×</button></div>
   <div class="network-stage"><div class="network-scroll"><svg class="network-svg" id="networkGraph" viewBox="0 0 1000 390" role="img" aria-label="Aeris 1D-CNN architecture visualization"></svg></div></div>
   <aside class="network-controls" aria-label="Neural activity controls">
-   <span class="network-source">1D-CNN · trained on recorded CSI</span>
+   <span class="network-source" id="networkSource">Trained 1D-CNN</span>
    <div class="control-group" role="group" aria-label="Select signal flow"><button data-flow="forward" aria-pressed="true">Forward</button><button data-flow="backprop" aria-pressed="false">Backprop</button></div>
+  </aside>
+  <aside class="network-detail" id="networkDetail" hidden aria-live="polite">
+   <button class="close" id="closeLayerDetail" type="button" aria-label="Close layer details">×</button>
+   <small id="detailIndex"></small><h3 id="detailTitle"></h3><p id="detailSubtitle"></p>
+   <div class="detail-steps" id="detailSteps"></div>
+   <div id="detailRows"></div><p id="detailNote"></p>
+   <div id="detailWeights"></div><div id="detailActivations"></div>
   </aside>
  </section>
  <section class="dialog full-screen" data-dialog="results" hidden role="dialog" aria-modal="true" aria-labelledby="resultsTitle">
-  <div class="screen-head"><div class="screen-title"><h2 id="resultsTitle">Evaluation</h2></div>
+  <div class="screen-head"><div class="screen-title"><small class="evaluation-eyebrow">MODEL EVALUATION · HELD-OUT CSI</small><h2 id="resultsTitle">Evaluation</h2><p>Measured on recordings kept separate from training.</p></div>
    <span class="network-source">Held-out recorded CSI</span><button class="close" aria-label="Close evaluation">×</button>
   </div>
   <div class="evaluation-body">
-   <section class="eval-card"><h3>Accuracy by epoch</h3><p>Training and validation windows · separate recordings</p><div class="chart-legend"><span><i></i>Training</span><span><i class="validation"></i>Validation</span></div><canvas id="accuracyChart" aria-label="Training and validation accuracy curve"></canvas></section>
-   <section class="eval-card"><div id="resultsContent"><div class="empty">Loading held-out evaluation…</div></div><p class="evaluation-split" id="resultSplit"></p></section>
+   <section class="eval-card"><h3>Held-out performance</h3><p>Real scores from unseen CSI recordings · no simulated visitor predictions</p><div id="metricsContent"><div class="empty">Loading held-out evaluation…</div></div><p class="evaluation-split" id="resultSplit"></p></section>
+   <section class="eval-card"><h3>Model architecture</h3><p>Parameter counts and tensor flow for the deployed 1D-CNN</p><div id="architectureContent"><div class="empty">Loading model details…</div></div></section>
+   <section class="eval-card eval-wide"><h3>Accuracy by epoch</h3><p>Training and validation windows · separate recordings</p><div class="chart-legend"><span><i></i>Training</span><span><i class="validation"></i>Validation</span></div><canvas id="accuracyChart" aria-label="Training and validation accuracy curve"></canvas></section>
+   <section class="eval-card eval-wide"><div id="resultsContent"><div class="empty">Loading held-out evaluation…</div></div></section>
   </div>
  </section>
 </div>
@@ -331,7 +432,7 @@ const $=selector=>document.querySelector(selector);
 const $$=selector=>[...document.querySelectorAll(selector)];
 const labels=['Quiet','Person walking','Person clapping','Person squatting','Person jumping'];
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const state={server:null,flow:'forward',activeDialog:null,returnFocus:null};
+const state={server:null,flow:'forward',activeDialog:null,returnFocus:null,selectedLayerIndex:null};
 let publicPreviewLoaded=false;
 const canvas=$('#cv'),ctx=canvas.getContext('2d');
 const E=t=>t*t*(3-2*t),CC=110,RW=14,NK=CC*RW,GA=2.399963,PHI=.618034,PH2=.754877,signalBuffer=new Array(140).fill(0);
@@ -385,46 +486,79 @@ $('#led1').style.opacity='1';
 $('#rl').style.opacity='1';
 async function api(path){let response=await fetch(path,{cache:'no-store'});if(response.status===401){const auth=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!auth.ok)throw new Error('Could not connect to the hosted Aeris dashboard.');response=await fetch(path,{cache:'no-store'})}let result;try{result=await response.json()}catch{throw new Error('The server returned an unreadable response.')}if(!response.ok){const error=new Error(result.error||`Request failed (${response.status}).`);error.status=response.status;throw error}return result}
 function selectedSample(){return state.server?.validation_samples?.cnn1d||null}
-function openDialog(name,trigger){closeDialog(false);const dialog=$(`[data-dialog="${name}"]`);if(!dialog)return;state.activeDialog=name;state.returnFocus=trigger||document.activeElement;$('#overlay').hidden=false;dialog.hidden=false;dialog.querySelector('.close').focus({preventScroll:true});renderDialog()}
-function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true}state.activeDialog=null;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
+function openDialog(name,trigger){closeDialog(false);const dialog=$(`[data-dialog="${name}"]`);if(!dialog)return;state.activeDialog=name;state.selectedLayerIndex=null;state.returnFocus=trigger||document.activeElement;$('#overlay').hidden=false;dialog.hidden=false;$('#networkDetail').hidden=true;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.open===name)));dialog.querySelector('.screen-head .close').focus({preventScroll:true});renderDialog()}
+function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true}state.activeDialog=null;state.selectedLayerIndex=null;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
 $$('#dock button').forEach(button=>button.addEventListener('click',()=>openDialog(button.dataset.open,button)));
-$$('.close').forEach(button=>button.addEventListener('click',()=>closeDialog()));
+$$('.close:not(#closeLayerDetail)').forEach(button=>button.addEventListener('click',()=>closeDialog()));
 $('#overlay').addEventListener('click',event=>{if(event.target===$('#overlay'))closeDialog()});
 addEventListener('keydown',event=>{if(event.key==='Escape')closeDialog()});
 $$('[data-flow]').forEach(button=>button.addEventListener('click',()=>{state.flow=button.dataset.flow;$$('[data-flow]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));renderNetwork(state.server)}));
+$('#networkGraph').addEventListener('click',event=>{const layer=event.target.closest('[data-layer-index]');if(layer)renderLayerDetail(Number(layer.dataset.layerIndex))});
+$('#networkGraph').addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.matches('[data-layer-index]')){event.preventDefault();renderLayerDetail(Number(event.target.dataset.layerIndex))}});
+$('#closeLayerDetail').addEventListener('click',()=>{$('#networkDetail').hidden=true;state.selectedLayerIndex=null});
 function renderState(next){if(!next)return;state.server=next;renderDialog()}
 function renderDialog(){if(state.activeDialog==='network')renderNetwork(state.server);if(state.activeDialog==='results'){renderResults(state.server);drawAccuracyChart(state.server)}}
-function architecture(){return[
- {title:'CSI channels',count:53,activation:'Input · 53 CSI channels',weight:null},
-{title:'Conv 1 · 64 filters',count:64,activation:'Conv 1 · 64 filters',weight:'Conv1 filters'},
-{title:'Conv 2 · 128 filters',count:128,activation:'Conv 2 · 128 filters',weight:'Conv2 filters'},
-{title:'Class output',count:5,activation:'Output · class probabilities',weight:'128 → classes'}
+function architecture(current=state.server){const classCount=current?.classes?.length||labels.length;return[
+ {title:'CSI input',count:53,activation:'Input · 53 CSI channels',weight:null,shape:'53 × 150',kernel:'—',activationName:'—',parameters:0,steps:['Filter and scale','Center','Downsample ×2'],note:'A three-second recorded CSI window is reduced to 150 time steps across 53 usable subcarriers.'},
+ {title:'Conv 1',count:64,activation:'Conv 1 · 64 filters',weight:'Conv1 filters',shape:'64 × 75',kernel:'5 · stride 1 · pad 2',activationName:'ReLU',parameters:17152,steps:['Conv1d','BatchNorm','ReLU','MaxPool 2'],note:'64 temporal filters detect local signal patterns; max pooling reduces the sequence from 150 to 75 steps.'},
+ {title:'Conv 2',count:128,activation:'Conv 2 · 128 filters',weight:'Conv2 filters',shape:'128 × 75',kernel:'5 · stride 1 · pad 2',activationName:'ReLU',parameters:41344,steps:['Conv1d','BatchNorm','ReLU'],note:'128 filters combine the first-layer features into higher-level motion patterns.'},
+ {title:'Global average pool',count:128,activation:'Conv 2 · 128 filters',weight:null,shape:'128',kernel:'—',activationName:'Average',parameters:0,steps:['AdaptiveAvgPool1d','Dropout 0.3 (training only)'],note:'Averages each feature over time. Dropout is used only while training.'},
+ {title:'Class output',count:classCount,activation:'Output · class probabilities',weight:'128 → classes',shape:String(classCount)+' scores',kernel:'Linear 128 → '+classCount,activationName:'Softmax at inference',parameters:128*classCount+classCount,steps:['Linear','Softmax (inference)'],note:'Produces one probability per recorded movement class.'}
 ]}
 function nodeIndices(count,visible){const shown=Math.min(count,visible);return Array.from({length:shown},(_,index)=>shown<=1?0:Math.round(index*(count-1)/(shown-1)))}
 function colorFor(value,max){const ratio=Math.max(0,Math.min(1,Math.abs(Number(value)||0)/(max||1))),alpha=.12+.82*ratio;return Number(value)>=0?`rgba(220,112,176,${alpha})`:`rgba(152,120,184,${alpha})`}
-function renderNetwork(current){const graph=$('#networkGraph'),model='cnn1d',layers=architecture(),weights=current?.weights?.[model]||{},sample=selectedSample(),activation=sample?.activations||current?.model_activations?.[model]||{},left=60,right=850,top=84,bottom=306,visible=7;
+function renderNetwork(current){const graph=$('#networkGraph'),layers=architecture(current),weights=current?.weights?.cnn1d||{},sample=selectedSample(),activation=sample?.activations||current?.model_activations?.cnn1d||{},left=54,right=790,top=91,bottom=292,visible=7;
  if(!graph)return;
  if(!current){graph.innerHTML='<text x="500" y="195" text-anchor="middle" fill="currentColor">Model activity is unavailable.</text>';return}
- if(current.publicPreview){const previewVisible=5,previewTop=104,previewBottom=278,previewIndices=layers.map(layer=>nodeIndices(layer.count,previewVisible)),previewPositions=layers.map((layer,index)=>previewIndices[index].map((_,node)=>({x:left+index*(right-left)/(layers.length-1),y:previewTop+node*(previewBottom-previewTop)/Math.max(1,previewIndices[index].length-1)})));let markup='<text x="500" y="28" text-anchor="middle" class="layer-label">Static architecture preview · no visitor CSI data submitted</text>';for(let layerIndex=0;layerIndex<layers.length-1;layerIndex++)for(const from of previewPositions[layerIndex])for(const to of previewPositions[layerIndex+1])markup+=`<path d="M${from.x+8} ${from.y} L${to.x-8} ${to.y}" fill="none" stroke="#8f8799" stroke-width=".65" opacity=".28"/>`;layers.forEach((layer,layerIndex)=>{previewPositions[layerIndex].forEach((point,nodeIndex)=>{const index=previewIndices[layerIndex][nodeIndex],output=layerIndex===layers.length-1,name=output?displayClass(current.classes?.[index]||labels[index]):`${layer.title}, unit ${index+1}`;markup+=`<circle class="node" cx="${point.x}" cy="${point.y}" r="${output?10:7}" fill="#766d7d"><title>${escapeText(name)}</title></circle>`;if(output)markup+=`<text class="output-label" x="${point.x+14}" y="${point.y+3}">${escapeText(name)}</text>`});markup+=`<text class="layer-label" x="${left+layerIndex*(right-left)/(layers.length-1)}" y="72">${escapeText(layer.title)}</text><text class="node-label" x="${left+layerIndex*(right-left)/(layers.length-1)}" y="318">${layer.count} ${layerIndex===layers.length-1?'classes':layerIndex===0?'features':'units / filters'}</text>`});graph.innerHTML=markup;return}
- if(!sample){graph.innerHTML='<text x="500" y="195" text-anchor="middle" fill="currentColor">Saved model activity is unavailable.</text>';return}
+ $('#networkSource').textContent=current.publicPreview?'Static architecture preview':current.message||'Trained 1D-CNN · recorded CSI';
+ $('#networkSubtitle').textContent=current.publicPreview?'Static model structure · no visitor CSI is submitted.':'Select a layer to inspect its real architecture, weights and saved validation activations.';
  const xs=layers.map((_,index)=>left+index*(right-left)/(layers.length-1)),indices=layers.map(layer=>nodeIndices(layer.count,visible)),positions=layers.map((layer,index)=>indices[index].map((_,node)=>({x:xs[index],y:top+node*(bottom-top)/Math.max(1,indices[index].length-1)})));
  const maxFor=matrix=>Array.isArray(matrix)?Math.max(1e-8,...matrix.flat().map(value=>Math.abs(Number(value)||0))):1;
- let markup='';
- for(let layerIndex=0;layerIndex<layers.length-1;layerIndex++){const matrix=weights[layers[layerIndex+1].weight]||[],max=maxFor(matrix),from=positions[layerIndex],to=positions[layerIndex+1],edgeIds=[];
-  for(let target=0;target<to.length;target++)for(let source=0;source<from.length;source++){const value=matrix[indices[layerIndex+1][target]]?.[indices[layerIndex][source]]||0,x1=from[source].x+10,y1=from[source].y,x2=to[target].x-10,y2=to[target].y,id=`edge-${layerIndex}-${source}-${target}`,opacity=matrix.length?.12+.68*Math.abs(value)/max:.18;markup+=`<path id="${id}" class="edge" d="M${x1} ${y1} L${x2} ${y2}" fill="none" stroke="${matrix.length?(value>=0?'#dc70b0':'#9878b8'):'#8f8799'}" stroke-width="${matrix.length?.4+1.2*Math.abs(value)/max:.65}" opacity="${opacity}"/>`;edgeIds.push(id)}
+ let markup=current.publicPreview?'<text x="500" y="28" text-anchor="middle" class="layer-label">Static architecture preview · no visitor CSI data submitted</text>':'';
+ for(let layerIndex=0;layerIndex<layers.length-1;layerIndex++){const matrix=current.publicPreview?[]:(weights[layers[layerIndex+1].weight]||[]),max=maxFor(matrix),from=positions[layerIndex],to=positions[layerIndex+1],edgeIds=[];
+  for(let target=0;target<to.length;target++)for(let source=0;source<from.length;source++){const value=matrix[indices[layerIndex+1][target]]?.[indices[layerIndex][source]]||0,x1=from[source].x+8,y1=from[source].y,x2=to[target].x-8,y2=to[target].y,id=`edge-${layerIndex}-${source}-${target}`,opacity=matrix.length?.12+.68*Math.abs(value)/max:current.publicPreview?.24:.18;markup+=`<path id="${id}" class="edge" d="M${x1} ${y1} L${x2} ${y2}" fill="none" stroke="${matrix.length?(value>=0?'#dc70b0':'#9878b8'):'#8f8799'}" stroke-width="${matrix.length?.4+1.2*Math.abs(value)/max:.65}" opacity="${opacity}"/>`;edgeIds.push(id)}
   const stride=Math.max(1,Math.floor(edgeIds.length/4)),reverse=state.flow==='backprop',motion=reverse?'keyPoints="1;0" keyTimes="0;1"':'keyPoints="0;1" keyTimes="0;1"';
-  if(!reduceMotion)edgeIds.filter((_,index)=>index%stride===0).slice(0,4).forEach((id,index)=>{markup+=`<circle r="2.3" fill="${reverse?'#d8c2e8':'#f8c9e2'}"><animateMotion dur="${1.3+index*.17}s" begin="${index*.2}s" repeatCount="indefinite" calcMode="linear" ${motion}><mpath href="#${id}"/></animateMotion></circle>`})
+  if(!current.publicPreview&&!reduceMotion)edgeIds.filter((_,index)=>index%stride===0).slice(0,4).forEach((id,index)=>{markup+=`<circle r="2.3" fill="${reverse?'#d8c2e8':'#f8c9e2'}"><animateMotion dur="${1.3+index*.17}s" begin="${index*.2}s" repeatCount="indefinite" calcMode="linear" ${motion}><mpath href="#${id}"/></animateMotion></circle>`})
  }
- layers.forEach((layer,layerIndex)=>{const values=activation[layer.activation]||[],max=Math.max(1e-8,...values.map(value=>Math.abs(Number(value)||0))),sampled=indices[layerIndex],output=layerIndex===layers.length-1;positions[layerIndex].forEach((point,nodeIndex)=>{const index=sampled[nodeIndex],value=values[index]||0,name=output?displayClass(current.classes?.[index]||labels[index]):`${layer.title}, unit ${index+1}`,fill=values.length?colorFor(value,max):'#766d7d';markup+=`<circle class="node" cx="${point.x}" cy="${point.y}" r="${output?11:8}" fill="${fill}"><title>${escapeText(name)}${values.length?`: ${Number(value).toFixed(4)}`:''}</title></circle>`;if(output)markup+=`<text class="output-label" x="${point.x+16}" y="${point.y+3}">${escapeText(name)}</text>`});markup+=`<text class="layer-label" x="${xs[layerIndex]}" y="42">${escapeText(layer.title)}</text><text class="node-label" x="${xs[layerIndex]}" y="344">${layer.count} ${output?'classes':layerIndex===0?'features':'units / filters'}</text>`});
- graph.innerHTML=`<defs><filter id="nodeGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${markup}`;
+ layers.forEach((layer,layerIndex)=>{const values=current.publicPreview?[]:activation[layer.activation]||[],max=Math.max(1e-8,...values.map(value=>Math.abs(Number(value)||0))),sampled=indices[layerIndex],output=layerIndex===layers.length-1;let group='';
+  positions[layerIndex].forEach((point,nodeIndex)=>{const index=sampled[nodeIndex],value=Number(values[index])||0,name=output?displayClass(current.classes?.[index]||labels[index]):`${layer.title}, unit ${index+1}`,fill=values.length?colorFor(value,max):'#766d7d';group+=`<circle class="node" cx="${point.x}" cy="${point.y}" r="${output?10:8}" fill="${fill}"><title>${escapeText(name)}${values.length?`: ${value.toFixed(4)}`:''}</title></circle>`;if(output)group+=`<text class="output-label" x="${point.x+13}" y="${point.y+3}">${escapeText(name)}</text>`});
+  group+=`<text class="layer-label" x="${xs[layerIndex]}" y="42">${escapeText(layer.title)}</text><text class="node-label" x="${xs[layerIndex]}" y="336">${layer.count} ${output?'classes':layerIndex===0?'channels':'features'}</text><text class="node-label" x="${xs[layerIndex]}" y="353">${escapeText(layer.shape)}</text>`;
+  markup+=`<g class="network-layer" data-layer-index="${layerIndex}" tabindex="0" role="button" aria-label="Inspect ${escapeText(layer.title)}">${group}</g>`;
+ });
+ graph.innerHTML=markup;
+ if(state.selectedLayerIndex!==null)renderLayerDetail(state.selectedLayerIndex);
 }
-function renderResults(current){const model='cnn1d',data=current?.metrics?.[model],container=$('#resultsContent');if(!data||!container){if(container)container.innerHTML='<div class="empty">Saved evaluation results are unavailable.</div>';return}
- const classes=current.classes||labels,pct=value=>`${(Number(value||0)*100).toFixed(1)}%`,names=classes.map(displayClass),matrix=data.confusion_percent||[],columns=`minmax(58px,1.25fr) repeat(${names.length},minmax(35px,1fr))`;
+function renderLayerDetail(index){const current=state.server,layers=architecture(current),layer=layers[index],panel=$('#networkDetail');if(!layer||!panel)return;state.selectedLayerIndex=index;
+ const sample=selectedSample(),weights=layer.weight?current?.weights?.cnn1d?.[layer.weight]:null,weightValues=Array.isArray(weights)?weights.flat().map(Number).filter(Number.isFinite):[],activations=sample?.activations||current?.model_activations?.cnn1d||{},activationValues=Array.isArray(activations[layer.activation])?activations[layer.activation].map(Number).filter(Number.isFinite):[];
+ $('#detailIndex').textContent=`LAYER ${index+1} / ${layers.length}`;$('#detailTitle').textContent=layer.title;$('#detailSubtitle').textContent=layer.note;$('#detailSteps').innerHTML=layer.steps.map(step=>`<span>${escapeText(step)}</span>`).join('');
+ const rows=[['Output shape',layer.shape],['Kernel',layer.kernel],['Activation',layer.activationName],['Trainable parameters',layer.parameters.toLocaleString()]];
+ if(weightValues.length){const min=Math.min(...weightValues),max=Math.max(...weightValues),mean=weightValues.reduce((sum,value)=>sum+value,0)/weightValues.length;rows.push(['Mean weight range',`${min.toFixed(3)} … ${max.toFixed(3)}`],['Mean weight value',mean.toFixed(4)])}
+ $('#detailRows').innerHTML=rows.map(([name,value])=>`<div class="detail-row"><span>${escapeText(name)}</span><b>${escapeText(value)}</b></div>`).join('');
+ $('#detailNote').textContent=current?.publicPreview?'Only the architecture is public in this preview; saved activations and trained weights are not exposed.':sample?`Saved validation example · actual ${displayClass(sample.true_label)} → predicted ${displayClass(sample.predicted_label)} (${(Number(sample.confidence)*100).toFixed(1)}% confidence).`:'No saved validation activations are available yet.';
+ $('#detailWeights').innerHTML=weightValues.length?`<div class="cap">Trained weights · first 20${layer.weight.includes('filters')?' (kernel mean)':''}</div><div class="detail-bars">${weightValues.slice(0,20).map(value=>`<i class="${value<0?'negative':''}" title="${value.toFixed(5)}" style="height:${Math.max(4,Math.abs(value)/Math.max(1e-8,...weightValues.map(Math.abs))*100)}%"></i>`).join('')}</div>`:'';
+ $('#detailActivations').innerHTML=activationValues.length?`<div class="cap">Saved activations · first 20</div><div class="detail-bars">${activationValues.slice(0,20).map(value=>`<i class="${value<0?'negative':''}" title="${value.toFixed(5)}" style="height:${Math.max(4,Math.abs(value)/Math.max(1e-8,...activationValues.map(Math.abs))*100)}%"></i>`).join('')}</div>`:'';
+ panel.hidden=false;
+}
+function renderArchitectureStats(current){const layers=architecture(current),parts=layers.filter(layer=>layer.parameters>0),total=parts.reduce((sum,layer)=>sum+layer.parameters,0),circumference=100;let offset=0;
+ const segments=parts.map((layer,index)=>{const share=layer.parameters/total*circumference,markup=`<circle class="parameter-segment" pathLength="100" cx="50" cy="50" r="40" style="stroke:${['#dc70b0','#b49ace','#f0a1c8'][index]||'#dc70b0'};--dash:${share};--offset:-${offset}"/>`;offset+=share;return markup}).join('');
+ const legend=parts.map(layer=>`<div><i></i><span>${escapeText(layer.title)}</span><b>${layer.parameters.toLocaleString()}</b></div>`).join('');
+ const stages=[['Input',150*53,'150 × 53'],['Conv 1',64*150,'64 × 150'],['Pool',64*75,'64 × 75'],['Conv 2',128*75,'128 × 75'],['Avg',128,'128'],['Output',current?.classes?.length||labels.length,String(current?.classes?.length||labels.length)]],max=Math.max(...stages.map(stage=>stage[1])),points=stages.map((stage,index)=>({x:34+index*72,y:86-(Math.log10(stage[1])/Math.log10(max))*54}));
+ const line=points.map(point=>`${point.x},${point.y}`).join(' '),flow=`<svg class="dataflow-chart" viewBox="0 0 440 118" role="img" aria-label="Tensor sizes through the 1D convolutional network"><line class="flow-guide" x1="20" y1="86" x2="420" y2="86"/> <polyline class="flow-line" points="${line}"/>${points.map((point,index)=>`<circle class="flow-node" cx="${point.x}" cy="${point.y}" r="4"/><text x="${point.x}" y="104">${stages[index][0]}</text><text x="${point.x}" y="${point.y-9}">${stages[index][2]}</text>`).join('')}</svg>`;
+ const weights=current?.weights?.cnn1d||{},ranges=[['Conv 1','Conv1 filters'],['Conv 2','Conv2 filters'],['Output','128 → classes']].map(([label,key])=>{const values=Array.isArray(weights[key])?weights[key].flat().map(Number).filter(Number.isFinite):[];if(!values.length)return null;const min=Math.min(...values),maxValue=Math.max(...values),mean=values.reduce((sum,value)=>sum+value,0)/values.length,extent=Math.max(Math.abs(min),Math.abs(maxValue),1e-8),left=(min+extent)/(2*extent)*100,width=(maxValue-min)/(2*extent)*100,tick=(mean+extent)/(2*extent)*100;return`<div class="weight-range"><span>${label}</span><div class="weight-range-track"><b style="position:absolute;left:${left}%;width:${width}%;top:0;height:100%;border-radius:99px;background:rgba(255,255,255,.2)"></b><i style="left:${tick}%"></i></div><span class="weight-range-value">${min.toFixed(3)} … ${maxValue.toFixed(3)}</span></div>`}).filter(Boolean).join('');
+ const rangeMarkup=ranges?`<h3>Trained weight range</h3><p>Convolution values are averaged across the kernel; output weights are direct.</p><div class="weight-ranges">${ranges}</div>`:'<div class="eval-note">Trained weights are not exposed in the public preview.</div>';
+ $('#architectureContent').innerHTML=`<div class="model-parameter-layout"><div class="parameter-ring-wrap"><svg class="parameter-ring" viewBox="0 0 100 100" role="img" aria-label="${total.toLocaleString()} trainable parameters"><circle class="parameter-track" pathLength="100" cx="50" cy="50" r="40"/>${segments}</svg><div class="parameter-total">${total.toLocaleString()}<small>PARAMETERS</small></div></div><div class="parameter-legend">${legend}</div></div><h3>Data flow</h3><p>Values show tensor elements at each stage.</p>${flow}${rangeMarkup}`;
+}
+function renderResults(current){const data=current?.metrics?.cnn1d,metrics=$('#metricsContent'),container=$('#resultsContent'),classes=current?.classes||labels;
+ renderArchitectureStats(current);
+ if(!data){metrics.innerHTML='<div class="empty">Held-out scores are not available yet. Train the model on recorded CSI to create an evaluation.</div>';container.innerHTML='';$('#resultSplit').textContent=current?.message||'';return}
+ const scoreCard=(title,value)=>{const score=Math.max(0,Math.min(1,Number(value)||0)),offset=314.16*(1-score);return`<div class="evaluation-metric"><div class="score-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="50"/><circle class="value" cx="60" cy="60" r="50" style="--offset:${offset}"/></svg><b>${(score*100).toFixed(1)}%</b></div><span>${title}</span></div>`};
+ const testWindows=Number(data.test_windows??current?.split?.test_windows??0),testTakes=Number(current?.split?.test_takes??0);
+ metrics.innerHTML=`<div class="evaluation-metrics">${scoreCard('Held-out accuracy',data.accuracy)}${scoreCard('Macro F1',data.macro_f1)}<div class="evaluation-metric"><b class="count">${testWindows.toLocaleString()}</b><span>Test windows<br>${testTakes.toLocaleString()} held-out recordings</span></div></div><div class="eval-note">Scores use held-out recorded takes. The animated simulation is illustrative and does not represent live visitor predictions.</div>`;
+ const names=classes.map(displayClass),matrix=data.confusion_percent||[],columns=`minmax(58px,1.25fr) repeat(${names.length},minmax(35px,1fr))`;
  let confusion=`<div class="evaluation-matrix" style="grid-template-columns:${columns}"><span></span>${names.map(name=>`<span class="cm-cell cm-head">${escapeText(name)}</span>`).join('')}`;
  matrix.forEach((row,index)=>{confusion+=`<span class="cm-cell cm-head">${escapeText(names[index]||'')}</span>`+row.map(value=>{const strength=Math.max(5,Math.min(82,Number(value)||0));return`<span class="cm-cell" style="background:color-mix(in srgb,var(--purple) ${strength}%,var(--panel));color:var(--ink)">${Number(value).toFixed(1)}%</span>`}).join('')});
  confusion+='</div>';
- const matrixMarkup=matrix.length?`<h3>Confusion matrix</h3><p>Actual movement by predicted class · row-normalized</p>${confusion}`:current.publicPreview?'<p class="empty">This public preview provides aggregate scores only; per-window confusion details are not shared.</p>':'';
- container.innerHTML=`<div class="metrics-summary"><div class="metric-tile"><b>${pct(data.accuracy)}</b><span>Held-out accuracy</span></div><div class="metric-tile"><b>${pct(data.macro_f1)}</b><span>Macro F1</span></div><div class="metric-tile"><b>${Number(data.test_windows||0)}</b><span>Test windows</span></div></div>${matrixMarkup}`;
+ container.innerHTML=matrix.length?`<h3>Confusion matrix</h3><p>Actual movement by predicted class · row-normalized</p>${confusion}`:'<div class="eval-note">This public preview shares aggregate evaluation scores only; per-window confusion details are not available.</div>';
  const split=current.split;$('#resultSplit').textContent=split?`${split.test_takes} held-out recordings · ${split.test_windows} windows${current.publicPreview?' · aggregate scores only':''}`:'Scores are for the saved held-out test split.';
 }
 function drawAccuracyChart(current){const chart=$('#accuracyChart');if(!chart||!current)return;const ratio=Math.min(devicePixelRatio||1,2),width=chart.clientWidth,height=chart.clientHeight;if(!width||!height)return;chart.width=Math.round(width*ratio);chart.height=Math.round(height*ratio);const context=chart.getContext('2d');context.setTransform(ratio,0,0,ratio,0,0);context.clearRect(0,0,width,height);const style=getComputedStyle(document.documentElement),ink=style.getPropertyValue('--muted').trim(),line=style.getPropertyValue('--line').trim(),training=style.getPropertyValue('--purple').trim(),validation=style.getPropertyValue('--mint').trim(),left=36,right=10,top=9,bottom=22,plotHeight=height-top-bottom;
