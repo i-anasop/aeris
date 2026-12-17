@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<title>Aeris Neural Network</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#09090b}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#09090b}
+.close{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:20px;z-index:10;width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid #25252b;border-radius:50%;background:#141418;color:#f4f4f6;cursor:pointer}
+.close:hover{border-color:#ff2d8a;color:#ff2d8a}
+.close:focus-visible{outline:2px solid #ff2d8a;outline-offset:3px}
+.close svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.error{position:fixed;top:70px;left:50%;z-index:11;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 14px;border:1px solid #74294a;border-radius:12px;background:#28121e;color:#ffdce9;font:13px/1.5 system-ui,sans-serif}
+.error[hidden]{display:none}
+</style>
+</head>
+<body>
+<iframe id="reference" src="/aeris-neural-net.html" title="Aeris neural network and evaluation"></iframe>
+<button class="close" id="closeView" type="button" aria-label="Close and return to Simulation" title="Close">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+</button>
+<p class="error" id="loadError" role="alert" hidden>The reference interface could not be initialized.</p>
+<script>
+const frame=document.getElementById('reference');
+const view=new URLSearchParams(location.search).get('view')==='eval'?'eval':'net';
+frame.addEventListener('load',()=>{
+ const app=frame.contentWindow;
+ if(!app||typeof app.showView!=='function'||typeof app.setTheme!=='function'){
+  document.getElementById('loadError').hidden=false;
+  return;
+ }
+ const style=app.document.createElement('style');
+ style.textContent='.logo,.top,.dock{display:none!important}';
+ app.document.head.append(style);
+ app.setTheme('dark');
+ app.document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   location.assign('/simulation');
+  }
+ },true);
+ app.showView(view);
+});
+document.getElementById('closeView').addEventListener('click',()=>location.assign('/simulation'));
+</script>
+</body>
+</html>

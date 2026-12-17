@@ -564,8 +564,8 @@ body.dialog-open .dialog.full-screen .screen-head{display:none}
 </div>
 <div class="st" aria-live="polite"><b><i id="bd"></i><span id="lab">Simulation · Quiet</span></b><p id="sub">Quiet CSI pattern</p></div>
 <nav id="dock" aria-label="Simulation controls">
- <button data-open="network" aria-label="View neural activity" title="Neural activity"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2.2"/><path d="M6.8 7l3.6 3.9M6.8 17l3.6-3.9M14 12h2.8"/></svg></button>
- <button data-open="results" aria-label="View model evaluation" title="Evaluation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="M8 15v-3m4 3V7m4 8V9m4 6V5"/></svg></button>
+ <button data-open="network" aria-label="Open neural network" title="Neural network"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2.2"/><path d="M6.8 7l3.6 3.9M6.8 17l3.6-3.9M14 12h2.8"/></svg></button>
+ <button data-open="results" aria-label="Open evaluation" title="Evaluation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="M8 15v-3m4 3V7m4 8V9m4 6V5"/></svg></button>
 </nav>
 <div class="overlay" id="overlay" hidden>
  <section class="dialog full-screen" data-dialog="network" hidden role="dialog" aria-modal="true" aria-label="Neural activity visualization">
@@ -662,7 +662,7 @@ async function api(path){let response=await fetch(path,{cache:'no-store'});if(re
 function selectedSample(){return state.server?.validation_samples?.cnn1d||null}
 function openDialog(name,trigger){if(state.activeDialog===name){closeDialog();return}closeDialog(false);const dialog=$(`[data-dialog="${name}"]`);if(!dialog)return;state.activeDialog=name;state.selectedLayerIndex=null;state.returnFocus=trigger||document.activeElement;document.body.classList.add('dialog-open');$('#overlay').hidden=false;dialog.hidden=false;$('#networkDetail').hidden=true;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.open===name)));(trigger||$$('#dock button').find(button=>button.dataset.open===name))?.focus({preventScroll:true});if(name==='network'){document.body.classList.remove('network-revealed');if(reduceMotion)document.body.classList.add('network-revealed');else requestAnimationFrame(()=>setTimeout(()=>{if(state.activeDialog==='network')document.body.classList.add('network-revealed')},180))}renderDialog()}
 function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true}state.activeDialog=null;state.selectedLayerIndex=null;document.body.classList.remove('dialog-open','network-revealed');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
-$$('#dock button').forEach(button=>button.addEventListener('click',()=>openDialog(button.dataset.open,button)));
+$$('#dock button').forEach(button=>button.addEventListener('click',()=>{const view=button.dataset.open==='results'?'eval':'net';location.assign(`/neural-view.html?view=${view}`)}));
 $$('.close:not(#closeLayerDetail)').forEach(button=>button.addEventListener('click',()=>closeDialog()));
 $('#overlay').addEventListener('click',event=>{if(event.target===$('#overlay'))closeDialog()});
 addEventListener('keydown',event=>{if(event.key==='Escape')closeDialog()});
