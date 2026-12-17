@@ -377,6 +377,172 @@ header .brand-home img{width:38px;height:38px;object-fit:contain;border-radius:9
 :root[data-theme=latte] .dialog.full-screen .network-svg .node-label{fill:#806c7c}
 :root[data-theme=latte] .dialog.full-screen .network-svg .output-label{fill:#3a2538}
 @media(max-width:760px){.dialog.full-screen .screen-head{min-height:124px;padding:58px 14px 12px}.network-head{min-height:124px;padding:58px 14px 12px}.network-head .close{top:64px;right:14px}}
+body.dialog-open{background:#09090b;color:#f4f4f6}
+body.dialog-open::before{display:none}
+body.dialog-open header{top:calc(env(safe-area-inset-top,0px) + 20px);left:20px;z-index:32;padding:6px 16px 6px 6px;border:1px solid #25252b;border-radius:999px;background:#141418;box-shadow:0 4px 18px #0005;font-size:13px}
+body.dialog-open header .brand-home{gap:10px;font-size:13px;font-weight:650}
+body.dialog-open header .brand-home img{width:26px;height:26px;border-radius:8px;filter:none;background:#ff2d8a}
+body.dialog-open .mode-link,body.dialog-open .mode-label,body.dialog-open #cv,body.dialog-open .dev,body.dialog-open .mt,body.dialog-open .movement-menu,body.dialog-open .st{display:none!important}
+body.dialog-open .theme-link{top:calc(env(safe-area-inset-top,0px) + 14px);right:20px;z-index:32;width:54px;height:54px;border-radius:50%;border-color:#25252b;background:#141418;box-shadow:none}
+body.dialog-open .dialog.full-screen{--bg:#09090b;--panel:#141418;--ink:#f4f4f6;--muted:#8b8b95;--line:#25252b;--purple:#ff2d8a;--mint:#9678ff;position:fixed;inset:0;z-index:30;width:100vw;height:100dvh;background:#09090b;color:#f4f4f6}
+body.dialog-open .dialog[data-dialog="network"] .network-head,body.dialog-open .dialog[data-dialog="results"] .screen-head{display:none}
+body.dialog-open .network-stage{position:absolute;inset:0;padding:94px 86px 100px 24px}
+body.dialog-open .network-stage .network-scroll{width:min(1200px,100%);padding:0;opacity:0;transform:scale(.97);transition:opacity .8s,transform .8s}
+body.dialog-open.network-revealed .network-stage .network-scroll{opacity:1;transform:none}
+body.dialog-open .network-stage .network-svg{width:100%;max-height:calc(100dvh - 190px);overflow:visible}
+body.dialog-open .network-svg .edge{stroke-linecap:round;transition:opacity .25s,stroke-width .25s}
+body.dialog-open .network-svg .node{stroke:#ffffff77;stroke-width:1.2}
+body.dialog-open .network-svg .layer-label{fill:#f4f4f6;font-size:15px;font-weight:600}
+body.dialog-open .network-svg .node-label,body.dialog-open .network-svg .output-label{fill:#8b8b95;font-size:10px}
+body.dialog-open .network-controls{top:50%;right:20px;bottom:auto;transform:translateY(-50%);padding:6px;gap:6px;border:1px solid #25252b;border-radius:18px;background:#141418}
+body.dialog-open .network-controls .control-group{display:none}
+body.dialog-open .network-source{max-width:180px;padding:0;border:0;background:transparent;color:#8b8b95;font-size:11px;font-weight:500;letter-spacing:.04em}
+body.dialog-open .network-detail{top:50%;right:82px;width:250px;max-height:calc(100dvh - 110px);transform:translateY(-50%);border-color:#25252b;border-radius:18px;background:#141418;color:#8b8b95;box-shadow:0 20px 60px #0007}
+body.dialog-open .network-detail h3{color:#f4f4f6}
+body.dialog-open .network-detail .detail-row{border-color:#25252b}
+body.dialog-open .network-detail .detail-row b{color:#f4f4f6}
+body.dialog-open .network-detail .detail-steps span{border-color:#25252b;color:#f4f4f6}
+body.dialog-open #dock{z-index:35;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);gap:6px;padding:6px;border:1px solid #25252b;border-radius:18px;background:#141418}
+body.dialog-open #dock button{width:40px;height:40px;padding:0;border:0;border-radius:13px;background:transparent;color:#8b8b95}
+body.dialog-open #dock button:hover{background:#25252b;color:#f4f4f6}
+body.dialog-open #dock button[aria-expanded=true]{background:#ff2d8a;color:#fff;box-shadow:0 0 24px #ff2d8a70}
+body.dialog-open .evaluation-body{position:absolute;inset:0;display:block;overflow:auto;padding:84px 20px 96px;scrollbar-width:none}
+body.dialog-open .evaluation-body::-webkit-scrollbar{display:none}
+.evaluation-page{width:min(920px,100%);margin:0 auto}
+.eyebrow{display:block;color:#ff2d8a;font-size:12px;font-weight:650;letter-spacing:.14em}
+.evaluation-page h2{margin:6px 0;font-size:clamp(26px,4vw,38px);font-weight:600;letter-spacing:-.03em}
+.evaluation-lead{margin:0 0 24px;color:#8b8b95;font-size:14px}
+.evaluation-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.evaluation-card{min-width:0;padding:22px;border:1px solid #25252b;border-radius:22px;background:#141418;opacity:0;transform:translateY(12px);transition:opacity .65s,transform .65s}
+.evaluation-cards.ready .evaluation-card{opacity:1;transform:none}
+.evaluation-card:nth-child(2){transition-delay:.1s}.evaluation-card:nth-child(3){transition-delay:.18s}.evaluation-card:nth-child(4){transition-delay:.24s}.evaluation-card:nth-child(n+5){transition-delay:.3s}
+.evaluation-card.wide{grid-column:1/-1}
+.evaluation-card h3{margin:0 0 6px;color:#f4f4f6;font-size:16px;font-weight:600}
+.evaluation-card>p{margin:0 0 14px;color:#8b8b95;font-size:12px}
+.evaluation-card.gauge{display:flex;align-items:center;gap:20px}
+.evaluation-ring{position:relative;width:118px;height:118px;flex:none}
+.evaluation-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.evaluation-ring circle{fill:none;stroke-width:9}
+.evaluation-ring .track{stroke:#25252b}
+.evaluation-ring .score{stroke:#ff2d8a;stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:var(--offset);transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)}
+.evaluation-card:nth-child(2) .evaluation-ring .score{stroke:#9678ff}
+.evaluation-cards.ready .evaluation-ring .score{stroke-dashoffset:var(--target)}
+.evaluation-ring-label{position:absolute;inset:0;display:grid;place-items:center;color:#8b8b95;font-size:12px}
+.evaluation-ring-label b{color:#f4f4f6;font-size:26px;font-weight:600}
+.evaluation-gauge-copy b{display:block;margin-bottom:4px;color:#f4f4f6;font-size:15px}
+.evaluation-gauge-copy span{color:#8b8b95;font-size:12px;line-height:1.5}
+.evaluation-card .ct{margin-bottom:14px;color:#8b8b95;font-size:11px;letter-spacing:.12em}
+.evaluation-parameter-layout{display:flex;align-items:center;gap:18px}
+.evaluation-parameter-wrap{position:relative;width:116px;height:116px;flex:none}
+.evaluation-parameter-ring{width:100%;height:100%;transform:rotate(-90deg)}
+.evaluation-parameter-ring circle{fill:none;stroke-width:12}
+.evaluation-parameter-ring .parameter-bg{stroke:#25252b}
+.evaluation-parameter-ring .parameter-part{stroke-dasharray:var(--part) 100;stroke-dashoffset:var(--offset);transition:stroke-dasharray 1.4s}
+.evaluation-parameter-ring .parameter-part.one{stroke:#ff2d8a}.evaluation-parameter-ring .parameter-part.two{stroke:#9678ff}.evaluation-parameter-ring .parameter-part.three{stroke:#8b8b95}
+.evaluation-cards.ready .evaluation-parameter-ring .parameter-part{stroke-dasharray:var(--part) 100}
+.evaluation-parameter-total{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#f4f4f6;font-size:16px;font-weight:600}
+.evaluation-parameter-legend{display:grid;flex:1;gap:8px;color:#8b8b95;font-size:12px}
+.evaluation-parameter-legend span{display:flex;align-items:center;gap:8px}
+.evaluation-parameter-legend i{width:8px;height:8px;border-radius:50%;background:#ff2d8a}
+.evaluation-parameter-legend span:nth-child(2) i{background:#9678ff}.evaluation-parameter-legend span:nth-child(3) i{background:#8b8b95}
+.evaluation-parameter-legend em{margin-left:auto;color:#f4f4f6;font-style:normal}
+.evaluation-chart-legend{display:flex;gap:14px;margin:9px 0;color:#8b8b95;font-size:12px}
+.evaluation-chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.evaluation-chart-legend i{width:12px;height:4px;border-radius:3px;background:#ff2d8a}
+.evaluation-chart-legend .validation{background:#9678ff}
+body.dialog-open #accuracyChart{width:100%;height:clamp(210px,32vh,300px);display:block}
+.evaluation-dataflow{width:100%;height:auto;display:block}
+.evaluation-dataflow text{fill:#8b8b95;font:9px "Segoe UI",sans-serif;text-anchor:middle}
+.evaluation-dataflow .data-line{fill:none;stroke:#ff2d8a;stroke-width:2}
+.evaluation-dataflow .data-node{fill:#141418;stroke:#ff2d8a;stroke-width:2}
+.evaluation-dataflow .data-guide{stroke:#25252b;stroke-dasharray:3 4}
+.evaluation-weight-ranges{display:grid;gap:16px}
+.evaluation-weight-row{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:10px;color:#8b8b95;font-size:12px}
+.evaluation-weight-track{position:relative;height:12px}
+.evaluation-weight-track::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px dashed #25252b}
+.evaluation-weight-track i{position:absolute;top:0;height:12px;border-radius:12px;background:linear-gradient(90deg,#9678ff,#ff2d8a)}
+.evaluation-weight-track u{position:absolute;top:-3px;width:3px;height:18px;border-radius:3px;background:#f4f4f6}
+.evaluation-weight-axis{display:flex;justify-content:space-between;margin-left:68px;color:#8b8b95;font-size:10px}
+.evaluation-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.evaluation-summary strong{color:#f4f4f6;font-size:20px}
+.evaluation-summary span{color:#8b8b95;font-size:12px}
+.evaluation-note{margin-top:12px;color:#8b8b95;font-size:11px;line-height:1.55}
+.evaluation-confusion{display:grid;gap:4px;overflow:auto}
+.evaluation-confusion .cm-cell{min-width:42px;min-height:34px;border-radius:6px;font-size:10px}
+.evaluation-confusion .cm-head{color:#8b8b95}
+#cv{z-index:0;opacity:.42;transition:opacity .8s}
+body.dialog-open #cv{display:block;opacity:.22}
+body.dialog-open .network-stage{z-index:1;display:grid;place-items:center}
+body.dialog-open .network-stage .network-scroll{overflow:visible}
+body.dialog-open .network-controls{z-index:4;display:grid}
+body.dialog-open .network-controls .control-group{display:grid}
+body.dialog-open .network-controls .control-group button{min-width:72px;min-height:33px;padding:0 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:#8b8b95;font-size:10px;font-weight:600;cursor:pointer}
+body.dialog-open .network-controls .control-group button[aria-pressed=true]{border-color:#ff2d8a44;background:#ff2d8a1c;color:#f4f4f6}
+body.dialog-open .network-detail .close{color:#f4f4f6}
+body.dialog-open .evaluation-page .evaluation-cards{display:grid}
+body.dialog-open .evaluation-card.gauge{display:block}
+body.dialog-open #metricsContent{width:100%;min-width:0}
+body.dialog-open .evaluation-card .evaluation-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+body.dialog-open .evaluation-card .evaluation-metric{display:grid;justify-items:center;gap:8px;min-width:0;padding:0;border:0;background:transparent;text-align:center}
+body.dialog-open .evaluation-ring{position:relative;width:104px;height:104px}
+body.dialog-open .evaluation-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+body.dialog-open .evaluation-ring circle{fill:none;stroke-width:8}
+body.dialog-open .evaluation-ring .track{stroke:#25252b}
+body.dialog-open .evaluation-ring .score{stroke:#ff2d8a;stroke-linecap:round;stroke-dasharray:314.16;stroke-dashoffset:var(--offset);transition:stroke-dashoffset 1.3s}
+body.dialog-open .evaluation-metric:nth-child(2) .evaluation-ring .score{stroke:#9678ff}
+body.dialog-open .evaluation-cards.ready .evaluation-ring .score{stroke-dashoffset:var(--target)}
+body.dialog-open .evaluation-ring-label{position:absolute;inset:0;display:grid;place-items:center;color:#8b8b95;font-size:11px}
+body.dialog-open .evaluation-ring-label b{color:#f4f4f6;font-size:23px;font-weight:600}
+body.dialog-open .evaluation-metric>span{color:#8b8b95;font-size:11px}
+body.dialog-open .evaluation-summary{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px;padding-top:13px;border-top:1px solid #25252b}
+body.dialog-open .evaluation-summary strong{color:#f4f4f6;font-size:19px}
+body.dialog-open .evaluation-summary span{color:#8b8b95;font-size:11px}
+body.dialog-open .evaluation-split{margin:12px 0 0;color:#8b8b95;font-size:11px;line-height:1.55}
+body.dialog-open .evaluation-cards.ready .evaluation-card{animation:eval-in .5s both}
+@keyframes eval-in{to{opacity:1;transform:none}}
+body.dialog-open .model-parameter-layout{grid-template-columns:100px minmax(0,1fr);gap:14px;margin:12px 0 18px}
+body.dialog-open .parameter-ring-wrap,body.dialog-open .parameter-ring{width:100px;height:100px}
+body.dialog-open .parameter-ring .parameter-track{stroke:#25252b}
+body.dialog-open .parameter-total{color:#f4f4f6;font-size:15px}
+body.dialog-open .parameter-total small{color:#8b8b95;font-size:8px}
+body.dialog-open .parameter-legend{gap:7px}
+body.dialog-open .parameter-legend div{color:#8b8b95;font-size:10px}
+body.dialog-open .parameter-legend b{color:#f4f4f6}
+body.dialog-open .evaluation-card #architectureContent>h3{margin:15px 0 4px;color:#f4f4f6;font-size:14px}
+body.dialog-open .evaluation-card #architectureContent>p{margin:0;color:#8b8b95;font-size:11px}
+body.dialog-open .dataflow-chart{margin:12px 0 6px}
+body.dialog-open .dataflow-chart text{fill:#8b8b95}
+body.dialog-open .dataflow-chart .flow-line{stroke:#ff2d8a}
+body.dialog-open .dataflow-chart .flow-node{fill:#141418;stroke:#9678ff}
+body.dialog-open .dataflow-chart .flow-guide{stroke:#25252b}
+body.dialog-open .weight-ranges{gap:14px;margin-top:12px}
+body.dialog-open .weight-range{color:#8b8b95;font-size:10px}
+body.dialog-open .weight-range-track{height:10px;background:#25252b}
+body.dialog-open .weight-range-track b{background:linear-gradient(90deg,#9678ff,#ff2d8a)!important}
+body.dialog-open .weight-range-track i{height:16px;top:-3px}
+body.dialog-open .weight-range-value{color:#8b8b95}
+body.dialog-open .eval-note{border-color:#ff2d8a;background:#ff2d8a12;color:#8b8b95}
+body.dialog-open .evaluation-card .evaluation-matrix{gap:4px}
+body.dialog-open .evaluation-card .evaluation-matrix .cm-cell{min-width:44px;min-height:32px}
+body.dialog-open .evaluation-card .evaluation-matrix .cm-head{color:#8b8b95}
+body.dialog-open #accuracyChart{padding-top:2px}
+body.dialog-open .evaluation-chart-legend i{background:#ff2d8a}
+body.dialog-open .evaluation-chart-legend .validation{background:#9678ff}
+body.dialog-open .dialog.full-screen .screen-head{display:none}
+:root[data-theme=latte] body.dialog-open,:root[data-theme=latte] body.dialog-open .dialog.full-screen{background:#f7f0f5;color:#3a2538}
+:root[data-theme=latte] body.dialog-open .dialog.full-screen{--bg:#f7f0f5;--panel:#fffafd;--ink:#3a2538;--muted:#806c7c;--line:rgba(58,37,56,.13)}
+:root[data-theme=latte] body.dialog-open header,:root[data-theme=latte] body.dialog-open .theme-link,:root[data-theme=latte] body.dialog-open #dock,:root[data-theme=latte] body.dialog-open .network-controls{border-color:rgba(58,37,56,.13);background:#fffafd}
+:root[data-theme=latte] body.dialog-open .evaluation-card,:root[data-theme=latte] body.dialog-open .network-detail{border-color:rgba(58,37,56,.13);background:#fffafd;color:#806c7c}
+:root[data-theme=latte] body.dialog-open .evaluation-card h3,:root[data-theme=latte] body.dialog-open .evaluation-ring-label b,:root[data-theme=latte] body.dialog-open .evaluation-summary strong,:root[data-theme=latte] body.dialog-open .parameter-total,:root[data-theme=latte] body.dialog-open .parameter-legend b,:root[data-theme=latte] body.dialog-open .network-detail h3{color:#3a2538}
+:root[data-theme=latte] body.dialog-open .evaluation-ring .track,:root[data-theme=latte] body.dialog-open .parameter-ring .parameter-track{stroke:rgba(58,37,56,.13)}
+:root[data-theme=latte] body.dialog-open .evaluation-split,:root[data-theme=latte] body.dialog-open .evaluation-summary span,:root[data-theme=latte] body.dialog-open .evaluation-card>p,:root[data-theme=latte] body.dialog-open .parameter-total small,:root[data-theme=latte] body.dialog-open .parameter-legend div,:root[data-theme=latte] body.dialog-open .network-detail p{color:#806c7c}
+:root[data-theme=latte] body.dialog-open .evaluation-dataflow text,:root[data-theme=latte] body.dialog-open .dataflow-chart text{fill:#806c7c}
+:root[data-theme=latte] body.dialog-open .evaluation-dataflow .data-node{fill:#fffafd}
+:root[data-theme=latte] body.dialog-open .evaluation-dataflow .data-guide,:root[data-theme=latte] body.dialog-open .dataflow-chart .flow-guide{stroke:rgba(58,37,56,.13)}
+:root[data-theme=latte] body.dialog-open .network-svg .layer-label,:root[data-theme=latte] body.dialog-open .network-svg .output-label{fill:#3a2538}
+:root[data-theme=latte] body.dialog-open .network-svg .node-label,:root[data-theme=latte] body.dialog-open .network-source{color:#806c7c;fill:#806c7c}
+@media(max-width:700px){body.dialog-open .evaluation-card.gauge{display:block}.evaluation-ring{width:96px;height:96px}}
+@media(max-width:700px){.evaluation-cards{grid-template-columns:1fr}.evaluation-card.wide{grid-column:auto}.evaluation-card.gauge{padding:18px}.evaluation-ring{width:100px;height:100px}.evaluation-ring-label b{font-size:22px}.evaluation-page{margin:auto}.evaluation-page h2{font-size:30px}.evaluation-parameter-layout{justify-content:center}.evaluation-parameter-wrap{width:100px;height:100px}body.dialog-open .evaluation-body{padding:82px 14px 92px}body.dialog-open .network-stage{padding:80px 12px 104px}.network-detail{right:12px;bottom:84px;top:auto;transform:none}body.dialog-open .network-controls{right:12px}}
 </style>
 </head>
 <body>
@@ -417,14 +583,20 @@ header .brand-home img{width:38px;height:38px;object-fit:contain;border-radius:9
   </aside>
  </section>
  <section class="dialog full-screen" data-dialog="results" hidden role="dialog" aria-modal="true" aria-labelledby="resultsTitle">
-  <div class="screen-head"><div class="screen-title"><small class="evaluation-eyebrow">MODEL EVALUATION · HELD-OUT CSI</small><h2 id="resultsTitle">Evaluation</h2><p>Measured on recordings kept separate from training.</p></div>
+  <div class="screen-head"><div class="screen-title"><small class="evaluation-eyebrow">MODEL EVALUATION · HELD-OUT CSI</small><h2>Evaluation</h2><p>Measured on recordings kept separate from training.</p></div>
    <span class="network-source">Held-out recorded CSI</span><button class="close" aria-label="Close evaluation">×</button>
   </div>
   <div class="evaluation-body">
-   <section class="eval-card"><h3>Held-out performance</h3><p>Real scores from unseen CSI recordings · no simulated visitor predictions</p><div id="metricsContent"><div class="empty">Loading held-out evaluation…</div></div><p class="evaluation-split" id="resultSplit"></p></section>
-   <section class="eval-card"><h3>Model architecture</h3><p>Parameter counts and tensor flow for the deployed 1D-CNN</p><div id="architectureContent"><div class="empty">Loading model details…</div></div></section>
-   <section class="eval-card eval-wide"><h3>Accuracy by epoch</h3><p>Training and validation windows · separate recordings</p><div class="chart-legend"><span><i></i>Training</span><span><i class="validation"></i>Validation</span></div><canvas id="accuracyChart" aria-label="Training and validation accuracy curve"></canvas></section>
-   <section class="eval-card eval-wide"><div id="resultsContent"><div class="empty">Loading held-out evaluation…</div></div></section>
+   <div class="evaluation-page">
+    <span class="eyebrow">MODEL EVALUATION · HELD-OUT CSI</span><h2 id="resultsTitle">Evaluation</h2>
+    <p class="evaluation-lead">Real measured results from recordings kept separate from training.</p>
+    <div class="evaluation-cards">
+     <section class="evaluation-card gauge"><div id="metricsContent"><div class="empty">Loading held-out evaluation…</div></div><p class="evaluation-split" id="resultSplit"></p></section>
+     <section class="evaluation-card"><h3>Model architecture</h3><p>Actual trainable parameters and tensor flow</p><div id="architectureContent"><div class="empty">Loading model details…</div></div></section>
+     <section class="evaluation-card wide"><h3>Accuracy by epoch</h3><p>Training and validation accuracy · separate recordings</p><div class="evaluation-chart-legend"><span><i></i>Training</span><span><i class="validation"></i>Validation</span></div><canvas id="accuracyChart" aria-label="Training and validation accuracy curve"></canvas></section>
+     <section class="evaluation-card wide"><div id="resultsContent"><div class="empty">Loading held-out evaluation…</div></div></section>
+    </div>
+   </div>
   </div>
  </section>
 </div>
@@ -487,8 +659,8 @@ $('#led1').style.opacity='1';
 $('#rl').style.opacity='1';
 async function api(path){let response=await fetch(path,{cache:'no-store'});if(response.status===401){const auth=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!auth.ok)throw new Error('Could not connect to the hosted Aeris dashboard.');response=await fetch(path,{cache:'no-store'})}let result;try{result=await response.json()}catch{throw new Error('The server returned an unreadable response.')}if(!response.ok){const error=new Error(result.error||`Request failed (${response.status}).`);error.status=response.status;throw error}return result}
 function selectedSample(){return state.server?.validation_samples?.cnn1d||null}
-function openDialog(name,trigger){closeDialog(false);const dialog=$(`[data-dialog="${name}"]`);if(!dialog)return;state.activeDialog=name;state.selectedLayerIndex=null;state.returnFocus=trigger||document.activeElement;document.body.classList.add('dialog-open');$('#overlay').hidden=false;dialog.hidden=false;$('#networkDetail').hidden=true;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.open===name)));dialog.querySelector('.screen-head .close').focus({preventScroll:true});renderDialog()}
-function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true}state.activeDialog=null;state.selectedLayerIndex=null;document.body.classList.remove('dialog-open');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
+function openDialog(name,trigger){if(state.activeDialog===name){closeDialog();return}closeDialog(false);const dialog=$(`[data-dialog="${name}"]`);if(!dialog)return;state.activeDialog=name;state.selectedLayerIndex=null;state.returnFocus=trigger||document.activeElement;document.body.classList.add('dialog-open');$('#overlay').hidden=false;dialog.hidden=false;$('#networkDetail').hidden=true;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.open===name)));(trigger||$$('#dock button').find(button=>button.dataset.open===name))?.focus({preventScroll:true});if(name==='network'){document.body.classList.remove('network-revealed');if(reduceMotion)document.body.classList.add('network-revealed');else requestAnimationFrame(()=>setTimeout(()=>{if(state.activeDialog==='network')document.body.classList.add('network-revealed')},180))}renderDialog()}
+function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true}state.activeDialog=null;state.selectedLayerIndex=null;document.body.classList.remove('dialog-open','network-revealed');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
 $$('#dock button').forEach(button=>button.addEventListener('click',()=>openDialog(button.dataset.open,button)));
 $$('.close:not(#closeLayerDetail)').forEach(button=>button.addEventListener('click',()=>closeDialog()));
 $('#overlay').addEventListener('click',event=>{if(event.target===$('#overlay'))closeDialog()});
@@ -498,7 +670,7 @@ $('#networkGraph').addEventListener('click',event=>{const layer=event.target.clo
 $('#networkGraph').addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.matches('[data-layer-index]')){event.preventDefault();renderLayerDetail(Number(event.target.dataset.layerIndex))}});
 $('#closeLayerDetail').addEventListener('click',()=>{$('#networkDetail').hidden=true;state.selectedLayerIndex=null});
 function renderState(next){if(!next)return;state.server=next;renderDialog()}
-function renderDialog(){if(state.activeDialog==='network')renderNetwork(state.server);if(state.activeDialog==='results'){renderResults(state.server);drawAccuracyChart(state.server)}}
+function renderDialog(){if(state.activeDialog==='network')renderNetwork(state.server);if(state.activeDialog==='results'){renderResults(state.server);drawAccuracyChart(state.server);const cards=$('.evaluation-cards');if(cards)requestAnimationFrame(()=>cards.classList.add('ready'))}}
 function architecture(current=state.server){const classCount=current?.classes?.length||labels.length;return[
  {title:'CSI input',count:53,activation:'Input · 53 CSI channels',weight:null,shape:'53 × 150',kernel:'—',activationName:'—',parameters:0,steps:['Filter and scale','Center','Downsample ×2'],note:'A three-second recorded CSI window is reduced to 150 time steps across 53 usable subcarriers.'},
  {title:'Conv 1',count:64,activation:'Conv 1 · 64 filters',weight:'Conv1 filters',shape:'64 × 75',kernel:'5 · stride 1 · pad 2',activationName:'ReLU',parameters:17152,steps:['Conv1d','BatchNorm','ReLU','MaxPool 2'],note:'64 temporal filters detect local signal patterns; max pooling reduces the sequence from 150 to 75 steps.'},
@@ -552,15 +724,15 @@ function renderArchitectureStats(current){const layers=architecture(current),par
 function renderResults(current){const data=current?.metrics?.cnn1d,metrics=$('#metricsContent'),container=$('#resultsContent'),classes=current?.classes||labels;
  renderArchitectureStats(current);
  if(!data){metrics.innerHTML='<div class="empty">Held-out scores are not available yet. Train the model on recorded CSI to create an evaluation.</div>';container.innerHTML='';$('#resultSplit').textContent=current?.message||'';return}
- const scoreCard=(title,value)=>{const score=Math.max(0,Math.min(1,Number(value)||0)),offset=314.16*(1-score);return`<div class="evaluation-metric"><div class="score-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="50"/><circle class="value" cx="60" cy="60" r="50" style="--offset:${offset}"/></svg><b>${(score*100).toFixed(1)}%</b></div><span>${title}</span></div>`};
+ const scoreCard=(title,value)=>{const score=Math.max(0,Math.min(1,Number(value)||0)),target=314.16*(1-score);return`<div class="evaluation-metric"><div class="evaluation-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="50"/><circle class="score" cx="60" cy="60" r="50" style="--offset:314.16;--target:${target}"/></svg><div class="evaluation-ring-label"><b>${(score*100).toFixed(1)}%</b></div></div><span>${title}</span></div>`};
  const testWindows=Number(data.test_windows??current?.split?.test_windows??0),testTakes=Number(current?.split?.test_takes??0);
- metrics.innerHTML=`<div class="evaluation-metrics">${scoreCard('Held-out accuracy',data.accuracy)}${scoreCard('Macro F1',data.macro_f1)}<div class="evaluation-metric"><b class="count">${testWindows.toLocaleString()}</b><span>Test windows<br>${testTakes.toLocaleString()} held-out recordings</span></div></div><div class="eval-note">Scores use held-out recorded takes. The animated simulation is illustrative and does not represent live visitor predictions.</div>`;
+ metrics.innerHTML=`<div class="evaluation-metrics">${scoreCard('Held-out accuracy',data.accuracy)}${scoreCard('Macro F1',data.macro_f1)}</div><div class="evaluation-summary"><strong>${testWindows.toLocaleString()}</strong><span>held-out windows</span><strong>${testTakes.toLocaleString()}</strong><span>recordings</span></div><div class="evaluation-note">Measured on held-out recordings. The animation is illustrative and does not represent live visitor predictions.</div>`;
  const names=classes.map(displayClass),matrix=data.confusion_percent||[],columns=`minmax(58px,1.25fr) repeat(${names.length},minmax(35px,1fr))`;
  let confusion=`<div class="evaluation-matrix" style="grid-template-columns:${columns}"><span></span>${names.map(name=>`<span class="cm-cell cm-head">${escapeText(name)}</span>`).join('')}`;
  matrix.forEach((row,index)=>{confusion+=`<span class="cm-cell cm-head">${escapeText(names[index]||'')}</span>`+row.map(value=>{const strength=Math.max(5,Math.min(82,Number(value)||0));return`<span class="cm-cell" style="background:color-mix(in srgb,var(--purple) ${strength}%,var(--panel));color:var(--ink)">${Number(value).toFixed(1)}%</span>`}).join('')});
  confusion+='</div>';
  container.innerHTML=matrix.length?`<h3>Confusion matrix</h3><p>Actual movement by predicted class · row-normalized</p>${confusion}`:'<div class="eval-note">This public preview shares aggregate evaluation scores only; per-window confusion details are not available.</div>';
- const split=current.split;$('#resultSplit').textContent=split?`${split.test_takes} held-out recordings · ${split.test_windows} windows${current.publicPreview?' · aggregate scores only':''}`:'Scores are for the saved held-out test split.';
+ const split=current.split;$('#resultSplit').textContent=current.publicPreview?'Aggregate public results only; per-window confusion details are not exposed.':split?`Held-out split · ${split.test_takes} recordings and ${split.test_windows} windows.`:'Scores are for the saved held-out test split.';
 }
 function drawAccuracyChart(current){const chart=$('#accuracyChart');if(!chart||!current)return;const ratio=Math.min(devicePixelRatio||1,2),width=chart.clientWidth,height=chart.clientHeight;if(!width||!height)return;chart.width=Math.round(width*ratio);chart.height=Math.round(height*ratio);const context=chart.getContext('2d');context.setTransform(ratio,0,0,ratio,0,0);context.clearRect(0,0,width,height);const style=getComputedStyle(document.documentElement),ink=style.getPropertyValue('--muted').trim(),line=style.getPropertyValue('--line').trim(),training=style.getPropertyValue('--purple').trim(),validation=style.getPropertyValue('--mint').trim(),left=36,right=10,top=9,bottom=22,plotHeight=height-top-bottom;
  context.font='10px Segoe UI';context.textAlign='right';context.textBaseline='middle';
