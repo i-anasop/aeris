@@ -378,7 +378,7 @@ header .brand-home img{width:38px;height:38px;object-fit:contain;border-radius:9
 :root[data-theme=latte] .dialog.full-screen .network-svg .output-label{fill:#3a2538}
 @media(max-width:760px){.dialog.full-screen .screen-head{min-height:124px;padding:58px 14px 12px}.network-head{min-height:124px;padding:58px 14px 12px}.network-head .close{top:64px;right:14px}}
 body.dialog-open{background:#09090b;color:#f4f4f6}
-body.dialog-open::before{display:none}
+body.dialog-open::before{display:block;opacity:.1;background-image:radial-gradient(circle,#ffffff 1px,transparent 1.35px);background-size:28px 28px}
 body.dialog-open header{top:calc(env(safe-area-inset-top,0px) + 20px);left:20px;z-index:32;padding:6px 16px 6px 6px;border:1px solid #25252b;border-radius:999px;background:#141418;box-shadow:0 4px 18px #0005;font-size:13px}
 body.dialog-open header .brand-home{gap:10px;font-size:13px;font-weight:650}
 body.dialog-open header .brand-home img{width:26px;height:26px;border-radius:8px;filter:none;background:#ff2d8a}
@@ -471,7 +471,7 @@ body.dialog-open #accuracyChart{width:100%;height:clamp(210px,32vh,300px);displa
 .evaluation-confusion .cm-cell{min-width:42px;min-height:34px;border-radius:6px;font-size:10px}
 .evaluation-confusion .cm-head{color:#8b8b95}
 #cv{z-index:0;opacity:.42;transition:opacity .8s}
-body.dialog-open #cv{display:block;opacity:.22}
+body.dialog-open #cv{display:block;opacity:.65}
 body.dialog-open .network-stage{z-index:1;display:grid;place-items:center}
 body.dialog-open .network-stage .network-scroll{overflow:visible}
 body.dialog-open .network-controls{z-index:4;display:grid}
@@ -691,7 +691,7 @@ function renderNetwork(current){const graph=$('#networkGraph'),layers=architectu
  for(let layerIndex=0;layerIndex<layers.length-1;layerIndex++){const matrix=current.publicPreview?[]:(weights[layers[layerIndex+1].weight]||[]),max=maxFor(matrix),from=positions[layerIndex],to=positions[layerIndex+1],edgeIds=[];
   for(let target=0;target<to.length;target++)for(let source=0;source<from.length;source++){const value=matrix[indices[layerIndex+1][target]]?.[indices[layerIndex][source]]||0,x1=from[source].x+8,y1=from[source].y,x2=to[target].x-8,y2=to[target].y,id=`edge-${layerIndex}-${source}-${target}`,opacity=matrix.length?.12+.68*Math.abs(value)/max:current.publicPreview?.24:.18;markup+=`<path id="${id}" class="edge" d="M${x1} ${y1} L${x2} ${y2}" fill="none" stroke="${matrix.length?(value>=0?'#dc70b0':'#9878b8'):'#8f8799'}" stroke-width="${matrix.length?.4+1.2*Math.abs(value)/max:.65}" opacity="${opacity}"/>`;edgeIds.push(id)}
   const stride=Math.max(1,Math.floor(edgeIds.length/4)),reverse=state.flow==='backprop',motion=reverse?'keyPoints="1;0" keyTimes="0;1"':'keyPoints="0;1" keyTimes="0;1"';
-  if(!current.publicPreview&&!reduceMotion)edgeIds.filter((_,index)=>index%stride===0).slice(0,4).forEach((id,index)=>{markup+=`<circle r="2.3" fill="${reverse?'#d8c2e8':'#f8c9e2'}"><animateMotion dur="${1.3+index*.17}s" begin="${index*.2}s" repeatCount="indefinite" calcMode="linear" ${motion}><mpath href="#${id}"/></animateMotion></circle>`})
+  if(!reduceMotion)edgeIds.filter((_,index)=>index%stride===0).slice(0,4).forEach((id,index)=>{markup+=`<circle r="2.3" fill="${reverse?'#d8c2e8':'#f8c9e2'}"><animateMotion dur="${1.3+index*.17}s" begin="${index*.2}s" repeatCount="indefinite" calcMode="linear" ${motion}><mpath href="#${id}"/></animateMotion></circle>`})
  }
  layers.forEach((layer,layerIndex)=>{const values=current.publicPreview?[]:activation[layer.activation]||[],max=Math.max(1e-8,...values.map(value=>Math.abs(Number(value)||0))),sampled=indices[layerIndex],output=layerIndex===layers.length-1;let group='';
   positions[layerIndex].forEach((point,nodeIndex)=>{const index=sampled[nodeIndex],value=Number(values[index])||0,name=output?displayClass(current.classes?.[index]||labels[index]):`${layer.title}, unit ${index+1}`,fill=values.length?colorFor(value,max):'#766d7d';group+=`<circle class="node" cx="${point.x}" cy="${point.y}" r="${output?10:8}" fill="${fill}"><title>${escapeText(name)}${values.length?`: ${value.toFixed(4)}`:''}</title></circle>`;if(output)group+=`<text class="output-label" x="${point.x+13}" y="${point.y+3}">${escapeText(name)}</text>`});
@@ -774,8 +774,8 @@ function renderPublicPreview(info){
  const networkDialog=$('[data-dialog="network"]');
  networkDialog.setAttribute('aria-label','Neural network architecture preview');
  const flowControls=networkDialog.querySelector('.control-group');
- flowControls.hidden=true;
- flowControls.style.display='none';
+ flowControls.hidden=false;
+ flowControls.style.display='';
  $('#dock [data-open="network"]').setAttribute('aria-label','View model architecture');
  $('#lab').textContent='Public model preview';
  $('#sub').textContent='Illustrative animation · scores use held-out CSI recordings. Training with your own CSI requires local data.';
