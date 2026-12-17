@@ -310,7 +310,7 @@ header .brand-home img{width:38px;height:38px;object-fit:contain;border-radius:9
 <div class="overlay" id="overlay" hidden>
  <section class="dialog full-screen" data-dialog="network" hidden role="dialog" aria-modal="true" aria-label="Neural activity visualization">
   <div class="screen-head network-head"><button class="close" aria-label="Close neural activity">×</button></div>
-  <div class="network-stage"><div class="network-scroll"><svg class="network-svg" id="networkGraph" viewBox="0 0 1000 390" role="img" aria-label="Neural network layers with measured CSI activations and learned weights"></svg></div></div>
+  <div class="network-stage"><div class="network-scroll"><svg class="network-svg" id="networkGraph" viewBox="0 0 1000 390" role="img" aria-label="Aeris 1D-CNN architecture visualization"></svg></div></div>
   <aside class="network-controls" aria-label="Neural activity controls">
    <span class="network-source">1D-CNN · trained on recorded CSI</span>
    <div class="control-group" role="group" aria-label="Select signal flow"><button data-flow="forward" aria-pressed="true">Forward</button><button data-flow="backprop" aria-pressed="false">Backprop</button></div>
@@ -332,6 +332,7 @@ const $$=selector=>[...document.querySelectorAll(selector)];
 const labels=['Quiet','Person walking','Person clapping','Person squatting','Person jumping'];
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state={server:null,flow:'forward',activeDialog:null,returnFocus:null};
+let publicPreviewLoaded=false;
 const canvas=$('#cv'),ctx=canvas.getContext('2d');
 const E=t=>t*t*(3-2*t),CC=110,RW=14,NK=CC*RW,GA=2.399963,PHI=.618034,PH2=.754877,signalBuffer=new Array(140).fill(0);
 const motions=[{label:'Quiet',kind:'quiet'},{label:'Walking',kind:'walk'},{label:'Clapping',kind:'clap'},{label:'Squatting',kind:'squat'},{label:'Jumping',kind:'jump'}];
@@ -374,7 +375,7 @@ try{setTheme(localStorage.getItem('aeris.heat')||'plum')}catch{setTheme('plum')}
 $('#themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='plum'?'latte':'plum'));
 const movementTrigger=$('#movementTrigger'),movementMenu=$('#movementMenu');
 function closeMovementMenu(restoreFocus=false){movementMenu.hidden=true;movementTrigger.setAttribute('aria-expanded','false');if(restoreFocus)movementTrigger.focus()}
-function selectMotion(kind){const index=motions.findIndex(motion=>motion.kind===kind);if(index<0)return;motionIndex=index;motionElapsed=0;drift=0;energy=0;signalBuffer.fill(0);const motion=motions[index];if(motion.kind!=='quiet')fk=motion.kind;ev={age:0};$('#mty').textContent=motion.label;$('#lab').textContent=`Simulation · ${motion.label}`;$('#sub').textContent=`${motion.label} CSI pattern`;$('#bd').style.background=motion.kind==='quiet'?'var(--muted)':'var(--purple)';$('#bd').style.boxShadow=motion.kind==='quiet'?'none':'0 0 0 5px color-mix(in srgb,var(--purple) 22%,transparent)';$$('[data-motion]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.motion===kind)));closeMovementMenu(true)}
+function selectMotion(kind){const index=motions.findIndex(motion=>motion.kind===kind);if(index<0)return;motionIndex=index;motionElapsed=0;drift=0;energy=0;signalBuffer.fill(0);const motion=motions[index];if(motion.kind!=='quiet')fk=motion.kind;ev={age:0};$('#mty').textContent=motion.label;$('#lab').textContent=`${publicPreviewLoaded?'Public preview':'Simulation'} · ${motion.label}`;$('#sub').textContent=publicPreviewLoaded?`${motion.label} illustrative CSI animation`:`${motion.label} CSI pattern`;$('#bd').style.background=motion.kind==='quiet'?'var(--muted)':'var(--purple)';$('#bd').style.boxShadow=motion.kind==='quiet'?'none':'0 0 0 5px color-mix(in srgb,var(--purple) 22%,transparent)';$$('[data-motion]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.motion===kind)));closeMovementMenu(true)}
 movementTrigger.addEventListener('click',()=>{const open=movementMenu.hidden;movementMenu.hidden=!open;movementTrigger.setAttribute('aria-expanded',String(open));if(open)movementMenu.querySelector('[aria-pressed="true"]').focus()});
 $$('[data-motion]').forEach(button=>button.addEventListener('click',()=>selectMotion(button.dataset.motion)));
 document.addEventListener('click',event=>{if(!movementMenu.hidden&&!movementMenu.contains(event.target)&&!movementTrigger.contains(event.target))closeMovementMenu()});
@@ -382,7 +383,7 @@ addEventListener('keydown',event=>{if(event.key==='Escape'&&!movementMenu.hidden
 $('#pins').innerHTML=Array.from({length:12},(_,index)=>`<rect x="7" y="${34+index*9}" width="5" height="5" rx="1.2" fill="#d9b45a"/><rect x="62" y="${34+index*9}" width="5" height="5" rx="1.2" fill="#d9b45a"/>`).join('');
 $('#led1').style.opacity='1';
 $('#rl').style.opacity='1';
-async function api(path){let response=await fetch(path,{cache:'no-store'});if(response.status===401){const auth=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!auth.ok)throw new Error('Could not connect to the hosted Aeris dashboard.');response=await fetch(path,{cache:'no-store'})}let result;try{result=await response.json()}catch{throw new Error('The server returned an unreadable response.')}if(!response.ok)throw new Error(result.error||`Request failed (${response.status}).`);return result}
+async function api(path){let response=await fetch(path,{cache:'no-store'});if(response.status===401){const auth=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!auth.ok)throw new Error('Could not connect to the hosted Aeris dashboard.');response=await fetch(path,{cache:'no-store'})}let result;try{result=await response.json()}catch{throw new Error('The server returned an unreadable response.')}if(!response.ok){const error=new Error(result.error||`Request failed (${response.status}).`);error.status=response.status;throw error}return result}
 function selectedSample(){return state.server?.validation_samples?.cnn1d||null}
 function openDialog(name,trigger){closeDialog(false);const dialog=$(`[data-dialog="${name}"]`);if(!dialog)return;state.activeDialog=name;state.returnFocus=trigger||document.activeElement;$('#overlay').hidden=false;dialog.hidden=false;dialog.querySelector('.close').focus({preventScroll:true});renderDialog()}
 function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true}state.activeDialog=null;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
@@ -403,7 +404,9 @@ function nodeIndices(count,visible){const shown=Math.min(count,visible);return A
 function colorFor(value,max){const ratio=Math.max(0,Math.min(1,Math.abs(Number(value)||0)/(max||1))),alpha=.12+.82*ratio;return Number(value)>=0?`rgba(220,112,176,${alpha})`:`rgba(152,120,184,${alpha})`}
 function renderNetwork(current){const graph=$('#networkGraph'),model='cnn1d',layers=architecture(),weights=current?.weights?.[model]||{},sample=selectedSample(),activation=sample?.activations||current?.model_activations?.[model]||{},left=60,right=850,top=84,bottom=306,visible=7;
  if(!graph)return;
- if(!current||!sample){graph.innerHTML='<text x="500" y="195" text-anchor="middle" fill="currentColor">Saved model activity is unavailable.</text>';return}
+ if(!current){graph.innerHTML='<text x="500" y="195" text-anchor="middle" fill="currentColor">Model activity is unavailable.</text>';return}
+ if(current.publicPreview){const previewVisible=5,previewTop=104,previewBottom=278,previewIndices=layers.map(layer=>nodeIndices(layer.count,previewVisible)),previewPositions=layers.map((layer,index)=>previewIndices[index].map((_,node)=>({x:left+index*(right-left)/(layers.length-1),y:previewTop+node*(previewBottom-previewTop)/Math.max(1,previewIndices[index].length-1)})));let markup='<text x="500" y="28" text-anchor="middle" class="layer-label">Static architecture preview · no visitor CSI data submitted</text>';for(let layerIndex=0;layerIndex<layers.length-1;layerIndex++)for(const from of previewPositions[layerIndex])for(const to of previewPositions[layerIndex+1])markup+=`<path d="M${from.x+8} ${from.y} L${to.x-8} ${to.y}" fill="none" stroke="#8f8799" stroke-width=".65" opacity=".28"/>`;layers.forEach((layer,layerIndex)=>{previewPositions[layerIndex].forEach((point,nodeIndex)=>{const index=previewIndices[layerIndex][nodeIndex],output=layerIndex===layers.length-1,name=output?displayClass(current.classes?.[index]||labels[index]):`${layer.title}, unit ${index+1}`;markup+=`<circle class="node" cx="${point.x}" cy="${point.y}" r="${output?10:7}" fill="#766d7d"><title>${escapeText(name)}</title></circle>`;if(output)markup+=`<text class="output-label" x="${point.x+14}" y="${point.y+3}">${escapeText(name)}</text>`});markup+=`<text class="layer-label" x="${left+layerIndex*(right-left)/(layers.length-1)}" y="72">${escapeText(layer.title)}</text><text class="node-label" x="${left+layerIndex*(right-left)/(layers.length-1)}" y="318">${layer.count} ${layerIndex===layers.length-1?'classes':layerIndex===0?'features':'units / filters'}</text>`});graph.innerHTML=markup;return}
+ if(!sample){graph.innerHTML='<text x="500" y="195" text-anchor="middle" fill="currentColor">Saved model activity is unavailable.</text>';return}
  const xs=layers.map((_,index)=>left+index*(right-left)/(layers.length-1)),indices=layers.map(layer=>nodeIndices(layer.count,visible)),positions=layers.map((layer,index)=>indices[index].map((_,node)=>({x:xs[index],y:top+node*(bottom-top)/Math.max(1,indices[index].length-1)})));
  const maxFor=matrix=>Array.isArray(matrix)?Math.max(1e-8,...matrix.flat().map(value=>Math.abs(Number(value)||0))):1;
  let markup='';
@@ -420,8 +423,9 @@ function renderResults(current){const model='cnn1d',data=current?.metrics?.[mode
  let confusion=`<div class="evaluation-matrix" style="grid-template-columns:${columns}"><span></span>${names.map(name=>`<span class="cm-cell cm-head">${escapeText(name)}</span>`).join('')}`;
  matrix.forEach((row,index)=>{confusion+=`<span class="cm-cell cm-head">${escapeText(names[index]||'')}</span>`+row.map(value=>{const strength=Math.max(5,Math.min(82,Number(value)||0));return`<span class="cm-cell" style="background:color-mix(in srgb,var(--purple) ${strength}%,var(--panel));color:var(--ink)">${Number(value).toFixed(1)}%</span>`}).join('')});
  confusion+='</div>';
- container.innerHTML=`<div class="metrics-summary"><div class="metric-tile"><b>${pct(data.accuracy)}</b><span>Held-out accuracy</span></div><div class="metric-tile"><b>${pct(data.macro_f1)}</b><span>Macro F1</span></div><div class="metric-tile"><b>${Number(data.test_windows||0)}</b><span>Test windows</span></div></div><h3>Confusion matrix</h3><p>Actual movement by predicted class · row-normalized</p>${confusion}`;
- const split=current.split;$('#resultSplit').textContent=split?`${split.test_takes} held-out recordings · ${split.test_windows} windows`:'Scores are for the saved held-out test split.';
+ const matrixMarkup=matrix.length?`<h3>Confusion matrix</h3><p>Actual movement by predicted class · row-normalized</p>${confusion}`:current.publicPreview?'<p class="empty">This public preview provides aggregate scores only; per-window confusion details are not shared.</p>':'';
+ container.innerHTML=`<div class="metrics-summary"><div class="metric-tile"><b>${pct(data.accuracy)}</b><span>Held-out accuracy</span></div><div class="metric-tile"><b>${pct(data.macro_f1)}</b><span>Macro F1</span></div><div class="metric-tile"><b>${Number(data.test_windows||0)}</b><span>Test windows</span></div></div>${matrixMarkup}`;
+ const split=current.split;$('#resultSplit').textContent=split?`${split.test_takes} held-out recordings · ${split.test_windows} windows${current.publicPreview?' · aggregate scores only':''}`:'Scores are for the saved held-out test split.';
 }
 function drawAccuracyChart(current){const chart=$('#accuracyChart');if(!chart||!current)return;const ratio=Math.min(devicePixelRatio||1,2),width=chart.clientWidth,height=chart.clientHeight;if(!width||!height)return;chart.width=Math.round(width*ratio);chart.height=Math.round(height*ratio);const context=chart.getContext('2d');context.setTransform(ratio,0,0,ratio,0,0);context.clearRect(0,0,width,height);const style=getComputedStyle(document.documentElement),ink=style.getPropertyValue('--muted').trim(),line=style.getPropertyValue('--line').trim(),training=style.getPropertyValue('--purple').trim(),validation=style.getPropertyValue('--mint').trim(),left=36,right=10,top=9,bottom=22,plotHeight=height-top-bottom;
  context.font='10px Segoe UI';context.textAlign='right';context.textBaseline='middle';
@@ -453,7 +457,30 @@ function renderFrame(now=performance.now()){const dt=Math.min(.05,Math.max(0,(no
   ctx.globalAlpha=(.3+.7*Math.max(0,Math.min(1,(s-.78)/.42)))*(gg?.5:1);ctx.fillStyle=`rgb(${(hr[0]+(gr[0]-hr[0])*b)|0},${(hr[1]+(gr[1]-hr[1])*b)|0},${(hr[2]+(gr[2]-hr[2])*b)|0})`;ctx.beginPath();ctx.arc(mx+xr*s,cy+yr*s,(1.7-b*.35+(quiet?envelope*.25:0))*s*1.1,0,6.3);ctx.fill()
  });ctx.globalAlpha=1;requestAnimationFrame(renderFrame)}
 addEventListener('resize',()=>{sizeScene();renderDialog()});
-async function poll(){try{renderState(await api('/api/lab/state'))}catch(error){$('#lab').textContent='Model data unavailable';$('#sub').textContent=error.message}}
+function renderPublicPreview(info){
+ const accuracy=Number(info.accuracy),macroF1=Number(info.macro_f1),testTakes=Number(info.evaluated_takes),testWindows=Number(info.evaluated_windows);
+ if(![accuracy,macroF1,testTakes,testWindows].every(Number.isFinite)||!Array.isArray(info.history))throw new Error('Public model evaluation metadata is unavailable.');
+ const preview={publicPreview:true,classes:Array.isArray(info.classes)&&info.classes.length?info.classes:labels,history:{cnn1d:info.history},metrics:{cnn1d:{accuracy,macro_f1:macroF1,test_windows:testWindows}},split:{test_takes:testTakes,test_windows:testWindows}};
+ renderState(preview);
+ $$('[data-dialog="network"] .network-source').forEach(element=>element.textContent='Static architecture preview');
+ $$('[data-dialog="results"] .network-source').forEach(element=>element.textContent='Held-out test metrics');
+ const networkDialog=$('[data-dialog="network"]');
+ networkDialog.setAttribute('aria-label','Neural network architecture preview');
+ networkDialog.querySelector('.control-group').hidden=true;
+ $('#dock [data-open="network"]').setAttribute('aria-label','View model architecture');
+ $('#lab').textContent='Public model preview';
+ $('#sub').textContent='Illustrative animation · scores use held-out CSI recordings. Training with your own CSI requires local data.';
+ publicPreviewLoaded=true;
+}
+async function poll(){
+ if(publicPreviewLoaded)return;
+ try{renderState(await api('/api/lab/state'))}
+ catch(error){
+  if(error.status===503){try{renderPublicPreview(await api('/api/info'));return}catch(previewError){error=previewError}}
+  $('#lab').textContent='Model data unavailable';
+  $('#sub').textContent=error.message;
+ }
+}
 setInterval(poll,5000);poll();requestAnimationFrame(renderFrame);
 </script>
 </body>

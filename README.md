@@ -9,7 +9,7 @@
 
 ## What it does
 
-- **Simulation Lab:** Trains and evaluates the shared 1D-CNN on recorded CSI; lets you replay held-out signal windows and inspect model activity.
+- **Simulation Lab:** The public site provides an illustrative preview with held-out model scores. On a local host, train and evaluate the shared 1D-CNN on recorded CSI, replay held-out signal windows, and inspect model activity.
 - **Real-time sensing:** Connects to an ESP32 over USB, captures CSI from a 2.4 GHz Wi-Fi link, learns a quiet-room baseline, and classifies live signal windows.
 - **One model:** Simulation and Real-time use the same `host/models/shared_cnn1d.pt` checkpoint. Lab retraining updates it for live inference.
 - **Private by design:** The model runs on the computer connected to the ESP32. CSI data is not camera or microphone footage.
