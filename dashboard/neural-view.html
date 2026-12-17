@@ -26,7 +26,131 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#09090b
 <script>
 const frame=document.getElementById('reference');
 const view=new URLSearchParams(location.search).get('view')==='eval'?'eval':'net';
-frame.addEventListener('load',()=>{
+async function requestInfo(){
+ let response=await fetch('/api/info',{cache:'no-store'});
+ if(response.status===401){
+  const auth=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+  if(!auth.ok)throw new Error('Could not access Aeris evaluation data.');
+  response=await fetch('/api/info',{cache:'no-store'});
+ }
+ let result;
+ try{result=await response.json()}catch{throw new Error('Aeris returned unreadable evaluation data.')}
+ if(!response.ok)throw new Error(result.error||`Evaluation request failed (${response.status}).`);
+ return result;
+}
+function numberInRange(value,min,max,label){
+ const result=Number(value);
+ if(!Number.isFinite(result)||result<min||result>max)throw new Error(`Aeris ${label} is unavailable.`);
+ return result;
+}
+function drawAccuracy(svg,history){
+ const records=Array.isArray(history)?history:[];
+ const series=[['train_accuracy','--pk'],['validation_accuracy','--vi']];
+ const paths=series.map(([key,color])=>{
+  const values=records.map(record=>Number(record[key])).filter(value=>Number.isFinite(value)&&value>=0&&value<=1);
+  if(!values.length)return '';
+  const points=values.map((value,index)=>{
+   const x=22+index*(362/Math.max(1,values.length-1));
+   const y=122-value*110;
+   return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  return `<polyline points="${points}" fill="none" style="stroke:var(${color})" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+ }).join('');
+ const grid=[0,.5,1].map(value=>{
+  const y=122-value*110;
+  return `<line x1="22" x2="384" y1="${y}" y2="${y}" style="stroke:var(--bd)" stroke-dasharray="3 4"/><text x="0" y="${y+3}" font-size="9" style="fill:var(--mu)">${Math.round(value*100)}%</text>`;
+ }).join('');
+ svg.setAttribute('viewBox','0 0 400 150');
+ svg.innerHTML=records.length?`${grid}${paths}<text x="270" y="12" font-size="9" style="fill:var(--pk)">Training</text><text x="335" y="12" font-size="9" style="fill:var(--vi)">Validation</text>`:`${grid}<text x="200" y="72" text-anchor="middle" font-size="10" style="fill:var(--mu)">No saved epoch history</text>`;
+}
+function drawCount(canvas,count,columns,size,radius,color,progress){
+ const dpr=Math.min(devicePixelRatio||1,2),rows=Math.ceil(count/columns);
+ canvas.width=columns*size*dpr;
+ canvas.height=Math.max(1,rows*size*dpr);
+ canvas.style.width=columns*size+'px';
+ canvas.style.height=Math.max(1,rows*size)+'px';
+ const context=canvas.getContext('2d');
+ context.setTransform(dpr,0,0,dpr,0,0);
+ context.clearRect(0,0,columns*size,rows*size);
+ context.fillStyle=color;
+ const visible=Math.floor(count*progress);
+ for(let index=0;index<visible;index++){
+  context.beginPath();
+  context.arc((index%columns+.5)*size,(Math.floor(index/columns)+.5)*size,radius,0,Math.PI*2);
+  context.fill();
+ }
+}
+function updateEvaluation(app,info){
+ const accuracy=numberInRange(info.accuracy,0,1,'held-out accuracy');
+ const macroF1=numberInRange(info.macro_f1,0,1,'macro F1');
+ const windows=numberInRange(info.evaluated_windows,1,Number.MAX_SAFE_INTEGER,'held-out window count');
+ const recordings=numberInRange(info.evaluated_takes,1,Number.MAX_SAFE_INTEGER,'held-out recording count');
+ if(!Number.isInteger(windows)||!Number.isInteger(recordings))throw new Error('Aeris evaluation counts are invalid.');
+ const doc=app.document,gauges=doc.querySelectorAll('#evalbox .gauge');
+ if(gauges.length<2)throw new Error('The reference evaluation cards are unavailable.');
+ [[accuracy,'Held-out accuracy',`${windows.toLocaleString()} held-out windows`],[macroF1,'Macro F1',`${recordings.toLocaleString()} held-out recordings`]].forEach(([score,label,detail],index)=>{
+  const gauge=gauges[index],value=gauge.querySelector('[data-v]'),ring=gauge.querySelector('.fg');
+  if(!value||!ring)throw new Error('The reference score gauge is incomplete.');
+  value.dataset.v=(score*100).toFixed(1);
+  value.textContent='0';
+  ring.style.setProperty('--off',(314.16*(1-score)).toFixed(2));
+  gauge.querySelector('.gl b').textContent=label;
+  gauge.querySelector('.gl span').textContent=detail;
+ });
+ doc.querySelector('#evalbox .eyebrow').textContent='EVALUATION · HELD-OUT CSI';
+ doc.querySelector('#evalbox .foot').textContent='Measured on held-out recordings. This visualization does not predict live visitors.';
+ const accuracyChart=doc.getElementById('ac');
+ accuracyChart.closest('.card').querySelector('.ct').textContent='ACCURACY BY EPOCH';
+ drawAccuracy(accuracyChart,info.history);
+ const weightCard=doc.getElementById('rg').closest('.card');
+ weightCard.querySelector('.ct').textContent='TRAINED WEIGHTS';
+ const weightNote=doc.createElement('p');
+ weightNote.className='foot';
+ weightNote.textContent='Trained weights are not exposed in the public preview.';
+ doc.getElementById('rg').replaceChildren(weightNote);
+ const splitCard=doc.getElementById('dw').closest('.card');
+ splitCard.querySelector('.ct').textContent='HELD-OUT TEST SPLIT';
+ const windowsCanvas=doc.getElementById('dw'),recordingsCanvas=doc.getElementById('dt');
+ const captions=[`${windows.toLocaleString()} held-out windows`,`${recordings.toLocaleString()} held-out recordings`];
+ [windowsCanvas,recordingsCanvas].forEach((canvas,index)=>{
+  let caption=canvas.nextElementSibling;
+  if(!caption||!caption.classList.contains('foot')){
+   caption=doc.createElement('p');
+   caption.className='foot';
+   canvas.after(caption);
+  }
+  caption.textContent=captions[index];
+ });
+ const pink=getComputedStyle(doc.documentElement).getPropertyValue('--pk').trim();
+ const violet=getComputedStyle(doc.documentElement).getPropertyValue('--vi').trim();
+ app.drawDots=progress=>{
+  drawCount(windowsCanvas,windows,39,10,3.3,pink,progress);
+  drawCount(recordingsCanvas,recordings,31,14,4.6,violet,progress);
+ };
+}
+function annotateUnavailableWeights(app){
+ const doc=app.document;
+ doc.getElementById('c').addEventListener('click',()=>{
+  requestAnimationFrame(()=>{
+   const layer=doc.getElementById('pop');
+   if(layer.classList.contains('on')){
+    doc.getElementById('wbox').style.display='none';
+    doc.getElementById('pnt').textContent='Trained weights and saved activations are not exposed in this public preview.';
+    layer.querySelectorAll('.row').forEach(row=>{
+     if(/Weight range|Bias|BN scale|BN shift/.test(row.firstElementChild.textContent))row.remove();
+    });
+   }
+   const node=doc.getElementById('npop');
+   if(node.classList.contains('on')){
+    node.querySelectorAll('.row').forEach(row=>{
+     if(/Bias|BN scale|BN shift/.test(row.firstElementChild.textContent))row.remove();
+    });
+    doc.getElementById('nnt').textContent='This is an illustrative activation; trained weights and saved activations are not exposed in this public preview.';
+   }
+  });
+ },true);
+}
+frame.addEventListener('load',async()=>{
  const app=frame.contentWindow;
  if(!app||typeof app.showView!=='function'||typeof app.setTheme!=='function'){
   document.getElementById('loadError').hidden=false;
@@ -43,7 +167,18 @@ frame.addEventListener('load',()=>{
    location.assign('/simulation');
   }
  },true);
- app.showView(view);
+ annotateUnavailableWeights(app);
+ if(view==='eval'){
+  try{
+   const info=await requestInfo();
+   updateEvaluation(app,info);
+   app.showView('eval');
+  }catch(error){
+   const message=document.getElementById('loadError');
+   message.textContent=error.message;
+   message.hidden=false;
+  }
+ }else app.showView('net');
 });
 document.getElementById('closeView').addEventListener('click',()=>location.assign('/simulation'));
 </script>
