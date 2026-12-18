@@ -436,7 +436,7 @@ r:()=>{
 function panel(t){$('#mb').innerHTML=typeof P[t]==='function'?P[t]():P[t];$('#mb').scrollTop=0;$$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
 $$('#tabs button').forEach(b=>b.onclick=()=>panel(b.dataset.t));panel('o');
 /* setup: USB connection, then one combined router + room-learning action */
-const ST3={1:0,2:0};let was=false,wifiConnected=false,scanning=false,settingUp=false,checkingConnection=false,cloudCheckFailed=false,cloudMode=null,usbConnectionFailed=false,localNetworksPort=null;
+const ST3={1:0,2:0};let was=false,wifiConnected=false,scanning=false,settingUp=false,checkingConnection=false,cloudCheckFailed=false,cloudMode=null,usbConnectionFailed=false,localNetworksPort=null,backendConnectPromise=null;
 let browserSerialPort=null,browserSerialReader=null,browserSerialReadTask=null,browserSerialText='',browserSerialFrames=[],browserSerialFlushTimer=null,browserSerialFlushInFlight=false,browserSerialCloudUpload=false,browserSerialNetworks=[],browserSerialScan=null,browserSerialWifi=null,browserSerialWriteChain=Promise.resolve();
 const KEY=Object.fromEntries(TP.map(t=>[t[1],t[0]]));KEY['Person sitting down']='sitdown';
 const api=async(p,b,timeout=10000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(p,{...(b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}),signal:c.signal,cache:'no-store'});let j;try{j=await r.json()}catch{throw new Error('The server returned an unreadable response. Restart Aeris and try again.')}if(!r.ok){const error=new Error(j.error||`Request failed (${r.status})`);error.status=r.status;throw error}return j}catch(e){if(e.name==='AbortError')throw new Error('The device took too long to respond. Check its USB connection and try again.');throw e}finally{clearTimeout(t)}};
@@ -494,6 +494,7 @@ $('#recConsent').onchange=()=>{if(recordState)renderRecord(recordState)};
 $('#recAction').onclick=()=>recordState&&recordState.recording?stopRecord():startRecord();
 updateRecordGuidance();
 function showSetupError(message){const e=$('#setupError');e.textContent=message||'';e.hidden=!message}
+function showBackendRetry(label='Check again'){const button=$('#cloudRetry');button.hidden=false;button.disabled=false;button.textContent=label;button.classList.add('retry')}
 function showUsbRetry(message){if(cloudMode!==false)return;usbConnectionFailed=true;const button=$('#r1b');button.hidden=false;button.disabled=false;button.textContent='Retry';button.classList.add('retry');wifiConnected=false;ST3[2]=0;$('#wifiFlow').hidden=true;stp(1,-1,'ESP32 not found. Check the USB cable and retry.');stp(2,0,'Reconnect the ESP32 before continuing.');if(message)showSetupError(message)}
 function renderSetupStage(){
  const wifiStage=ST3[1]===2,stage=wifiStage?'wifi':'usb',setup=$('#prq'),changed=setup.dataset.stage!==stage;
@@ -645,7 +646,7 @@ async function syncSetup(){
    localNetworksPort=null;
    const online=!!s.device_online;
    if(online)cloudCheckFailed=false;
-   wifiConnected=online;$('#cloudRetry').hidden=online||!!browserSerialPort;$('#cloudRetry').classList.toggle('retry',cloudCheckFailed);$('#localHostLink').hidden=!!navigator.serial;$('#r1b').hidden=online&&!browserSerialPort;$('#r1b').disabled=false;$('#r1b').textContent=browserSerialPort?'Disconnect USB':'Connect USB';$('#usbBrowserHelp').hidden=!browserSerialPort;$('#wifiFields').hidden=online||!browserSerialPort;$('#wifiFlow').hidden=!(online||browserSerialPort);
+   wifiConnected=online;$('#cloudRetry').hidden=online||!!browserSerialPort;$('#cloudRetry').textContent='Check again';$('#cloudRetry').classList.toggle('retry',cloudCheckFailed);$('#localHostLink').hidden=!!navigator.serial;$('#r1b').hidden=online&&!browserSerialPort;$('#r1b').disabled=false;$('#r1b').textContent=browserSerialPort?'Disconnect USB':'Connect USB';$('#usbBrowserHelp').hidden=!browserSerialPort;$('#wifiFields').hidden=online||!browserSerialPort;$('#wifiFlow').hidden=!(online||browserSerialPort);
    if(!online){$('#learnAgain').hidden=true;if(browserSerialPort){stp(1,2,'USB port connected to this page.');stp(2,0,'Choose Wi-Fi below to stream live CSI to Aeris.')}else if(!cloudCheckFailed){stp(1,0,'Connect the ESP32 by USB to this page.');stp(2,0,'Wi-Fi setup and room learning start after USB connects.')}updateConnectButton();return}
    stp(1,2,browserSerialPort?(browserSerialCloudUpload?'ESP32 connected to Aeris over Wi-Fi.':'USB connected · CSI relayed securely to Aeris.'):'ESP32 connected to Aeris over Wi-Fi.');
    if(s.calibrated){const nf=Number(s.nf),measured=Number.isFinite(nf)?` · noise floor ${nf.toFixed(2)}`:'';$('#learnAgain').hidden=false;stp(2,2,`Saved room baseline loaded${measured}`);$('#connectLearn').textContent='Room learned · Ready'}
@@ -672,9 +673,10 @@ async function syncSetup(){
   }else{wifiConnected=false;$('#learnAgain').hidden=true;if(localNetworksPort!==connectedPort){localNetworksPort=connectedPort;await loadNets()}}
  }catch(error){
   if(cloudMode===false)showUsbRetry(error.message||'Aeris could not read the ESP32 status.');
-  else{stp(1,-1,'Could not read device status');showSetupError(error.message||'Aeris could not read the ESP32 status.')}
+  else{stp(1,-1,'Could not read device status');showSetupError(error.message||'Aeris could not read the ESP32 status.');showBackendRetry()}
  }
 }
+async function retryBackendConnection(){if(REAL)return checkCloudDevice();const button=$('#cloudRetry');button.disabled=true;button.textContent='Reconnecting…';showSetupError('');await connectBackend();if(!REAL){button.hidden=false;button.disabled=false;button.textContent='Retry connection'}}
 async function checkCloudDevice(){if(checkingConnection)return;checkingConnection=true;cloudCheckFailed=false;const button=$('#cloudRetry');button.disabled=true;button.classList.remove('retry');button.textContent='Searching…';showSetupError('');stp(1,1,'Checking the ESP32 Wi-Fi connection…');stp(2,0,'Waiting for the device status check to finish.');
  const deadline=Date.now()+3500;let receivedState=false,online=false,lastError=null;
  try{while(Date.now()<deadline){const available=deadline-Date.now();if(available<500){await new Promise(resolve=>setTimeout(resolve,available));break}try{const s=await api('/api/state',null,Math.min(1200,available));if(!s.cloud){await syncSetup();return}receivedState=true;online=!!s.device_online;lastError=null}catch(error){lastError=error}
@@ -686,7 +688,7 @@ async function checkCloudDevice(){if(checkingConnection)return;checkingConnectio
  }catch(error){cloudCheckFailed=true;stp(1,-1,'Could not check the ESP32 connection.');stp(2,0,'Retry the connection check when the hosted service is reachable.');showSetupError(error.message||'Aeris could not check the ESP32 connection. Retry.')}
  finally{checkingConnection=false;button.disabled=false;button.textContent=button.hidden?'Check again':'Retry';button.classList.toggle('retry',!button.hidden)}
 }
-$('#cloudRetry').onclick=checkCloudDevice;
+$('#cloudRetry').onclick=retryBackendConnection;
 const prq=$('#prq'),pre=$('#pre'),recPanel=$('#recPanel'),rc=$('#rc'),mdl=$('#mdl'),inf=$('#inf'),overlay=$('#overlay');
 const panels=[[prq,pre],[recPanel,rc],[mdl,inf]];
 function updateModalState(){const opened=panels.some(([panel])=>!panel.hidden);overlay.hidden=!opened;overlay.setAttribute('aria-hidden',String(!opened));document.body.classList.toggle('panel-open',opened)}
@@ -702,7 +704,31 @@ overlay.onclick=()=>{const opened=panels.find(([panel])=>!panel.hidden);if(opene
 addEventListener('keydown',e=>{if(e.key==='Escape'){const opened=panels.find(([panel])=>!panel.hidden);if(opened)closePanel(opened[0],opened[1])}});
 $('#pw').onclick=()=>{if(!ready)return;on=!on;if(REAL)api('/api/power',{on});$('#pw').setAttribute('aria-pressed',on);$('#led1').style.opacity=on?1:.15;$('#rl').style.opacity=on?1:.2;if(!on){ev=null;pred={k:null,c:.97};hold=0}};
 let eventStream=null;
-async function connectBackend(){try{let s;try{s=await api('/api/state',null,90000)}catch(error){if(error.status!==401)throw error;await api('/api/auth',{});s=await api('/api/state',null,90000)}REAL=true;cloudMode=!!s.cloud;on=!!s.power;$('#pw').setAttribute('aria-pressed',on);$('#led1').style.opacity=on?1:.15;$('#rl').style.opacity=on?1:.2;if(eventStream)eventStream.close();eventStream=new EventSource('/events');eventStream.onmessage=m=>{const d=JSON.parse(m.data);sg.push(d.sig);sg.shift();UNT=!!d.untrained;if(d.label&&d.label!=='Quiet'&&KEY[d.label]){const k=KEY[d.label];if(!ev||ev.k!==k)ev={k,age:0,dur:99};pred={k,c:d.conf}}else if(d.untrained&&d.moving){pred={k:null,c:0};ev=ev||{k:'stand',age:0,dur:99}}else{ev=null;pred={k:null,c:.97}}};INFO=await api('/api/info');if(INFO&&INFO.accuracy!=null)document.querySelector('#mdl .tag').textContent=INFO.trained_on_synthetic_only?'Synthetic-only model':isPublishedCnnPilot(INFO)?'Deployed CNN · recorded CSI':INFO.classes?.length<8?`Pilot · ${INFO.classes.length} classes`:'Trained model';const activeTab=$('#tabs button[aria-pressed="true"]');if(activeTab)panel(activeTab.dataset.t);await syncSetup();await refreshRecord()}catch(error){REAL=false;if(error.status===401)showSetupError(error.message||'Could not connect to the hosted Aeris dashboard.');setTimeout(connectBackend,10000)}}
+async function connectBackend(){
+ if(backendConnectPromise)return backendConnectPromise;
+ backendConnectPromise=(async()=>{
+  try{
+   let s;
+   try{s=await api('/api/state',null,90000)}
+   catch(error){if(error.status!==401)throw error;await api('/api/auth',{});s=await api('/api/state',null,90000)}
+   REAL=true;cloudMode=!!s.cloud;on=!!s.power;$('#pw').setAttribute('aria-pressed',on);$('#led1').style.opacity=on?1:.15;$('#rl').style.opacity=on?1:.2;
+   if(eventStream)eventStream.close();
+   eventStream=new EventSource('/events');
+   eventStream.onmessage=m=>{const d=JSON.parse(m.data);sg.push(d.sig);sg.shift();UNT=!!d.untrained;if(d.label&&d.label!=='Quiet'&&KEY[d.label]){const k=KEY[d.label];if(!ev||ev.k!==k)ev={k,age:0,dur:99};pred={k,c:d.conf}}else if(d.untrained&&d.moving){pred={k:null,c:0};ev=ev||{k:'stand',age:0,dur:99}}else{ev=null;pred={k:null,c:.97}}};
+   INFO=await api('/api/info');
+   if(INFO&&INFO.accuracy!=null)document.querySelector('#mdl .tag').textContent=INFO.trained_on_synthetic_only?'Synthetic-only model':isPublishedCnnPilot(INFO)?'Deployed CNN · recorded CSI':INFO.classes?.length<8?`Pilot · ${INFO.classes.length} classes`:'Trained model';
+   const activeTab=$('#tabs button[aria-pressed="true"]');if(activeTab)panel(activeTab.dataset.t);
+   await syncSetup();await refreshRecord()
+  }catch(error){
+   REAL=false;stp(1,-1,'Could not reach the Aeris service.');
+   showSetupError(error.message||'Aeris could not check its connection. Check your internet connection and retry.');
+   showBackendRetry('Retry connection');
+   setTimeout(()=>{if(!REAL)connectBackend()},10000)
+  }
+ })();
+ try{await backendConnectPromise}finally{backendConnectPromise=null}
+}
+stp(1,1,'Checking the Aeris connection…');
 connectBackend();
 setInterval(()=>{if(REAL&&!checkingConnection)syncSetup()},5000);
 setInterval(refreshRecord,1000);
