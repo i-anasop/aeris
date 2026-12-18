@@ -7,8 +7,8 @@
 <title>Aeris</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
-:root{color-scheme:dark;--bg:#18121e;--panel:#231a2b;--panel2:#302339;--ink:#f2eaf2;--muted:#ad9aad;--line:#403348;--purple:#d978b0;--mint:#ba91c5;--orange:#f0a1c8;--red:#a778c1;--green:#ba91c5;--dot:rgba(255,255,255,.14);--btn:#302339;--pill:#231a2b;--shadow:0 10px 32px #0008}
-:root[data-theme=latte]{color-scheme:light;--bg:#f7f0f5;--panel:#fffafd;--panel2:#fffafd;--ink:#3a2538;--muted:#806c7c;--line:rgba(58,37,56,.13);--purple:#8657aa;--mint:#8c70a9;--orange:#d984ac;--red:#785b97;--green:#8c70a9;--dot:rgba(58,37,56,.13);--btn:#efe3ed;--pill:#fffafd;--shadow:0 8px 28px rgba(58,37,56,.16)}
+:root{color-scheme:dark;--bg:#1a1220;--panel:#231a2b;--panel2:#302339;--ink:#f2eaf2;--muted:#ad9aad;--line:#403348;--purple:#d978b0;--mint:#ba91c5;--orange:#f0a1c8;--red:#a778c1;--green:#ba91c5;--dot:rgba(255,255,255,.14);--btn:#302339;--pill:#231a2b;--shadow:0 10px 32px #0008}
+:root[data-theme=latte]{color-scheme:light;--bg:#f3ebe4;--panel:#fffafd;--panel2:#fffafd;--ink:#3a2538;--muted:#806c7c;--line:rgba(58,37,56,.13);--purple:#8657aa;--mint:#8c70a9;--orange:#d984ac;--red:#785b97;--green:#8c70a9;--dot:rgba(58,37,56,.13);--btn:#efe3ed;--pill:#fffafd;--shadow:0 8px 28px rgba(58,37,56,.16)}
 *{box-sizing:border-box}
 html,body{min-height:100%;margin:0}
 body{min-height:100vh;overflow-x:hidden;background:radial-gradient(ellipse at 48% 4%,#30213c 0,transparent 42%),var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
@@ -391,6 +391,10 @@ body.dialog-open .neural-reference{background:#09090b}
 .reference-close:hover{border-color:#ff2d8a;color:#ff2d8a}
 .reference-close:focus-visible{outline:2px solid #ff2d8a;outline-offset:3px}
 .reference-close svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme=latte] body.dialog-open .neural-reference{background:#f6f3fa}
+:root[data-theme=latte] body.dialog-open .neural-reference iframe{background:#f6f3fa}
+:root[data-theme=latte] body.reference-open .reference-close{border-color:#e4def0;background:#fff;color:#1c1428}
+:root[data-theme=latte] body.reference-open .reference-close:hover{border-color:#de1670;color:#de1670}
 body.dialog-open .theme-link{top:calc(env(safe-area-inset-top,0px) + 14px);right:20px;z-index:32;width:54px;height:54px;border-radius:50%;border-color:#25252b;background:#141418;box-shadow:none}
 body.dialog-open .dialog.full-screen{--bg:#09090b;--panel:#141418;--ink:#f4f4f6;--muted:#8b8b95;--line:#25252b;--purple:#ff2d8a;--mint:#9678ff;position:fixed;inset:0;z-index:30;width:100vw;height:100dvh;background:#09090b;color:#f4f4f6}
 body.dialog-open .dialog[data-dialog="network"]{background:rgba(9,9,11,.78)}
@@ -631,7 +635,7 @@ const $=selector=>document.querySelector(selector);
 const $$=selector=>[...document.querySelectorAll(selector)];
 const labels=['Quiet','Person walking','Person clapping','Person squatting','Person jumping'];
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const state={server:null,flow:'forward',activeDialog:null,returnFocus:null,selectedLayerIndex:null};
+const state={server:null,flow:'forward',activeDialog:null,returnFocus:null,selectedLayerIndex:null,neuralRequest:0};
 let publicPreviewLoaded=false;
 const canvas=$('#cv'),ctx=canvas.getContext('2d');
 const E=t=>t*t*(3-2*t),CC=110,RW=14,NK=CC*RW,GA=2.399963,PHI=.618034,PH2=.754877,signalBuffer=new Array(140).fill(0);
@@ -686,11 +690,11 @@ $('#rl').style.opacity='1';
 async function api(path){let response=await fetch(path,{cache:'no-store'});if(response.status===401){const auth=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!auth.ok)throw new Error('Could not connect to the hosted Aeris dashboard.');response=await fetch(path,{cache:'no-store'})}let result;try{result=await response.json()}catch{throw new Error('The server returned an unreadable response.')}if(!response.ok){const error=new Error(result.error||`Request failed (${response.status}).`);error.status=response.status;throw error}return result}
 function selectedSample(){return state.server?.validation_samples?.cnn1d||null}
 function openDialog(name,trigger){if(state.activeDialog===name){closeDialog();return}closeDialog(false);const dialog=$(`[data-dialog="${name}"]`);if(!dialog)return;state.activeDialog=name;state.selectedLayerIndex=null;state.returnFocus=trigger||document.activeElement;document.body.classList.add('dialog-open');$('#overlay').hidden=false;dialog.hidden=false;$('#networkDetail').hidden=true;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.open===name)));(trigger||$$('#dock button').find(button=>button.dataset.open===name))?.focus({preventScroll:true});if(name==='network'){document.body.classList.remove('network-revealed');if(reduceMotion)document.body.classList.add('network-revealed');else requestAnimationFrame(()=>setTimeout(()=>{if(state.activeDialog==='network')document.body.classList.add('network-revealed')},180))}renderDialog()}
-function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true;if(state.activeDialog==='reference')$('#neuralReferenceFrame').src='about:blank'}state.activeDialog=null;state.selectedLayerIndex=null;document.body.classList.remove('dialog-open','network-revealed','reference-open');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
-function openReferenceView(view,trigger){if(state.activeDialog)closeDialog(false);const dialog=$('#neuralReferenceDialog');state.activeDialog='reference';state.returnFocus=trigger||document.activeElement;state.selectedLayerIndex=null;document.body.classList.add('dialog-open','reference-open');$('#overlay').hidden=false;dialog.hidden=false;$('#networkDetail').hidden=true;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button===trigger)));$('#neuralReferenceFrame').src=`/neural-view.html?view=${view}&embedded=1`;$('#closeNeuralReference').focus({preventScroll:true})}
+function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true;if(state.activeDialog==='reference'){state.neuralRequest++;$('#neuralReferenceFrame').src='about:blank'}}state.activeDialog=null;state.selectedLayerIndex=null;document.body.classList.remove('dialog-open','network-revealed','reference-open');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
+function openReferenceView(view,trigger){if(state.activeDialog)closeDialog(false);const dialog=$('#neuralReferenceDialog'),frame=$('#neuralReferenceFrame');state.activeDialog='reference';state.returnFocus=trigger||document.activeElement;state.selectedLayerIndex=null;state.neuralRequest++;$('#overlay').hidden=true;dialog.hidden=true;document.body.classList.remove('dialog-open','reference-open');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button===trigger)));const theme=document.documentElement.dataset.theme==='latte'?'latte':'plum';frame.src=`/neural-view.html?view=${view}&embedded=1&theme=${theme}&request=${state.neuralRequest}`}
 $$('#dock button').forEach(button=>button.addEventListener('click',()=>openReferenceView(button.dataset.open==='results'?'eval':'net',button)));
 $('#closeNeuralReference').addEventListener('click',()=>closeDialog());
-window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==$('#neuralReferenceFrame').contentWindow)return;if(event.data?.type==='aeris-neural-view-close')closeDialog()});
+window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==$('#neuralReferenceFrame').contentWindow)return;if(event.data?.type==='aeris-neural-view-close'){closeDialog();return}if(event.data?.type!=='aeris-neural-view-ready'||state.activeDialog!=='reference'||String(event.data.request)!==String(state.neuralRequest))return;const requestedView=new URL($('#neuralReferenceFrame').src).searchParams.get('view');if(event.data.view!==requestedView)return;document.body.classList.add('dialog-open','reference-open');$('#overlay').hidden=false;$('#neuralReferenceDialog').hidden=false;$('#closeNeuralReference').focus({preventScroll:true})});
 $$('.close:not(#closeLayerDetail)').forEach(button=>button.addEventListener('click',()=>closeDialog()));
 $('#overlay').addEventListener('click',event=>{if(event.target===$('#overlay'))closeDialog()});
 addEventListener('keydown',event=>{if(event.key==='Escape')closeDialog()});

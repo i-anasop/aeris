@@ -8,7 +8,11 @@
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#09090b}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#09090b}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#09090b;visibility:hidden}
+:root[data-theme=light],:root[data-theme=light] body{background:#f6f3fa}
+:root[data-theme=light] .close{border-color:#e4def0;background:#fff;color:#1c1428}
+:root[data-theme=light] .close:hover{border-color:#de1670;color:#de1670}
+.ready{visibility:visible}
 .close{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:20px;z-index:10;width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid #25252b;border-radius:50%;background:#141418;color:#f4f4f6;cursor:pointer}
 .close:hover{border-color:#ff2d8a;color:#ff2d8a}
 .close:focus-visible{outline:2px solid #ff2d8a;outline-offset:3px}
@@ -26,10 +30,16 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#09090b
 <p class="error" id="loadError" role="alert" hidden>The reference interface could not be initialized.</p>
 <script>
 const frame=document.getElementById('reference');
-const view=new URLSearchParams(location.search).get('view')==='eval'?'eval':'net';
-const embedded=new URLSearchParams(location.search).get('embedded')==='1';
+const params=new URLSearchParams(location.search);
+const view=params.get('view')==='eval'?'eval':'net';
+const embedded=params.get('embedded')==='1';
+const request=params.get('request');
+let storedTheme=null;
+try{storedTheme=localStorage.getItem('aeris.heat')}catch{}
+const selectedTheme=(params.get('theme')||storedTheme)==='latte'?'light':'dark';
 if(embedded)document.documentElement.classList.add('embedded');
 function closeView(){if(embedded)parent.postMessage({type:'aeris-neural-view-close'},location.origin);else location.assign('/simulation')}
+function announceReady(){frame.classList.add('ready');if(embedded)parent.postMessage({type:'aeris-neural-view-ready',view,request},location.origin)}
 async function requestInfo(){
  let response=await fetch('/api/info',{cache:'no-store'});
  if(response.status===401){
@@ -157,13 +167,16 @@ function annotateUnavailableWeights(app){
 frame.addEventListener('load',async()=>{
  const app=frame.contentWindow;
  if(!app||typeof app.showView!=='function'||typeof app.setTheme!=='function'){
+  if(frame.contentWindow.location.href==='about:blank')return;
   document.getElementById('loadError').hidden=false;
+  announceReady();
   return;
  }
+ document.getElementById('loadError').hidden=true;
  const style=app.document.createElement('style');
  style.textContent='.logo,.top,.dock{display:none!important}.meta{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 22px)!important;max-width:calc(100vw - 32px);white-space:normal;line-height:1.5}.view{scrollbar-width:none;overscroll-behavior:contain}.view::-webkit-scrollbar{display:none;width:0;height:0}';
  app.document.head.append(style);
- app.setTheme('dark');
+ app.setTheme(selectedTheme);
  if(typeof app.layout==='function'){
   app.dpr=Math.min(app.devicePixelRatio||1,1.5);
   app.layout();
@@ -190,11 +203,13 @@ frame.addEventListener('load',async()=>{
    updateEvaluation(app,info);
    app.showView('eval');
   }catch(error){
+   app.showView('eval');
    const message=document.getElementById('loadError');
    message.textContent=error.message;
    message.hidden=false;
   }
  }else app.showView('net');
+ announceReady();
 });
 document.getElementById('closeView').addEventListener('click',closeView);
 </script>
