@@ -12,7 +12,6 @@
 <p align="center">
   <a href="https://getaeris.vercel.app">Live demo</a> ·
   <a href="https://getaeris.vercel.app/how-it-works">How it works</a> ·
-  <a href="https://github.com/i-anasop/aeris/issues">Issues</a>
 </p>
 
 ---
@@ -40,8 +39,6 @@ The current model supports five labels: **Quiet, Walking, Clapping, Squatting, a
 2. The host receives the measurements over USB serial and extracts the selected CSI channels.
 3. Signal windows are normalized and scored against the model's supported activity classes.
 4. The dashboard displays the signal and classification output.
-
-See the [visual overview](https://getaeris.vercel.app/how-it-works) for a guided explanation.
 
 ## Requirements
 
