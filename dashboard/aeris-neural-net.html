@@ -41,7 +41,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .steps span{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--fg)}
 .wbars{display:flex;gap:2px;height:46px;margin:6px 0 10px}
 .wbars i{flex:1;position:relative}.wbars i b{position:absolute;left:0;right:0;border-radius:2px}
-.meta{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 30px);transform:translateX(-50%);z-index:3;font-size:12px;color:var(--mu);letter-spacing:.04em;opacity:0;transition:opacity .6s;pointer-events:none;white-space:nowrap}
+.meta{position:fixed;inset:0;z-index:3;font-size:12px;color:var(--mu);letter-spacing:.04em;opacity:0;transition:opacity .6s;pointer-events:none;white-space:normal}
+.meta-title{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);left:20px;color:var(--fg);font-size:14px;font-weight:700;letter-spacing:-.02em}
+.meta-forward{position:absolute;left:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);font-size:11px}
+.meta-parameters{position:absolute;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 21px);display:grid;gap:3px;text-align:right;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.meta-parameters strong{color:var(--fg);font-size:14px;font-weight:750;letter-spacing:0}
 .x svg{width:14px;height:14px}
 .tip{position:fixed;z-index:4;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;font-size:12px;color:var(--mu);pointer-events:none;opacity:0;transition:opacity .15s;line-height:1.5;white-space:nowrap}
 .tip b{color:var(--fg)}
@@ -83,8 +87,9 @@ body:not([data-view=net]) canvas{opacity:0;pointer-events:none}
 .dk.dim{opacity:.4}
 .tools{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:6px;padding:6px;background:var(--card);border:1px solid var(--bd);border-radius:18px;opacity:0;pointer-events:none;transition:opacity .5s}
 .tools.on{opacity:1;pointer-events:auto}
-.meta{text-align:center}
 .pred{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 0;width:max-content;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:7px 14px;color:var(--fg);font-size:13px;letter-spacing:0}
+.meta .pred{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);transform:translateX(-50%);margin:0;max-width:calc(100vw - 32px)}
+@media(max-width:600px){.meta-title{left:14px;top:calc(env(safe-area-inset-top,0px) + 16px)}.meta-forward{left:14px;font-size:10px}.meta-parameters{right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 19px);font-size:9px}.meta-parameters strong{font-size:12px}.meta .pred{bottom:calc(env(safe-area-inset-bottom,0px) + 66px);max-width:calc(100vw - 28px);padding:7px 10px;gap:7px}}
 .pred b{font-weight:600}.pred span{color:var(--mu)}
 .pred u{width:56px;height:4px;border-radius:4px;background:var(--bd);overflow:hidden;display:block}
 .pred u i{display:block;height:100%;width:0;background:var(--pk);transition:width .4s}
@@ -131,7 +136,7 @@ body:not([data-view=net]) canvas{opacity:0;pointer-events:none}
 <div class="big" id="nv">0</div><div class="cap" id="nl"></div><div class="mt"><i id="nm"></i></div>
 <div id="nrows" style="margin-top:12px"></div><div class="note" id="nnt" style="margin-top:10px"></div></div>
 <div class="tip" id="tip"></div>
-<div class="meta" id="meta">Aeris 1D-CNN · 59,141 parameters · simulated forward pass<div class="pred"><b id="pc">…</b><span id="pp"></span><u><i id="pb"></i></u></div></div>
+<div class="meta" id="meta"><strong class="meta-title">Aeris 1D-CNN</strong><span class="meta-forward">Simulated forward pass</span><span class="meta-parameters"><span>Parameters</span><strong>59,141</strong></span><div class="pred"><b id="pc">…</b><span id="pp"></span><u><i id="pb"></i></u></div></div>
 <div class="dock" id="dock"><button class="dk" data-go="net" title="Neural network" aria-label="Neural network"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6l10 6M7 18l10-6"/></svg></button><button class="dk" data-go="eval" title="Evaluation" aria-label="Evaluation"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button></div>
 <div class="tools" id="tools"><button class="dk" id="tReplay" title="Replay" aria-label="Replay"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/></svg></button><button class="dk" id="tPlay" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button class="dk" id="tW" title="Weights" aria-label="Weights"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="dk" id="tNext" title="Next sample" aria-label="Next sample"><svg viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM19 5v14"/></svg></button></div>
 <div class="view" id="eval"><div class="eval" id="evalbox">
