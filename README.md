@@ -168,6 +168,7 @@ Never commit secret values, private CSI recordings, or locally generated model a
 - The firmware records CSI measurements, not camera images or microphone audio. CSI is still sensor data and can reveal movement patterns.
 - Obtain informed consent before collecting data. Use anonymous participant identifiers; do not put real names in filenames.
 - The current dataset and five-class model are a small research pilot. Results may change across people, rooms, router placement, and hardware.
+- The Real page's Dataset bookmark publishes summary metrics and recording filenames only; it does not show or offer downloads of CSV contents. Filenames can still reveal activity labels, pseudonymous participant/room codes, and recording times.
 - The deployed checkpoint was evaluated on only six held-out takes (112 overlapping windows) from one participant and one room; the 60.7% accuracy is preliminary and does not establish generalization.
 - Its saved evaluation metadata contains aggregate scores and training history, but no per-class scores or confusion matrix; the dashboard identifies those figures as unavailable rather than estimating them.
 - The model reports one of five broad classes. Its scores are not calibrated probabilities, and a 3-second window can blur short actions.

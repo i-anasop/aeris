@@ -577,6 +577,15 @@ class H(BaseHTTPRequestHandler):
             if H.lab is None: return s.js(dict(error="The Neural Network Lab is not available."), 503)
             s.js(H.lab.status())
         elif p == "/api/info": s.js(INFO)
+        elif p == "/dataset-manifest.json":
+            path = os.path.join(HERE, "..", "dashboard", "dataset-manifest.json")
+            try:
+                with open(path, "rb") as manifest:
+                    data = manifest.read()
+                s.send_response(200); s.send_header("Content-Type", "application/json; charset=utf-8")
+                s.send_header("Cache-Control", "no-cache"); s.end_headers(); s.wfile.write(data)
+            except OSError:
+                s.send_error(404)
         elif p in ("/favicon.svg", "/favicon.ico"):
             path = os.path.join(HERE, "..", "dashboard", "favicon.svg")
             try:

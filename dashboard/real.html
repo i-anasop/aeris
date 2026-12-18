@@ -70,7 +70,7 @@ header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radi
 .mx8{display:grid;grid-template-columns:44px repeat(8,1fr);gap:3px;font-size:11px;text-align:center;align-items:center}.mx8 div{padding:7px 0;border-radius:6px}.mx8 .l{color:var(--m);text-align:left;padding-left:0}
 @media (max-width:620px){.cards{grid-template-columns:1fr}#mdl{height:78vh}}
 #prq{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-height:calc(100dvh - 130px);scrollbar-width:none}#prq[hidden]{display:none}#prq::-webkit-scrollbar,#mdl #mb::-webkit-scrollbar,.sheet::-webkit-scrollbar{display:none;width:0}#prq .sh{position:sticky;top:0;background:var(--pill);z-index:2}#mdl #mb{min-height:0;overscroll-behavior:contain}
-#recPanel{display:block;overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - 130px);scrollbar-width:none}#recPanel[hidden]{display:none}#recPanel::-webkit-scrollbar{display:none}
+#recPanel,#datasetPanel{display:block;overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - 130px);scrollbar-width:none}#recPanel[hidden],#datasetPanel[hidden]{display:none}#recPanel::-webkit-scrollbar,#datasetPanel::-webkit-scrollbar{display:none}
 .rec-form{padding:8px 20px 18px}.rec-form select,.rec-form input{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--btn);border-radius:11px;background:var(--btn);color:var(--ink);font:inherit;font-size:14px}
 .rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rec-grid label{display:grid;gap:5px;font-size:12px;color:var(--m);font-weight:650}.rec-guidance{min-height:38px;margin:9px 0;color:var(--m);font-size:12.5px;line-height:1.45}
 .rec-status{min-height:36px;margin:10px 0 0;color:var(--m);font-size:12.5px;line-height:1.45}.rec-form .connect-main{margin-top:8px}.rec-consent{display:flex;align-items:flex-start;gap:8px;margin:12px 0;color:var(--m);font-size:12px;line-height:1.4}.rec-form #recConsent{width:16px;min-height:16px;margin:1px 0 0;accent-color:var(--ac)}
@@ -79,8 +79,8 @@ header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radi
 #overlay[hidden]{display:none}
 .sheet{position:fixed;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(900px,calc(100vw - 32px));height:min(82dvh,820px);max-height:calc(100dvh - 24px);padding:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:26px;box-shadow:0 28px 90px rgba(0,0,0,.32);z-index:20}
 .sheet[hidden]{display:none}
-#mdl,#prq,#recPanel{width:min(900px,calc(100vw - 32px));height:min(82dvh,820px);max-height:calc(100dvh - 24px)}
-#prq,#recPanel{display:flex}
+#mdl,#prq,#recPanel,#datasetPanel{width:min(900px,calc(100vw - 32px));height:min(82dvh,820px);max-height:calc(100dvh - 24px)}
+#prq,#recPanel,#datasetPanel{display:flex}
 .sheet .sh{flex:0 0 auto;align-items:center;padding:22px 26px 12px;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
 .sheet .sh>div{gap:5px}
 .sheet .sh b{font-size:21px}
@@ -105,10 +105,6 @@ header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radi
 #recPanel .rec-consent{font-size:13px}
 #recPanel .rec-status{font-size:13px}
 #dock{z-index:10;transition:opacity .2s}
-.record-launch{width:34px;height:34px;margin-left:4px;padding:0;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:12px;background:var(--pill);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--sh);transition:transform .15s,background .15s}
-.record-launch:hover{background:var(--btn);transform:translateY(-1px)}
-.record-launch[aria-expanded=true]{background:var(--on);color:var(--onink)}
-.record-launch svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .metric-table-wrap{overflow:auto;border:1px solid var(--btn);border-radius:14px}
 .metric-table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}
 .metric-table th,.metric-table td{padding:11px 12px;border-bottom:1px solid var(--btn);text-align:right;font-variant-numeric:tabular-nums}
@@ -116,15 +112,47 @@ header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radi
 .metric-table thead{background:var(--btn);color:var(--m)}
 .metric-table tbody tr:last-child td{border-bottom:0}
 .metric-table td:first-child{font-weight:650}
-@media(max-width:620px){.sheet,#mdl,#prq,#recPanel{width:calc(100vw - 20px);height:min(88dvh,820px);max-height:calc(100dvh - 20px);border-radius:22px}.sheet .sh{padding:17px 18px 10px}.sheet .sh b{font-size:19px}#mdl .tabs{margin:12px 18px 6px}#mdl #mb{padding:8px 18px 22px}#mdl .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#prq .steps{padding:14px 18px}#prq .setup-foot{padding:12px 18px 16px}#recPanel .rec-form{padding:12px 18px 22px}.record-launch{width:32px;height:32px}}
-.record-launch{position:fixed;top:calc(24px + env(safe-area-inset-top,0px));right:28px;left:auto;z-index:12;width:42px;height:42px;margin:0;pointer-events:auto;background:var(--pill);color:var(--ac)}
-.record-launch svg{width:21px;height:21px}
+@media(max-width:620px){.sheet,#mdl,#prq,#recPanel,#datasetPanel{width:calc(100vw - 20px);height:min(88dvh,820px);max-height:calc(100dvh - 20px);border-radius:22px}.sheet .sh{padding:17px 18px 10px}.sheet .sh b{font-size:19px}#mdl .tabs{margin:12px 18px 6px}#mdl #mb{padding:8px 18px 22px}#mdl .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#prq .steps{padding:14px 18px}#prq .setup-foot{padding:12px 18px 16px}#recPanel .rec-form{padding:12px 18px 22px}}
 .mode-launch{position:fixed;top:calc(24px + env(safe-area-inset-top,0px));right:82px;z-index:12;min-height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 11px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:14px;background:var(--pill);color:var(--ink);font-size:11px;font-weight:650;text-decoration:none;box-shadow:var(--sh);transition:transform .15s,background .15s,border-color .15s}
 .mode-launch:hover{background:var(--btn);border-color:color-mix(in srgb,var(--ac) 45%,transparent);transform:translateY(-1px)}
 .mode-launch svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .mode-launch span{font-size:12px}
+.edge-tools{position:fixed;top:50%;right:0;z-index:12;display:grid;gap:8px;transform:translateY(-50%);pointer-events:none}
+.edge-bookmark{width:136px;height:52px;display:flex;align-items:center;gap:11px;padding:0 12px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-right:0;border-radius:14px 0 0 14px;background:var(--pill);color:var(--ink);box-shadow:var(--sh);cursor:pointer;transform:translateX(calc(100% - 44px));transition:transform .2s,background .15s;pointer-events:auto}
+.edge-bookmark:hover,.edge-bookmark:focus-visible,.edge-bookmark[aria-expanded=true]{transform:translateX(0);background:var(--btn)}
+.edge-bookmark:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
+.edge-bookmark svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.edge-bookmark-label{font-size:12px;font-weight:650;white-space:nowrap;opacity:0;transition:opacity .15s}
+.edge-bookmark:hover .edge-bookmark-label,.edge-bookmark:focus-visible .edge-bookmark-label,.edge-bookmark[aria-expanded=true] .edge-bookmark-label{opacity:1}
 #mdl{width:min(960px,calc(100vw - 32px))}
 #prq,#recPanel{width:min(760px,calc(100vw - 32px))}
+#datasetPanel{width:min(800px,calc(100vw - 32px))}
+.dataset-content{flex:1;min-height:0;padding:18px 26px 26px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+.dataset-content::-webkit-scrollbar{display:none}
+.dataset-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.dataset-stat{padding:13px;border-radius:14px;background:var(--btn)}
+.dataset-stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.dataset-stat span{display:block;margin-top:3px;color:var(--m);font-size:11.5px}
+.dataset-training{margin:14px 0 18px;padding:15px;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:16px;background:color-mix(in srgb,var(--btn) 55%,transparent)}
+.dataset-training h3,.dataset-groups-title{margin:0 0 11px;font-size:14px}
+.dataset-splits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dataset-split{padding:10px 11px;border-radius:12px;background:var(--pill)}
+.dataset-split b,.dataset-split span{display:block}
+.dataset-split b{font-size:13px}
+.dataset-split span{margin-top:4px;color:var(--m);font-size:11.5px;line-height:1.45}
+.dataset-score{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.dataset-score span{padding:6px 9px;border-radius:99px;background:var(--btn);font-size:11.5px;font-weight:650}
+.dataset-note{margin:12px 0 0;color:var(--m);font-size:12px;line-height:1.5}
+.dataset-groups{display:grid;gap:8px}
+.dataset-group{border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:13px;background:color-mix(in srgb,var(--btn) 45%,transparent);overflow:hidden}
+.dataset-group summary{padding:12px 14px;cursor:pointer;font-size:13px;font-weight:650;list-style:none}
+.dataset-group summary::-webkit-details-marker{display:none}
+.dataset-group summary::after{content:"+";float:right;color:var(--m);font-size:16px;line-height:1}
+.dataset-group[open] summary::after{content:"−"}
+.dataset-files{display:grid;gap:2px;margin:0;padding:0 12px 12px;list-style:none}
+.dataset-files li{padding:7px 8px;border-radius:8px;color:var(--m);font:11px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.dataset-files li:nth-child(odd){background:color-mix(in srgb,var(--pill) 70%,transparent)}
+.dataset-error{padding:14px;border:1px solid color-mix(in srgb,#e35e66 45%,transparent);border-radius:13px;color:var(--ink);font-size:13px;line-height:1.5}
 #prq{height:auto;max-height:calc(100dvh - 40px)}
 #prq .steps{flex:0 1 auto;max-height:calc(100dvh - 220px);padding:18px 28px}
 #prq .pr b{font-size:16px}
@@ -140,14 +168,21 @@ header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radi
 #mdl .hero p{font-size:15px}
 #mdl .movement-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:620px){
- .record-launch{top:calc(18px + env(safe-area-inset-top,0px));right:18px;width:40px;height:40px}.mode-launch{top:calc(18px + env(safe-area-inset-top,0px));right:66px;min-height:40px;padding:0 9px;font-size:10px}.mode-launch span{font-size:11px}
+ .edge-tools{gap:7px}.edge-bookmark{width:126px;height:48px;transform:translateX(calc(100% - 42px))}
+ .mode-launch{top:calc(18px + env(safe-area-inset-top,0px));right:66px;min-height:40px;padding:0 9px;font-size:10px}.mode-launch span{font-size:11px}
  #mdl{width:calc(100vw - 20px)}
- #prq,#recPanel{width:calc(100vw - 20px)}
+ #prq,#recPanel,#datasetPanel{width:calc(100vw - 20px)}
  #prq{height:auto;max-height:calc(100dvh - 24px)}
  #prq .steps{max-height:calc(100dvh - 210px);padding:14px 18px}
  #prq .setup-foot{padding:12px 18px 16px}
  #prq .wifi-flow{padding:13px}
  #mdl .movement-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #datasetPanel{height:min(88dvh,820px)}
+ .dataset-content{padding:14px 18px 20px}
+ .dataset-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dataset-splits{grid-template-columns:1fr}
+ .dataset-split{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+ .dataset-split span{text-align:right}
 }
 .brand-home{display:flex;align-items:center;gap:11px;color:var(--ink);font-size:20px;font-weight:650;letter-spacing:.01em;text-decoration:none}
 .brand-home img{width:38px;height:38px;object-fit:contain;border-radius:9px;filter:drop-shadow(0 4px 10px rgba(217,86,127,.25))}
@@ -225,7 +260,11 @@ header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radi
 </style>
 </head>
 <body>
-<header><a class="brand-home" href="/" aria-label="Aeris home"><img class="lg" src="/favicon.svg" alt=""><span>Aeris</span></a><a class="mode-launch" href="/" aria-label="Return to mode selection" title="Mode selection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Modes</span></a><button id="rc" class="record-launch" aria-label="Open CSI recorder" aria-expanded="false" title="Record labeled CSI"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M14 9v6M18 6v12"/></svg></button></header>
+<header><a class="brand-home" href="/" aria-label="Aeris home"><img class="lg" src="/favicon.svg" alt=""><span>Aeris</span></a><a class="mode-launch" href="/" aria-label="Return to mode selection" title="Mode selection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Modes</span></a></header>
+<nav class="edge-tools" aria-label="Recording and dataset">
+ <button class="edge-bookmark" id="rc" type="button" aria-label="Open CSI recording panel" aria-expanded="false" title="Record CSI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h3l2.2-6 4 11 3.2-8 2.2 4H21"/></svg><span class="edge-bookmark-label">Record</span></button>
+ <button class="edge-bookmark" id="datasetOpen" type="button" aria-label="Open training dataset summary" aria-expanded="false" title="Training dataset"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 14h16M10 9v7m6-7v7"/></svg><span class="edge-bookmark-label">Dataset</span></button>
+</nav>
 <span class="mode-label">Real-time</span>
 <canvas id="cv" aria-label="Heat map of movement between the ESP32 on the left and the router on the right. Yellow means a clear signal, green means a faint one, orange and red mean strong movement."></canvas>
 
@@ -316,6 +355,10 @@ header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radi
   <p class="rec-status" id="recStatus" role="status">Connect the ESP32 and learn the room before recording.</p>
   <div class="scan-error" id="recError" role="alert" hidden></div>
  </div>
+</div>
+<div class="sheet" id="datasetPanel" hidden role="dialog" aria-modal="true" aria-labelledby="datasetTitle">
+ <div class="sh"><div><b id="datasetTitle">Training dataset</b><span class="tag">Summary · filenames only</span></div><button id="datasetClose" class="close-panel" aria-label="Close dataset summary"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="dataset-content" id="datasetBody" aria-live="polite"><p class="note">Loading the dataset summary…</p></div>
 </div>
 <script>
 const $$=q=>[...document.querySelectorAll(q)];
@@ -783,7 +826,48 @@ async function checkCloudDevice(){if(checkingConnection)return;checkingConnectio
 }
 $('#cloudRetry').onclick=retryBackendConnection;
 const prq=$('#prq'),pre=$('#pre'),recPanel=$('#recPanel'),rc=$('#rc'),mdl=$('#mdl'),inf=$('#inf'),overlay=$('#overlay');
-const panels=[[prq,pre],[recPanel,rc],[mdl,inf]];
+const datasetPanel=$('#datasetPanel'),datasetOpen=$('#datasetOpen');
+const panels=[[prq,pre],[recPanel,rc],[mdl,inf],[datasetPanel,datasetOpen]];
+let datasetManifest=null,datasetLoading=false;
+function renderDataset(data){
+ if(!data||!Array.isArray(data.classes)||!data.training||data.classes.some(group=>typeof group.name!=='string'||!Array.isArray(group.files)||group.files.some(file=>typeof file!=='string')))throw new Error('The dataset summary has an invalid format.');
+ const body=$('#datasetBody'),fragment=document.createDocumentFragment(),stats=document.createElement('div');
+ stats.className='dataset-stats';
+ for(const [value,label] of [[data.recording_count,'CSV filenames'],[data.classes.length,'Activity classes'],[data.participant_count,'Participant'],[data.room_count,'Room']]){
+  const card=document.createElement('div'),number=document.createElement('b'),caption=document.createElement('span');
+  card.className='dataset-stat';number.textContent=String(value);caption.textContent=label;card.append(number,caption);stats.append(card)
+ }
+ fragment.append(stats);
+ const training=document.createElement('section'),title=document.createElement('h3'),splits=document.createElement('div'),t=data.training;
+ training.className='dataset-training';title.textContent=`${data.model} training · ${data.epochs} epochs`;splits.className='dataset-splits';
+ for(const [label,takes,windows,extra] of [['Training',t.training_takes,t.training_windows,`${Number(t.augmented_training_windows).toLocaleString()} after augmentation`],['Validation',t.validation_takes,t.validation_windows,''],['Held-out test',t.held_out_takes,t.held_out_windows,'']]){
+  const card=document.createElement('div'),name=document.createElement('b'),detail=document.createElement('span');
+  card.className='dataset-split';name.textContent=`${takes} ${takes===1?'take':'takes'}`;detail.textContent=`${label} · ${windows} windows${extra?` · ${extra}`:''}`;card.append(name,detail);splits.append(card)
+ }
+ const scores=document.createElement('div'),accuracy=document.createElement('span'),f1=document.createElement('span');
+ scores.className='dataset-score';accuracy.textContent=`${(Number(t.window_accuracy)*100).toFixed(1)}% window accuracy`;f1.textContent=`${(Number(t.macro_f1)*100).toFixed(1)}% macro-F1`;scores.append(accuracy,f1);training.append(title,splits,scores);fragment.append(training);
+ const groupTitle=document.createElement('h3'),groups=document.createElement('div');
+ groupTitle.className='dataset-groups-title';groupTitle.textContent='Recording filenames';groups.className='dataset-groups';
+ for(const group of data.classes){
+  const details=document.createElement('details'),summary=document.createElement('summary'),files=document.createElement('ul');
+  details.className='dataset-group';summary.textContent=`${group.name} · ${group.files.length} ${group.files.length===1?'file':'files'}`;files.className='dataset-files';
+  for(const filename of group.files){const item=document.createElement('li');item.textContent=filename;files.append(item)}
+  details.append(summary,files);groups.append(details)
+ }
+ const note=document.createElement('p');note.className='dataset-note';note.textContent=data.notice||'Filenames and summary only. CSV contents are not shown or downloadable.';
+ fragment.append(groupTitle,groups,note);body.replaceChildren(fragment)
+}
+async function loadDataset(){
+ if(datasetLoading)return;
+ if(datasetManifest){renderDataset(datasetManifest);return}
+ datasetLoading=true;$('#datasetBody').replaceChildren(Object.assign(document.createElement('p'),{className:'note',textContent:'Loading the dataset summary…'}));
+ try{
+  const response=await fetch('/dataset-manifest.json',{cache:'no-store'});
+  if(!response.ok)throw new Error(`Dataset summary request failed (${response.status}).`);
+  const data=await response.json();renderDataset(data);datasetManifest=data
+ }catch(error){const message=document.createElement('p');message.className='dataset-error';message.textContent=`Could not load the dataset summary: ${error.message}`;$('#datasetBody').replaceChildren(message)}
+ finally{datasetLoading=false}
+}
 function updateModalState(){const opened=panels.some(([panel])=>!panel.hidden);overlay.hidden=!opened;overlay.setAttribute('aria-hidden',String(!opened));document.body.classList.toggle('panel-open',opened)}
 function closePanel(panel,trigger,restoreFocus=true){panel.hidden=true;trigger.setAttribute('aria-expanded','false');updateModalState();if(restoreFocus)trigger.focus()}
 function openPanel(panel,trigger){for(const [other,button] of panels){other.hidden=true;button.setAttribute('aria-expanded','false')}if(panel===prq)renderSetupStage();panel.hidden=false;trigger.setAttribute('aria-expanded','true');updateModalState();panel.querySelector('.close-panel').focus({preventScroll:true})}
@@ -791,6 +875,8 @@ function togglePanel(panel,trigger){if(panel.hidden)openPanel(panel,trigger);els
 pre.onclick=e=>{e.stopPropagation();togglePanel(prq,pre)};
 $('#px').onclick=()=>closePanel(prq,pre);$('#recClose').onclick=()=>closePanel(recPanel,rc);
 rc.onclick=e=>{e.stopPropagation();const opening=recPanel.hidden;togglePanel(recPanel,rc);if(opening)refreshRecord()};
+datasetOpen.onclick=e=>{e.stopPropagation();const opening=datasetPanel.hidden;togglePanel(datasetPanel,datasetOpen);if(opening)loadDataset()};
+$('#datasetClose').onclick=()=>closePanel(datasetPanel,datasetOpen);
 inf.onclick=e=>{e.stopPropagation();togglePanel(mdl,inf)};
 $('#mx').onclick=()=>closePanel(mdl,inf);
 overlay.onclick=()=>{const opened=panels.find(([panel])=>!panel.hidden);if(opened)closePanel(opened[0],opened[1],false)};
