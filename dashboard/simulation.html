@@ -383,6 +383,14 @@ body.dialog-open header{top:calc(env(safe-area-inset-top,0px) + 20px);left:20px;
 body.dialog-open header .brand-home{gap:10px;font-size:13px;font-weight:650}
 body.dialog-open header .brand-home img{width:26px;height:26px;border-radius:8px;filter:none;background:#ff2d8a}
 body.dialog-open .mode-link,body.dialog-open .mode-label,body.dialog-open #cv,body.dialog-open .dev,body.dialog-open .mt,body.dialog-open .movement-menu,body.dialog-open .st{display:none!important}
+body.reference-open header,body.reference-open .theme-link{display:none!important}
+body.reference-open #dock{display:none!important}
+body.dialog-open .neural-reference{background:#09090b}
+.neural-reference iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#09090b}
+.reference-close{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:20px;z-index:40;width:42px;height:42px;display:grid;place-items:center;padding:0;border:1px solid #25252b;border-radius:50%;background:#141418;color:#f4f4f6;cursor:pointer}
+.reference-close:hover{border-color:#ff2d8a;color:#ff2d8a}
+.reference-close:focus-visible{outline:2px solid #ff2d8a;outline-offset:3px}
+.reference-close svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 body.dialog-open .theme-link{top:calc(env(safe-area-inset-top,0px) + 14px);right:20px;z-index:32;width:54px;height:54px;border-radius:50%;border-color:#25252b;background:#141418;box-shadow:none}
 body.dialog-open .dialog.full-screen{--bg:#09090b;--panel:#141418;--ink:#f4f4f6;--muted:#8b8b95;--line:#25252b;--purple:#ff2d8a;--mint:#9678ff;position:fixed;inset:0;z-index:30;width:100vw;height:100dvh;background:#09090b;color:#f4f4f6}
 body.dialog-open .dialog[data-dialog="network"]{background:rgba(9,9,11,.78)}
@@ -577,8 +585,8 @@ body.dialog-open .dialog.full-screen .screen-head{display:none}
 </div>
 <div class="st" aria-live="polite"><b><i id="bd"></i><span id="lab">Simulation · Quiet</span></b><p id="sub">Quiet CSI pattern</p></div>
 <nav id="dock" aria-label="Simulation controls">
- <button data-open="network" aria-label="Open neural network" title="Neural network"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2.2"/><path d="M6.8 7l3.6 3.9M6.8 17l3.6-3.9M14 12h2.8"/></svg></button>
- <button data-open="results" aria-label="Open evaluation" title="Evaluation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="M8 15v-3m4 3V7m4 8V9m4 6V5"/></svg></button>
+ <button data-open="network" aria-label="Open neural network" aria-haspopup="dialog" aria-controls="neuralReferenceDialog" title="Neural network"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2.2"/><path d="M6.8 7l3.6 3.9M6.8 17l3.6-3.9M14 12h2.8"/></svg></button>
+ <button data-open="results" aria-label="Open evaluation" aria-haspopup="dialog" aria-controls="neuralReferenceDialog" title="Evaluation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="M8 15v-3m4 3V7m4 8V9m4 6V5"/></svg></button>
 </nav>
 <div class="overlay" id="overlay" hidden>
  <section class="dialog full-screen" data-dialog="network" hidden role="dialog" aria-modal="true" aria-label="Neural activity visualization">
@@ -612,6 +620,10 @@ body.dialog-open .dialog.full-screen .screen-head{display:none}
     </div>
    </div>
   </div>
+ </section>
+ <section class="dialog full-screen neural-reference" id="neuralReferenceDialog" data-dialog="reference" hidden role="dialog" aria-modal="true" aria-label="Neural network and evaluation">
+  <iframe id="neuralReferenceFrame" title="Aeris neural network and evaluation" src="about:blank"></iframe>
+  <button class="reference-close" id="closeNeuralReference" type="button" aria-label="Close and return to Simulation" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  </section>
 </div>
 <script>
@@ -674,8 +686,11 @@ $('#rl').style.opacity='1';
 async function api(path){let response=await fetch(path,{cache:'no-store'});if(response.status===401){const auth=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!auth.ok)throw new Error('Could not connect to the hosted Aeris dashboard.');response=await fetch(path,{cache:'no-store'})}let result;try{result=await response.json()}catch{throw new Error('The server returned an unreadable response.')}if(!response.ok){const error=new Error(result.error||`Request failed (${response.status}).`);error.status=response.status;throw error}return result}
 function selectedSample(){return state.server?.validation_samples?.cnn1d||null}
 function openDialog(name,trigger){if(state.activeDialog===name){closeDialog();return}closeDialog(false);const dialog=$(`[data-dialog="${name}"]`);if(!dialog)return;state.activeDialog=name;state.selectedLayerIndex=null;state.returnFocus=trigger||document.activeElement;document.body.classList.add('dialog-open');$('#overlay').hidden=false;dialog.hidden=false;$('#networkDetail').hidden=true;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.open===name)));(trigger||$$('#dock button').find(button=>button.dataset.open===name))?.focus({preventScroll:true});if(name==='network'){document.body.classList.remove('network-revealed');if(reduceMotion)document.body.classList.add('network-revealed');else requestAnimationFrame(()=>setTimeout(()=>{if(state.activeDialog==='network')document.body.classList.add('network-revealed')},180))}renderDialog()}
-function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true}state.activeDialog=null;state.selectedLayerIndex=null;document.body.classList.remove('dialog-open','network-revealed');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
-$$('#dock button').forEach(button=>button.addEventListener('click',()=>{const view=button.dataset.open==='results'?'eval':'net';location.assign(`/neural-view.html?view=${view}`)}));
+function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true;if(state.activeDialog==='reference')$('#neuralReferenceFrame').src='about:blank'}state.activeDialog=null;state.selectedLayerIndex=null;document.body.classList.remove('dialog-open','network-revealed','reference-open');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
+function openReferenceView(view,trigger){if(state.activeDialog)closeDialog(false);const dialog=$('#neuralReferenceDialog');state.activeDialog='reference';state.returnFocus=trigger||document.activeElement;state.selectedLayerIndex=null;document.body.classList.add('dialog-open','reference-open');$('#overlay').hidden=false;dialog.hidden=false;$('#networkDetail').hidden=true;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button===trigger)));$('#neuralReferenceFrame').src=`/neural-view.html?view=${view}&embedded=1`;$('#closeNeuralReference').focus({preventScroll:true})}
+$$('#dock button').forEach(button=>button.addEventListener('click',()=>openReferenceView(button.dataset.open==='results'?'eval':'net',button)));
+$('#closeNeuralReference').addEventListener('click',()=>closeDialog());
+window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==$('#neuralReferenceFrame').contentWindow)return;if(event.data?.type==='aeris-neural-view-close')closeDialog()});
 $$('.close:not(#closeLayerDetail)').forEach(button=>button.addEventListener('click',()=>closeDialog()));
 $('#overlay').addEventListener('click',event=>{if(event.target===$('#overlay'))closeDialog()});
 addEventListener('keydown',event=>{if(event.key==='Escape')closeDialog()});
