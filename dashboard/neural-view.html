@@ -38,6 +38,7 @@ let storedTheme=null;
 try{storedTheme=localStorage.getItem('aeris.heat')}catch{}
 const selectedTheme=(params.get('theme')||storedTheme)==='latte'?'light':'dark';
 if(embedded)document.documentElement.classList.add('embedded');
+document.documentElement.dataset.theme=selectedTheme;
 function closeView(){if(embedded)parent.postMessage({type:'aeris-neural-view-close'},location.origin);else location.assign('/simulation')}
 function announceReady(){frame.classList.add('ready');if(embedded)parent.postMessage({type:'aeris-neural-view-ready',view,request},location.origin)}
 async function requestInfo(){
