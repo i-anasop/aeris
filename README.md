@@ -40,8 +40,6 @@ The current model supports five labels: **Quiet, Walking, Clapping, Squatting, a
 3. Signal windows are normalized and scored against the model's supported activity classes.
 4. The dashboard displays the signal and classification output.
 
-See the [visual overview](https://getaeris.vercel.app/how-it-works) for a guided explanation.
-
 ## Requirements
 
 ### Hardware
