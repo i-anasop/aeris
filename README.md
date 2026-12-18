@@ -12,7 +12,6 @@
 <p align="center">
   <a href="https://getaeris.vercel.app">Live demo</a> ·
   <a href="https://getaeris.vercel.app/how-it-works">How it works</a> ·
-  <a href="https://github.com/i-anasop/aeris/issues">Issues</a>
 </p>
 
 ---
