@@ -136,6 +136,8 @@ The public site is available at [getaeris.vercel.app](https://getaeris.vercel.ap
 
 The hosted Render service is a **shared demo**, not a private or per-user workspace. Its live state is shared, and cloud ingestion is restricted to a device provisioned with the private ingest token. For private sensing, data collection, or model training, use the local host.
 
+USB port discovery is available only through the local host at `http://localhost:8000/real`; the public site cannot access USB devices plugged into your computer.
+
 For deployment, configure secrets in the hosting providers rather than committing them:
 
 - Vercel: `AERIS_BACKEND_URL` and `AERIS_DASHBOARD_TOKEN`.

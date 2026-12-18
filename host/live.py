@@ -545,12 +545,14 @@ class H(BaseHTTPRequestHandler):
             except OSError:
                 s.send_error(404)
         elif p == "/api/ports":
-            if S["cloud"]: return s.js([])
+            if S["cloud"]:
+                return s.js(dict(ok=False, error="USB port scanning is only available on the local Aeris host. Open http://localhost:8000/real."), 409)
             if S["demo"]: return s.js([dict(port="DEMO", desc="Simulated ESP32", esp=True)])
             try:
                 from serial.tools import list_ports
                 s.js([dict(port=x.device, desc=x.description, esp=(x.vid in (0x10C4, 0x1A86, 0x303A, 0x0403))) for x in list_ports.comports()])
-            except ImportError: s.js([])
+            except ImportError:
+                s.js(dict(ok=False, error="USB port scanning requires pyserial. Install host/requirements.txt, then restart Aeris."), 503)
         elif p == "/how-it-works":
             s.send_response(200); s.send_header("Content-Type", "text/html; charset=utf-8"); s.end_headers()
             s.wfile.write(open(os.path.join(HERE, "..", "dashboard", "how-it-works.html"), "rb").read())

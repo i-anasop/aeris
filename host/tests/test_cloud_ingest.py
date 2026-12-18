@@ -5,6 +5,7 @@ import unittest
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
+from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
 import live
@@ -137,6 +138,46 @@ class CloudIngestTests(unittest.TestCase):
             self.assertEqual(response.status, 200)
 
         self.assertFalse(live.dashboard_session_valid(session_cookie + "tampered"))
+
+    def test_cloud_port_scan_explains_local_host_requirement(self):
+        request = urllib.request.Request(
+            self.url.replace("/api/csi", "/api/ports"),
+            headers={"Cookie": self.login_cookie()},
+        )
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            urllib.request.urlopen(request, timeout=3)
+
+        self.assertEqual(error.exception.code, 409)
+        result = json.loads(error.exception.read())
+        self.assertIn("local Aeris host", result["error"])
+        error.exception.close()
+
+    def test_local_port_scan_returns_ports_found_by_host_backend(self):
+        live.S.update(cloud=False, demo=False)
+        serial_module = ModuleType("serial")
+        tools_module = ModuleType("serial.tools")
+        list_ports_module = ModuleType("serial.tools.list_ports")
+        list_ports_module.comports = lambda: [
+            SimpleNamespace(device="COM7", description="CP210x USB to UART Bridge", vid=0x10C4)
+        ]
+        serial_module.tools = tools_module
+        tools_module.list_ports = list_ports_module
+        with patch.dict(
+            "sys.modules",
+            {
+                "serial": serial_module,
+                "serial.tools": tools_module,
+                "serial.tools.list_ports": list_ports_module,
+            },
+        ):
+            request = urllib.request.Request(self.url.replace("/api/csi", "/api/ports"))
+            with urllib.request.urlopen(request, timeout=3) as response:
+                ports = json.loads(response.read())
+
+        self.assertEqual(
+            ports,
+            [{"port": "COM7", "desc": "CP210x USB to UART Bridge", "esp": True}],
+        )
 
     def test_cloud_training_and_recording_are_rejected_without_durable_storage(self):
         cookie = self.login_cookie()
