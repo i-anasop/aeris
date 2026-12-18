@@ -37,7 +37,7 @@ const request=params.get('request');
 let storedTheme=null;
 try{storedTheme=localStorage.getItem('aeris.heat')}catch{}
 const selectedTheme=(params.get('theme')||storedTheme)==='latte'?'light':'dark';
-let animationActive=true,animationScheduled=false,appWindow=null;
+let animationActive=true,animationLoopScheduled=false,appWindow=null;
 if(embedded)document.documentElement.classList.add('embedded');
 document.documentElement.dataset.theme=selectedTheme;
 function closeView(){if(embedded)parent.postMessage({type:'aeris-neural-view-close'},location.origin);else location.assign('/simulation')}
@@ -47,7 +47,7 @@ window.addEventListener('message',event=>{
  if(event.data?.type==='aeris-neural-view-pause'){animationActive=false;return}
  if(event.data?.type==='aeris-neural-view-resume'){
   animationActive=true;
-  if(!animationScheduled&&appWindow&&typeof appWindow.frame==='function')appWindow.requestAnimationFrame(appWindow.frame);
+  if(!animationLoopScheduled&&appWindow&&typeof appWindow.frame==='function')appWindow.requestAnimationFrame(appWindow.frame);
  }
 });
 async function requestInfo(){
@@ -206,11 +206,12 @@ frame.addEventListener('load',async()=>{
  }
  const scheduleFrame=app.requestAnimationFrame.bind(app);
  let lastFrame=0;
- const smoothFrame=callback=>{if(!animationActive)return;animationScheduled=true;scheduleFrame(timestamp=>{
-  animationScheduled=false;
+ const animationFrame=app.frame;
+ const smoothFrame=callback=>{if(!animationActive)return;if(callback===animationFrame&&animationLoopScheduled)return;if(callback===animationFrame)animationLoopScheduled=true;scheduleFrame(timestamp=>{
+  if(callback===animationFrame)animationLoopScheduled=false;
   if(!animationActive)return;
-  if(timestamp-lastFrame<25){smoothFrame(callback);return}
-  lastFrame=timestamp;
+  if(callback===animationFrame&&timestamp-lastFrame<25){smoothFrame(callback);return}
+  if(callback===animationFrame)lastFrame=timestamp;
   callback(timestamp);
  })};
  app.requestAnimationFrame=smoothFrame;
