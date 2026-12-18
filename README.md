@@ -30,6 +30,7 @@ The current model supports five labels: **Quiet, Walking, Clapping, Squatting, a
 - **Real-time sensing:** Stream CSI from an ESP32 over USB and view model predictions in the browser.
 - **Local data collection:** Record labeled CSI takes locally; the collector requires explicit consent.
 - **Simulation Lab:** Explore the public model preview, or use the local dataset to train, evaluate, and inspect model activity.
+- **Evaluation details:** Review held-out scores alongside separate training and validation accuracy curves.
 - **Shared model:** The Simulation Lab and real-time host use the same deployable 1D-CNN checkpoint.
 - **Camera- and microphone-free:** The sensing pipeline uses Wi-Fi signal measurements rather than image or audio capture.
 
