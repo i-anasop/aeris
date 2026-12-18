@@ -56,6 +56,20 @@ class CloudIngestTests(unittest.TestCase):
         )
         return urllib.request.urlopen(request, timeout=3)
 
+    def send_usb(self, payload, cookie=None, origin=None):
+        headers = {"Content-Type": "application/json"}
+        if cookie is not None:
+            headers["Cookie"] = cookie
+        if origin is not None:
+            headers["Origin"] = origin
+        request = urllib.request.Request(
+            self.url.replace("/api/csi", "/api/usb/ingest"),
+            data=json.dumps(payload).encode(),
+            headers=headers,
+            method="POST",
+        )
+        return urllib.request.urlopen(request, timeout=3)
+
     def login_cookie(self):
         auth_url = self.url.replace("/api/csi", "/api/auth")
         request = urllib.request.Request(
@@ -82,6 +96,33 @@ class CloudIngestTests(unittest.TestCase):
 
     def test_ingest_accepts_valid_frames_and_updates_device_status(self):
         with self.send(self.valid_payload(), "unit-test-token") as response:
+            result = json.loads(response.read())
+
+        self.assertEqual(result, {"ok": True, "received": 1, "accepted": 1, "dropped": 0})
+        self.assertTrue(live.S["device_online"])
+        self.assertTrue(live.S["wifi"])
+        self.assertEqual(live.FQ.qsize(), 1)
+
+    def test_browser_usb_ingest_requires_dashboard_session_and_allowed_origin(self):
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            self.send_usb(self.valid_payload(), origin="https://getaeris.vercel.app")
+        self.assertEqual(error.exception.code, 401)
+        error.exception.close()
+        self.assertTrue(live.FQ.empty())
+
+        cookie = self.login_cookie()
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            self.send_usb(self.valid_payload(), cookie, "https://attacker.example")
+        self.assertEqual(error.exception.code, 403)
+        error.exception.close()
+        self.assertTrue(live.FQ.empty())
+
+    def test_browser_usb_ingest_accepts_frames_with_dashboard_session(self):
+        with self.send_usb(
+            self.valid_payload(),
+            self.login_cookie(),
+            "https://getaeris.vercel.app",
+        ) as response:
             result = json.loads(response.read())
 
         self.assertEqual(result, {"ok": True, "received": 1, "accepted": 1, "dropped": 0})

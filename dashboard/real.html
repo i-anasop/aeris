@@ -192,6 +192,7 @@ header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radi
  <div class="pr" id="r2"><i class="sd"></i><div><b>2. Connect Wi-Fi & learn the room</b><span id="r2s">Room learning starts after the ESP32 connects.</span></div><button class="mini" id="learnAgain" type="button" hidden>Learn again</button></div>
  <div class="wifi-flow" id="wifiFlow" hidden>
   <div id="wifiFields">
+   <p class="calibration-help" id="usbBrowserHelp" hidden>Connect over USB from this page in Chrome or Edge. Keep this tab open while sensing; CSI is securely relayed to Aeris.</p>
    <div class="scan-row"><span class="scan-state"><i class="scan-wheel" id="scanWheel" hidden></i><span id="scanText" aria-live="polite">Ready to search nearby 2.4 GHz networks.</span></span><button class="mini" id="scanAgain" type="button">Search again</button></div>
    <label class="field-label" for="ssid">Your 2.4 GHz Wi-Fi</label>
    <select id="ssid" aria-label="Wi-Fi network"><option value="" selected disabled>Search for nearby networks</option></select>
@@ -377,6 +378,7 @@ function panel(t){$('#mb').innerHTML=typeof P[t]==='function'?P[t]():P[t];$('#mb
 $$('#tabs button').forEach(b=>b.onclick=()=>panel(b.dataset.t));panel('o');
 /* setup: USB connection, then one combined router + room-learning action */
 const ST3={1:0,2:0};let was=false,wifiConnected=false,scanning=false,settingUp=false,checkingConnection=false,cloudCheckFailed=false,cloudMode=null,usbConnectionFailed=false;
+let browserSerialPort=null,browserSerialReader=null,browserSerialReadTask=null,browserSerialText='',browserSerialFrames=[],browserSerialFlushTimer=null,browserSerialFlushInFlight=false,browserSerialCloudUpload=false,browserSerialNetworks=[],browserSerialScan=null,browserSerialWifi=null,browserSerialWriteChain=Promise.resolve();
 const KEY=Object.fromEntries(TP.map(t=>[t[1],t[0]]));KEY['Person sitting down']='sitdown';
 const api=async(p,b,timeout=10000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(p,{...(b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}),signal:c.signal,cache:'no-store'});let j;try{j=await r.json()}catch{throw new Error('The server returned an unreadable response. Restart Aeris and try again.')}if(!r.ok){const error=new Error(j.error||`Request failed (${r.status})`);error.status=r.status;throw error}return j}catch(e){if(e.name==='AbortError')throw new Error('The device took too long to respond. Check its USB connection and try again.');throw e}finally{clearTimeout(t)}};
 const recordGuidance={
@@ -435,16 +437,79 @@ updateRecordGuidance();
 function showSetupError(message){const e=$('#setupError');e.textContent=message||'';e.hidden=!message}
 function showUsbRetry(message){if(cloudMode!==false)return;usbConnectionFailed=true;const button=$('#r1b');button.hidden=false;button.disabled=false;button.textContent='Retry';button.classList.add('retry');wifiConnected=false;ST3[2]=0;$('#wifiFlow').hidden=true;stp(1,-1,'ESP32 not found. Check the USB cable and retry.');stp(2,0,'Reconnect the ESP32 before continuing.');if(message)showSetupError(message)}
 function stp(n,v,sub){ST3[n]=v;const row=$(`#r${n}`);row.dataset.state=v===2?'ok':v===1?'busy':v<0?'error':'waiting';const dot=$(`#r${n} .sd`);dot.className='sd'+(v===1?' busy':v===2?' ok':v<0?' error':'');if(sub)$(`#r${n}s`).textContent=sub;
- const d=Object.values(ST3).filter(x=>x===2).length;$('#pgs').textContent=d+' of 2 complete';ready=d===2;$('#pw').disabled=!ready;$('#pw').classList.toggle('ready',ready);$('#wifiFlow').hidden=ST3[1]!==2||ST3[2]===2;
+ const d=Object.values(ST3).filter(x=>x===2).length;$('#pgs').textContent=d+' of 2 complete';ready=d===2;$('#pw').disabled=!ready;$('#pw').classList.toggle('ready',ready);$('#wifiFlow').hidden=(ST3[1]!==2&&!(cloudMode===true&&browserSerialPort))||ST3[2]===2;
  if(ready&&!was){was=true;$('#pft').textContent='Connected and room learned. Aeris is ready.';closePanel(prq,pre,false)}else if(!ready)was=false}
-function updateConnectButton(){const canStart=wifiConnected||($('#ssid').value&&$('#wpw').value.trim());$('#connectLearn').disabled=!canStart||scanning||settingUp||ST3[1]!==2}
+function updateConnectButton(){const canStart=wifiConnected||($('#ssid').value&&$('#wpw').value.trim()),usbReady=cloudMode===true&&!!browserSerialPort;$('#connectLearn').disabled=!canStart||scanning||settingUp||(ST3[1]!==2&&!usbReady)}
+function finishHostedScan(error){if(!browserSerialScan)return;clearTimeout(browserSerialScan.timer);const scan=browserSerialScan;browserSerialScan=null;if(error)scan.reject(new Error(error));else scan.resolve(browserSerialNetworks)}
+function finishHostedWifi(error){if(!browserSerialWifi)return;clearTimeout(browserSerialWifi.timer);const wifi=browserSerialWifi;browserSerialWifi=null;if(error)wifi.reject(new Error(error));else wifi.resolve()}
+function handleHostedSerialLine(line){
+ if(line.startsWith('# NET,')){const rest=line.slice(6),last=rest.lastIndexOf(','),previous=rest.lastIndexOf(',',last-1);if(previous<0||last<0)return;const ssid=rest.slice(0,previous),rssi=Number(rest.slice(previous+1,last)),ch=Number(rest.slice(last+1));if(ssid&&Number.isInteger(rssi)&&Number.isInteger(ch))browserSerialNetworks.push({ssid,rssi,ch});return}
+ if(line.startsWith('# SCAN_ERROR,')){if(browserSerialScan)browserSerialScan.error=`ESP32 Wi-Fi scan failed (${line.slice(13)}).`;return}
+ if(line==='# SCAN_DONE'){finishHostedScan(browserSerialScan&&browserSerialScan.error);return}
+ if(line.startsWith('# WIFI_FAIL')){finishHostedWifi(line.replace(/^# WIFI_FAIL\\s*/, '')||'The ESP32 could not connect to that Wi-Fi network.');return}
+ if(line.startsWith('# Aeris: connected,'))finishHostedWifi();
+ if(line==='# Aeris: secure cloud CSI upload enabled'){browserSerialCloudUpload=true;browserSerialFrames.length=0;return}
+ if(line.startsWith('# CLOUD_FAIL')){browserSerialCloudUpload=false;showSetupError('ESP32 cloud upload failed; relaying its USB signal through this browser instead.');return}
+ if(!line.startsWith('CSI,')||browserSerialCloudUpload)return;
+ const fields=line.split(',');if(fields.length!==67)return;
+ const ms=Number(fields[1]),rssi=Number(fields[2]),amplitudes=fields.slice(3).map(Number);
+ if(!Number.isSafeInteger(ms)||ms<0||!Number.isInteger(rssi)||rssi < -127||rssi>0||amplitudes.some(value=>!Number.isInteger(value)||value<0||value>255))return;
+ browserSerialFrames.push({ms,rssi,amplitudes});if(browserSerialFrames.length>=40)flushHostedSerialFrames();
+}
+async function writeHostedSerial(command){
+ const operation=browserSerialWriteChain.then(async()=>{if(!browserSerialPort||!browserSerialPort.writable)throw new Error('The USB serial connection is closed. Reconnect the ESP32 and retry.');const writer=browserSerialPort.writable.getWriter();try{await writer.write(new TextEncoder().encode(command+'\n'))}finally{writer.releaseLock()}});
+ browserSerialWriteChain=operation.catch(()=>{});return operation
+}
+function scheduleHostedSerialFlush(delay=250){if(browserSerialFlushTimer||browserSerialFlushInFlight||!browserSerialFrames.length||browserSerialCloudUpload)return;browserSerialFlushTimer=setTimeout(()=>{browserSerialFlushTimer=null;flushHostedSerialFrames()},delay)}
+async function flushHostedSerialFrames(){
+ if(browserSerialFlushInFlight||!browserSerialFrames.length||browserSerialCloudUpload||!browserSerialPort)return;
+ if(browserSerialFlushTimer){clearTimeout(browserSerialFlushTimer);browserSerialFlushTimer=null}
+ browserSerialFlushInFlight=true;const frames=browserSerialFrames.splice(0,40);
+ try{await api('/api/usb/ingest',{frames},8000);showSetupError('')}
+ catch(error){browserSerialFrames.unshift(...frames);if(browserSerialFrames.length>400){const dropped=browserSerialFrames.length-400;browserSerialFrames.splice(0,dropped);showSetupError(`Aeris upload is unavailable; ${dropped} buffered CSI frames were discarded. Check your internet connection.`)}else showSetupError(`USB is connected, but Aeris could not receive CSI: ${error.message}`)}
+ finally{browserSerialFlushInFlight=false;scheduleHostedSerialFlush(browserSerialFrames.length>=40?0:500)}
+}
+async function scanHostedWifi(){
+ if(!browserSerialPort)throw new Error('Connect the ESP32 by USB before searching for Wi-Fi.');
+ if(browserSerialScan)throw new Error('A Wi-Fi search is already running.');
+ browserSerialNetworks=[];const pending=new Promise((resolve,reject)=>{const scan={resolve,reject,error:'',timer:null};scan.timer=setTimeout(()=>finishHostedScan('The ESP32 Wi-Fi scan timed out. Check the USB connection and retry.'),30000);browserSerialScan=scan});
+ try{await writeHostedSerial('SCAN')}catch(error){finishHostedScan(error.message);return await pending}return await pending
+}
+async function configureHostedWifi(ssid,password){
+ if(!browserSerialPort)throw new Error('Connect the ESP32 by USB before configuring Wi-Fi.');
+ if(ssid.includes(','))throw new Error('Wi-Fi names containing commas are not supported by this ESP32 firmware.');
+ if(browserSerialWifi)throw new Error('A Wi-Fi connection attempt is already running.');
+ const pending=new Promise((resolve,reject)=>{const wifi={resolve,reject,timer:null};wifi.timer=setTimeout(()=>finishHostedWifi('The ESP32 did not connect within 25 seconds. Check the password and use a 2.4 GHz network.'),25000);browserSerialWifi=wifi});
+ try{await writeHostedSerial(`WIFI,${ssid},${password}`)}catch(error){finishHostedWifi(error.message);return await pending}await pending
+}
+async function waitForHostedDevice(timeout=12000){const deadline=Date.now()+timeout;while(Date.now()<deadline){const state=await api('/api/state',null,5000);if(state.device_online){await syncSetup();return true}await new Promise(resolve=>setTimeout(resolve,400))}return false}
+async function readHostedSerial(port){
+ const reader=port.readable.getReader();browserSerialReader=reader;const decoder=new TextDecoder();
+ try{while(true){const {value,done}=await reader.read();if(done)break;browserSerialText+=decoder.decode(value,{stream:true});if(browserSerialText.length>16384)browserSerialText=browserSerialText.slice(-8192);let newline;while((newline=browserSerialText.indexOf('\n'))>=0){const line=browserSerialText.slice(0,newline).replace(/\r$/,'').trim();browserSerialText=browserSerialText.slice(newline+1);if(line)handleHostedSerialLine(line)}}}
+ catch(error){if(browserSerialPort===port){showSetupError(`USB connection lost: ${error.message||'Reconnect the ESP32 and retry.'}`)}}
+ finally{reader.releaseLock();if(browserSerialReader===reader)browserSerialReader=null;if(browserSerialPort===port){browserSerialPort=null;browserSerialReadTask=null;browserSerialFrames.length=0;finishHostedScan('USB connection lost during Wi-Fi search.');finishHostedWifi('USB connection lost during Wi-Fi setup.');stp(1,-1,'USB connection lost. Reconnect the ESP32 and retry.');$('#r1b').textContent='Connect USB';await syncSetup()}}
+}
+async function connectHostedUsb(){
+ if(browserSerialPort){await disconnectHostedUsb();return}
+ if(!navigator.serial){showSetupError('USB browser access requires Chrome or Edge on this secure site. Please open GetAeris in one of those browsers.');return}
+ const button=$('#r1b');button.disabled=true;button.textContent='Choose ESP32…';showSetupError('');
+ try{const port=await navigator.serial.requestPort();await port.open({baudRate:921600});browserSerialPort=port;browserSerialCloudUpload=false;browserSerialText='';browserSerialFrames=[];browserSerialNetworks=[];browserSerialReadTask=readHostedSerial(port);button.textContent='Disconnect USB';stp(1,1,'USB connected. Waiting for the ESP32 signal…');$('#usbBrowserHelp').hidden=false;if(await waitForHostedDevice(1800))return;await syncSetup();if(!wifiConnected)await loadNets()}
+ catch(error){showSetupError(error.message||'Could not open the ESP32 USB port. Close serial monitors and retry.')}
+ finally{button.disabled=false;button.textContent=browserSerialPort?'Disconnect USB':'Connect USB'}
+}
+async function disconnectHostedUsb(){
+ const port=browserSerialPort,reader=browserSerialReader;browserSerialPort=null;browserSerialFrames.length=0;if(browserSerialFlushTimer){clearTimeout(browserSerialFlushTimer);browserSerialFlushTimer=null}
+ try{if(reader)await reader.cancel();if(browserSerialReadTask)await browserSerialReadTask;if(port)await port.close();$('#r1b').textContent='Connect USB';$('#usbBrowserHelp').hidden=true;await syncSetup()}
+ catch(error){showSetupError(`Could not cleanly close the USB connection: ${error.message||'Unplug and reconnect the ESP32.'}`)}
+}
 async function loadNets(){
  if(scanning)return;
  if(!REAL){$('#scanText').textContent='Aeris is not connected to the server.';showSetupError('Restart Aeris, then search again.');return}
- if(ST3[1]!==2){$('#scanText').textContent='Connect the ESP32 before searching.';showSetupError('Reconnect the ESP32 by USB, then search again.');return}
+ const browserUsb=cloudMode===true&&!!browserSerialPort;
+ if(ST3[1]!==2&&!browserUsb){$('#scanText').textContent='Connect the ESP32 before searching.';showSetupError('Connect the ESP32 by USB, then search again.');return}
  scanning=true;showSetupError('');$('#scanWheel').hidden=false;$('#scanText').textContent='Searching for nearby 2.4 GHz networks…';$('#scanAgain').disabled=true;$('#scanAgain').textContent='Searching…';$('#ssid').disabled=true;$('#connectLearn').disabled=true;
  try{
-  const result=await api('/api/scan',{},48000);
+  const result=browserUsb?{ok:true,networks:await scanHostedWifi()}:await api('/api/scan',{},48000);
   if(result.ok===false)throw new Error(result.error||'The ESP32 could not scan for networks.');
   if(!Array.isArray(result.networks))throw new Error('The server returned an invalid Wi-Fi scan. Try searching again.');
   const sel=$('#ssid'),previous=sel.value,nets=result.networks.filter(network=>typeof network.ssid==='string'&&network.ssid.trim());
@@ -454,7 +519,7 @@ async function loadNets(){
  }catch(error){
   $('#scanText').textContent='Network search failed. You can try again.';
   showSetupError(error.message||'Could not scan. Check the ESP32 connection and search again.');
-  try{const deviceState=await api('/api/state');if(!deviceState.usb){wifiConnected=false;$('#r1b').hidden=false;$('#r1b').textContent='Reconnect USB';stp(1,0,'USB serial link lost. Reconnect the ESP32, then try again.')}}
+  try{const deviceState=await api('/api/state');if(cloudMode===true?!browserSerialPort:!deviceState.usb){wifiConnected=false;$('#r1b').hidden=false;$('#r1b').textContent=cloudMode===true?'Connect USB':'Reconnect USB';stp(1,0,'USB serial link lost. Reconnect the ESP32, then try again.')}}
   catch(statusError){const message=`${error.message||'Could not scan.'} Also could not refresh device state: ${statusError.message}`;if(!cloudMode)showUsbRetry(message);else showSetupError(message)}
  }finally{scanning=false;$('#scanWheel').hidden=true;$('#scanAgain').disabled=false;$('#scanAgain').textContent='Search again';$('#ssid').disabled=false;updateConnectButton()}
 }
@@ -481,12 +546,12 @@ async function learnRoom(){
  throw new Error(`Room learning timed out after collecting ${frames.toLocaleString()} of ${target.toLocaleString()} fresh CSI frames. Keep the ESP32 connected and the room quiet, then retry.`);
 }
 $('#connectLearn').onclick=async()=>{if(settingUp)return;const ssid=$('#ssid').value;if(!wifiConnected&&(!ssid||!$('#wpw').value.trim())){showSetupError('Select your 2.4 GHz Wi-Fi and enter its password.');return}settingUp=true;showSetupError('');$('#connectLearn').disabled=true;$('#learnAgain').disabled=true;
- try{if(!wifiConnected){stp(2,1,'Connecting the ESP32 to '+ssid+'…');$('#connectLearn').textContent='Connecting to Wi-Fi…';const r=await api('/api/wifi',{ssid,password:$('#wpw').value},28000);if(!r.ok)throw new Error(r.error||'Could not join this network. Check the password and confirm it is 2.4 GHz.');wifiConnected=true;$('#wpw').value='';$('#wifiFields').hidden=true;stp(2,1,'Connected to '+ssid+' · starting room learning…')}
+ try{if(!wifiConnected){stp(2,1,'Connecting the ESP32 to '+ssid+'…');$('#connectLearn').textContent='Connecting to Wi-Fi…';if(cloudMode===true&&browserSerialPort){await configureHostedWifi(ssid,$('#wpw').value);if(!await waitForHostedDevice())throw new Error('The ESP32 joined Wi-Fi, but Aeris has not received CSI yet. Keep USB connected and confirm the router is 2.4 GHz.')}else{const r=await api('/api/wifi',{ssid,password:$('#wpw').value},28000);if(!r.ok)throw new Error(r.error||'Could not join this network. Check the password and confirm it is 2.4 GHz.');wifiConnected=true}$('#wpw').value='';$('#wifiFields').hidden=true;stp(2,1,'Connected to '+ssid+' · starting room learning…')}
   stp(2,1,'Measuring 20 seconds of fresh CSI · keep the room quiet');$('#connectLearn').textContent='Measuring quiet-room signal…';await learnRoom()
  }catch(e){stp(2,-1,wifiConnected?'Router connected · room learning needs attention':'Could not connect to Wi-Fi');showSetupError(e.message||'Setup failed. Check the connection and try again.')}
  finally{settingUp=false;$('#learnAgain').disabled=false;if(ST3[2]!==2)$('#connectLearn').textContent=wifiConnected?'Try room learning again':'Connect & learn this room';updateConnectButton()}};
 async function findLocalEsp32Port(){const deadline=Date.now()+3500;let found=null,lastError=null,receivedPortList=false;while(Date.now()<deadline){const available=deadline-Date.now();if(available<500){await new Promise(resolve=>setTimeout(resolve,available));break}try{const ports=await api('/api/ports',null,Math.min(1200,available));if(!Array.isArray(ports))throw new Error('The local host returned an invalid USB port list.');receivedPortList=true;const candidate=ports.find(port=>port.esp)||ports[0];if(candidate)found=candidate;lastError=null}catch(error){lastError=error}const remaining=deadline-Date.now();if(remaining>0)await new Promise(resolve=>setTimeout(resolve,Math.min(700,remaining)))}if(found)return found;if(!receivedPortList&&lastError)throw lastError;throw new Error('Didn’t find the ESP32 on the available USB ports. Use a USB data cable, close serial monitors, then retry.')}
-$('#r1b').onclick=async()=>{if(checkingConnection)return;checkingConnection=true;const bt=$('#r1b');bt.disabled=true;bt.classList.remove('retry');bt.textContent='Searching ports…';showSetupError('');stp(1,1,'Searching this computer’s USB ports…');stp(2,0,'Keep the ESP32 connected by USB.');
+$('#r1b').onclick=async()=>{if(cloudMode===true){await connectHostedUsb();return}if(checkingConnection)return;checkingConnection=true;const bt=$('#r1b');bt.disabled=true;bt.classList.remove('retry');bt.textContent='Searching ports…';showSetupError('');stp(1,1,'Searching this computer’s USB ports…');stp(2,0,'Keep the ESP32 connected by USB.');
  try{const device=await findLocalEsp32Port();bt.textContent='Connecting…';stp(1,1,`Found ${device.port}; connecting…`);const result=await api('/api/connect',{port:device.port},8000);if(!result.ok)throw new Error(result.error||`Could not open ${device.port}. Close PlatformIO or other serial monitors, then retry.`);usbConnectionFailed=false;bt.classList.remove('retry');bt.hidden=true;stp(1,2,`Connected on ${device.port}`);await syncSetup()}
  catch(error){if(cloudMode===false)showUsbRetry(error.message||'Could not connect to the ESP32. Check the USB cable and retry.');else{stp(1,-1,'Could not search USB ports from this page.');showSetupError(error.message||'Use the local Aeris host to scan USB ports.')}}
  finally{checkingConnection=false;if(ST3[1]!==2){bt.disabled=false;if(cloudMode===false){bt.hidden=false;bt.textContent=usbConnectionFailed?'Retry':'Connect USB';bt.classList.toggle('retry',usbConnectionFailed)}}}};
@@ -497,10 +562,10 @@ async function syncSetup(){
   if(s.cloud){
    const online=!!s.device_online;
    if(online)cloudCheckFailed=false;
-   wifiConnected=online;$('#cloudRetry').hidden=online;$('#cloudRetry').classList.toggle('retry',cloudCheckFailed);$('#localHostLink').hidden=false;$('#r1b').hidden=true;$('#wifiFields').hidden=true;$('#wifiFlow').hidden=!online;
-   $('#pft').textContent=online?'ESP32 is connected. Room learning is available below.':'USB scanning is local only. Use USB locally or configure ESP32 Wi-Fi.';
-   if(!online){$('#learnAgain').hidden=true;if(!cloudCheckFailed){stp(1,0,'ESP32 is offline. Configure its Wi-Fi, or use USB locally.');stp(2,0,'Room learning appears after the ESP32 connects.')}return}
-   stp(1,2,'ESP32 connected to Aeris.');
+   wifiConnected=online;$('#cloudRetry').hidden=online||!!browserSerialPort;$('#cloudRetry').classList.toggle('retry',cloudCheckFailed);$('#localHostLink').hidden=!!navigator.serial;$('#r1b').hidden=false;$('#r1b').disabled=false;$('#r1b').textContent=browserSerialPort?'Disconnect USB':'Connect USB';$('#usbBrowserHelp').hidden=!browserSerialPort;$('#wifiFields').hidden=online||!browserSerialPort;$('#wifiFlow').hidden=!(online||browserSerialPort);
+   $('#pft').textContent=online?'ESP32 is sending live CSI to Aeris. Room learning is available below.':browserSerialPort?'USB is connected. Choose your 2.4 GHz Wi-Fi to start sensing.':'Connect the ESP32 by USB here, or connect it to Wi-Fi.';
+   if(!online){$('#learnAgain').hidden=true;if(browserSerialPort){stp(1,1,'USB connected · waiting for live ESP32 CSI.');stp(2,0,'Choose Wi-Fi below; live room learning starts when CSI arrives.')}else if(!cloudCheckFailed){stp(1,0,'Connect the ESP32 by USB to this page.');stp(2,0,'Wi-Fi setup and room learning start after USB connects.')}updateConnectButton();return}
+   stp(1,2,browserSerialPort?(browserSerialCloudUpload?'ESP32 connected to Aeris over Wi-Fi.':'USB connected · CSI relayed securely to Aeris.'):'ESP32 connected to Aeris over Wi-Fi.');
    if(s.calibrated){const nf=Number(s.nf),measured=Number.isFinite(nf)?` · noise floor ${nf.toFixed(2)}`:'';$('#learnAgain').hidden=false;stp(2,2,`Saved room baseline loaded${measured}`);$('#connectLearn').textContent='Room learned · Ready'}
    else{$('#learnAgain').hidden=true;stp(2,0,'Keep the room empty, then learn a fresh baseline.');$('#connectLearn').textContent='Learn this room';updateConnectButton()}
    return

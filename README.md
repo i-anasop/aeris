@@ -131,9 +131,9 @@ The public site is available at [getaeris.vercel.app](https://getaeris.vercel.ap
 - **Render** runs the Python cloud service used by the hosted demo.
 - Visitors can use the dashboard without entering a private dashboard key. The dashboard token is stored in deployment environment variables and is not sent to browser code.
 
-The hosted Render service is a **shared demo**, not a private or per-user workspace. Its live state is shared, and cloud ingestion is restricted to a device provisioned with the private ingest token. For private sensing, data collection, or model training, use the local host.
+The hosted Render service is a **shared demo**, not a private or per-user workspace. Its live state is shared, and cloud ingestion is restricted to provisioned firmware or an authenticated dashboard session. CSI is processed live and is not retained as a personal dataset on the free host.
 
-USB port discovery is available only through the local host at `http://localhost:8000/real`; the public site cannot access USB devices plugged into your computer.
+To use a USB-connected ESP32 on the public site, open GetAeris in current Chrome or Edge, open the setup panel, choose **Connect USB**, and grant access to the ESP32. Keep that tab open while sensing; the browser reads the CSI stream and securely relays it to the shared cloud service. The setup panel can also scan nearby 2.4 GHz Wi-Fi and configure the board over USB. Close other serial-monitor apps before connecting. Browsers without Web Serial can use the local host at `http://localhost:8000/real`.
 
 For deployment, configure secrets in the hosting providers rather than committing them:
 

@@ -94,6 +94,24 @@ def cloud_device_state():
     return online
 
 
+def ingest_cloud_frames(frames):
+    global CLOUD_LAST_SEEN
+    now = time.monotonic()
+    with CLOUD_LOCK:
+        CLOUD_LAST_SEEN = now
+        CLOUD_FRAME_TIMES.extend([now] * len(frames))
+        S.update(device_online=True, wifi=True)
+    dropped = 0
+    for ms, rssi, amplitudes in frames:
+        REC.add(ms, rssi, amplitudes)
+        try:
+            FQ.put_nowait((amplitudes, None, now))
+        except queue.Full:
+            dropped += 1
+    S["rate"] = max(0, len(CLOUD_FRAME_TIMES))
+    return dict(ok=True, received=len(frames), accepted=len(frames) - dropped, dropped=dropped)
+
+
 def device_ready():
     return S["wifi"] and (S["usb"] or (S["cloud"] and S.get("device_online", False)))
 
@@ -579,14 +597,23 @@ class H(BaseHTTPRequestHandler):
     def do_POST(s):
         global CALIBRATION_START, NETS_ERROR
         p = s.path.split("?")[0]
-        if p == "/api/csi":
+        if p in ("/api/csi", "/api/usb/ingest"):
             if not S["cloud"]:
                 return s.js(dict(ok=False, error="Cloud CSI ingest is disabled."), 404)
-            configured_token = os.environ.get("AERIS_INGEST_TOKEN", "")
-            if not configured_token:
-                return s.js(dict(ok=False, error="Cloud CSI ingest is not configured."), 503)
-            if not hmac.compare_digest(s.headers.get("Authorization", ""), "Bearer " + configured_token):
-                return s.js(dict(ok=False, error="Unauthorized."), 401)
+            if p == "/api/csi":
+                configured_token = os.environ.get("AERIS_INGEST_TOKEN", "")
+                if not configured_token:
+                    return s.js(dict(ok=False, error="Cloud CSI ingest is not configured."), 503)
+                if not hmac.compare_digest(s.headers.get("Authorization", ""), "Bearer " + configured_token):
+                    return s.js(dict(ok=False, error="Unauthorized."), 401)
+            else:
+                if not dashboard_session_valid(s.headers.get("Cookie", "")):
+                    return s.js(dict(ok=False, error="Dashboard sign-in required."), 401)
+                origin = s.headers.get("Origin")
+                allowed_origins = {value.strip() for value in os.environ.get(
+                    "AERIS_CORS_ORIGINS", "https://getaeris.vercel.app").split(",") if value.strip()}
+                if origin and origin not in allowed_origins:
+                    return s.js(dict(ok=False, error="USB uploads are only accepted from the Aeris dashboard."), 403)
             try:
                 length = int(s.headers.get("Content-Length", "0"))
             except ValueError:
@@ -598,21 +625,7 @@ class H(BaseHTTPRequestHandler):
                 frames = parse_csi_batch(payload)
             except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
                 return s.js(dict(ok=False, error=str(exc)), 400)
-            now = time.monotonic()
-            with CLOUD_LOCK:
-                global CLOUD_LAST_SEEN
-                CLOUD_LAST_SEEN = now
-                CLOUD_FRAME_TIMES.extend([now] * len(frames))
-                S.update(device_online=True, wifi=True)
-            dropped = 0
-            for ms, rssi, amplitudes in frames:
-                REC.add(ms, rssi, amplitudes)
-                try:
-                    FQ.put_nowait((amplitudes, None, now))
-                except queue.Full:
-                    dropped += 1
-            S["rate"] = max(0, len(CLOUD_FRAME_TIMES))
-            return s.js(dict(ok=True, received=len(frames), accepted=len(frames) - dropped, dropped=dropped))
+            return s.js(ingest_cloud_frames(frames))
         if p == "/api/auth":
             b = s.body()
             configured_token = os.environ.get("AERIS_DASHBOARD_TOKEN", "")
