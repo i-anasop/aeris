@@ -153,7 +153,7 @@ The public site is available at [getaeris.vercel.app](https://getaeris.vercel.ap
 
 The hosted Render service is a **shared demo**, not a private or per-user workspace. Its live state is shared, and cloud ingestion is restricted to provisioned firmware or an authenticated dashboard session. CSI is processed live and is not retained as a personal dataset on the free host.
 
-The Real page guides setup in two steps: connect the ESP32 over USB, then select its Wi-Fi and learn a quiet-room baseline. Your computer may use Wi-Fi or Ethernet; the ESP32 itself requires 2.4 GHz Wi-Fi (5 GHz-only networks are unsupported). With the local host, keep the computer and ESP32 on the same router. On the public site, use current Chrome or Edge, grant USB access, and keep the tab open while it securely relays CSI to the shared cloud service. Close other serial-monitor apps before connecting. Browsers without Web Serial can use the local host at `http://localhost:8000/real`.
+The Real page guides setup in two steps: connect the ESP32 over USB, then select its Wi-Fi and learn a quiet-room baseline. Your computer may use Wi-Fi or Ethernet; the ESP32 itself requires 2.4 GHz Wi-Fi (5 GHz-only networks are unsupported). Open Wi-Fi networks can leave the password blank; the ESP32 serial protocol does not support commas in network names. With the local host, keep the computer and ESP32 on the same router. On the public site, use current Chrome or Edge, grant USB access, and keep the tab open while it securely relays CSI to the shared cloud service. Close other serial-monitor apps before connecting. Browsers without Web Serial can use the local host at `http://localhost:8000/real`.
 
 For deployment, configure secrets in the hosting providers rather than committing them:
 

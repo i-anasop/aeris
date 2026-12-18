@@ -23,7 +23,7 @@ CALIBRATION_FRAMES = CALIBRATION_SECONDS * FS
 CALIBRATION_TIMEOUT_SECONDS = 45
 CALIBRATION_START = 0.0
 NETS, NETS_DONE, WIFI_EVT, READY_EVT = [], threading.Event(), threading.Event(), threading.Event()
-SCAN_LOCK = threading.Lock()
+WIFI_OPERATION_LOCK = threading.Lock()
 NETS_ERROR = ""
 WIFI_ERROR = ""
 CLOUD_LOCK = threading.Lock()
@@ -44,6 +44,27 @@ def _parse_net_line(line):
         return dict(ssid=fields[0], rssi=int(fields[1]), ch=int(fields[2]))
     except ValueError:
         return None
+
+
+def _wifi_credentials_error(ssid, password):
+    if not ssid:
+        return "Choose a Wi-Fi network from the scan."
+    try:
+        ssid_bytes, password_bytes = ssid.encode("utf-8"), password.encode("utf-8")
+    except UnicodeEncodeError:
+        return "The Wi-Fi name or password contains invalid text."
+    if any(value in ssid_bytes + password_bytes for value in (b"\0", b"\r", b"\n")):
+        return "Wi-Fi names and passwords cannot contain line breaks."
+    if len(ssid_bytes) > 32:
+        return "The Wi-Fi name is longer than 32 bytes."
+    if "," in ssid:
+        return "Wi-Fi names containing commas are not supported by this ESP32 firmware."
+    if password_bytes and not (
+        8 <= len(password_bytes) <= 63
+        or (len(password_bytes) == 64 and re.fullmatch(rb"[0-9A-Fa-f]{64}", password_bytes))
+    ):
+        return "Use an 8–63 byte Wi-Fi password, or a 64-digit hexadecimal key."
+    return ""
 
 
 def _parse_scan_error_line(line):
@@ -680,8 +701,8 @@ class H(BaseHTTPRequestHandler):
         elif p == "/api/scan":
             if S["cloud"]: return s.js(dict(ok=False, error="Wi-Fi scanning is managed by the ESP32 in cloud mode."), 409)
             if not S["usb"]: return s.js(dict(ok=False, error="Connect the ESP32 by USB before scanning."), 409)
-            if not SCAN_LOCK.acquire(blocking=False):
-                return s.js(dict(ok=False, error="A Wi-Fi search is already running. Wait for it to finish, then try again."), 409)
+            if not WIFI_OPERATION_LOCK.acquire(blocking=False):
+                return s.js(dict(ok=False, error="Another Wi-Fi operation is already running. Wait for it to finish, then try again."), 409)
             try:
                 NETS.clear(); NETS_DONE.clear(); NETS_ERROR = ""
                 try: H.esp.send("SCAN")
@@ -693,21 +714,38 @@ class H(BaseHTTPRequestHandler):
                 for n in NETS: seen[n["ssid"]] = max(seen.get(n["ssid"], n), n, key=lambda q: q["rssi"])
                 s.js(dict(ok=True, networks=sorted(seen.values(), key=lambda q: -q["rssi"])))
             finally:
-                SCAN_LOCK.release()
+                WIFI_OPERATION_LOCK.release()
         elif p == "/api/wifi":
             global WIFI_ERROR
             if S["cloud"]: return s.js(dict(ok=False, error="Configure the ESP32 Wi-Fi locally before using cloud mode."), 409)
             if not S["usb"]: return s.js(dict(ok=False, error="Connect the ESP32 by USB first."), 409)
-            ssid, password = str(b.get("ssid", "")), str(b.get("password", ""))
-            if not ssid.strip(): return s.js(dict(ok=False, error="Choose a Wi-Fi network from the scan."), 400)
-            if len(ssid) > 32 or len(password) > 63: return s.js(dict(ok=False, error="The network name or password is too long."), 400)
-            WIFI_EVT.clear(); WIFI_ERROR = ""; S["wifi"] = False
-            try: H.esp.send(f"WIFI,{ssid},{password}")
-            except Exception as e: return s.js(dict(ok=False, error=f"Could not send Wi-Fi settings to the ESP32: {e}"), 503)
-            if not WIFI_EVT.wait(25): return s.js(dict(ok=False, error="The ESP32 did not confirm the connection within 25 seconds. Check the password and use a 2.4 GHz network."), 504)
-            if S["wifi"]: S["ssid"] = b.get("ssid", "")
-            if S["wifi"]: s.js(dict(ok=True, channel=S["channel"]))
-            else: s.js(dict(ok=False, error=WIFI_ERROR or "The ESP32 could not join this network. Check the password and select a 2.4 GHz network."), 400)
+            ssid, password = b.get("ssid"), b.get("password", "")
+            if not isinstance(ssid, str) or not isinstance(password, str):
+                return s.js(dict(ok=False, error="Choose a Wi-Fi network and enter a valid password."), 400)
+            validation_error = _wifi_credentials_error(ssid, password)
+            if validation_error: return s.js(dict(ok=False, error=validation_error), 400)
+            if ssid not in {network.get("ssid") for network in NETS}:
+                return s.js(dict(ok=False, error="Search for nearby Wi-Fi networks and select one before connecting."), 409)
+            if not WIFI_OPERATION_LOCK.acquire(blocking=False):
+                return s.js(dict(ok=False, error="A Wi-Fi search or connection is already running. Wait for it to finish, then try again."), 409)
+            try:
+                if not S["usb"]: return s.js(dict(ok=False, error="The ESP32 USB connection was lost. Reconnect it and try again."), 409)
+                WIFI_EVT.clear(); WIFI_ERROR = ""; S.update(wifi=False, channel=0, ssid="")
+                try: H.esp.send(f"WIFI,{ssid},{password}")
+                except Exception as e: return s.js(dict(ok=False, error=f"Could not send Wi-Fi settings to the ESP32: {e}"), 503)
+                deadline = time.monotonic() + 25
+                while S["usb"] and not WIFI_EVT.is_set() and time.monotonic() < deadline:
+                    WIFI_EVT.wait(min(0.2, deadline - time.monotonic()))
+                if not S["usb"]:
+                    return s.js(dict(ok=False, error="The ESP32 USB connection was lost while joining Wi-Fi. Reconnect it and try again."), 409)
+                if not WIFI_EVT.is_set():
+                    return s.js(dict(ok=False, error="The ESP32 did not confirm the connection within 25 seconds. Check the password and use a 2.4 GHz network."), 504)
+                if S["wifi"]:
+                    S["ssid"] = ssid
+                    return s.js(dict(ok=True, ssid=ssid, channel=S["channel"]))
+                return s.js(dict(ok=False, error=WIFI_ERROR or "The ESP32 could not join this network. Check the password and select a 2.4 GHz network."), 400)
+            finally:
+                WIFI_OPERATION_LOCK.release()
         elif p == "/api/calibrate":
             if S["cloud"]: cloud_device_state()
             if not device_ready(): return s.js(dict(ok=False, error="Connect the ESP32 to Wi-Fi before learning the room."), 409)
