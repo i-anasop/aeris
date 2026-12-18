@@ -187,7 +187,8 @@ header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radi
 .wifi-list-view,.wifi-password-view,.wifi-room-view{padding:10px 2px 6px}
 .wifi-view-title{margin:0 0 5px;font-size:19px;letter-spacing:-.025em}
 .wifi-view-note{margin:0 0 17px;color:var(--m);font-size:13px;line-height:1.5}
-.wifi-network-list{display:grid;gap:8px;max-height:min(42dvh,390px);overflow:auto;overscroll-behavior:contain;padding:2px}
+.wifi-network-list{display:grid;gap:8px;max-height:min(42dvh,390px);overflow:auto;overscroll-behavior:contain;padding:2px;scrollbar-width:none}
+.wifi-network-list::-webkit-scrollbar{display:none;width:0;height:0}
 .wifi-network-card{width:100%;min-height:68px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:15px;background:color-mix(in srgb,var(--pill) 84%,var(--btn));color:var(--ink);text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
 .wifi-network-card:hover,.wifi-network-card:focus-visible{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--pill));outline:none}
 .wifi-network-card:active{transform:scale(.99)}
