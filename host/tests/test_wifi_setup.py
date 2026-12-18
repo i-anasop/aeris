@@ -4,6 +4,7 @@ import unittest
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
+from unittest.mock import patch
 
 import live
 
@@ -132,6 +133,16 @@ class WifiSetupTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(result["networks"], [{"ssid": "Home WiFi", "rssi": -48, "ch": 6}])
         self.assertEqual(self.esp.commands, ["SCAN"])
+        self.assertTrue(live.WIFI_OPERATION_LOCK.acquire(blocking=False))
+        live.WIFI_OPERATION_LOCK.release()
+
+    def test_scan_timeout_returns_promptly_and_releases_the_wifi_lock(self):
+        with patch.object(live.NETS_DONE, "wait", return_value=False) as wait:
+            status, result = self.post("/api/scan", {})
+
+        self.assertEqual(status, 504)
+        self.assertIn("did not finish its Wi-Fi scan", result["error"])
+        wait.assert_called_once_with(live.WIFI_SCAN_TIMEOUT_SECONDS)
         self.assertTrue(live.WIFI_OPERATION_LOCK.acquire(blocking=False))
         live.WIFI_OPERATION_LOCK.release()
 

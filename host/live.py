@@ -21,6 +21,7 @@ S = dict(usb=False, port="", wifi=False, ssid="", channel=0, rate=0, internet=Fa
 CALIBRATION_SECONDS = 20
 CALIBRATION_FRAMES = CALIBRATION_SECONDS * FS
 CALIBRATION_TIMEOUT_SECONDS = 45
+WIFI_SCAN_TIMEOUT_SECONDS = 15
 CALIBRATION_START = 0.0
 NETS, NETS_DONE, WIFI_EVT, READY_EVT = [], threading.Event(), threading.Event(), threading.Event()
 WIFI_OPERATION_LOCK = threading.Lock()
@@ -707,7 +708,7 @@ class H(BaseHTTPRequestHandler):
                 NETS.clear(); NETS_DONE.clear(); NETS_ERROR = ""
                 try: H.esp.send("SCAN")
                 except Exception as e: return s.js(dict(ok=False, error=f"Could not request a scan: {e}"), 503)
-                if not NETS_DONE.wait(32): return s.js(dict(ok=False, error="The ESP32 did not finish its Wi-Fi scan. Check that the hotspot is on and set to 2.4 GHz, then try again. If it repeats, restart the ESP32 and reflash the V5 firmware."), 504)
+                if not NETS_DONE.wait(WIFI_SCAN_TIMEOUT_SECONDS): return s.js(dict(ok=False, error="The ESP32 did not finish its Wi-Fi scan. Check that the hotspot is on and set to 2.4 GHz, then try again. If it repeats, restart the ESP32 and reflash the V5 firmware."), 504)
                 if NETS_ERROR:
                     return s.js(dict(ok=False, error=f"The ESP32 Wi-Fi scan failed (code {NETS_ERROR}). Restart the ESP32, check that the hotspot is on 2.4 GHz, and search again."), 502)
                 seen = {}

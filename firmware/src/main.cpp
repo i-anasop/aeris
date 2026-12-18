@@ -213,7 +213,7 @@ void scanWifi() {
     delay(100);
   }
   WiFi.scanDelete();
-  const int count = WiFi.scanNetworks(false, true); // blocking scan, include hidden 2.4 GHz networks
+  const int count = WiFi.scanNetworks(false, false, false, 150); // Bound channel dwell time for a quicker full-band scan.
   if (count >= 0) {
     for (int i = 0; i < count; ++i) {
       Serial.printf("# NET,%s,%d,%d\n", WiFi.SSID(i).c_str(), WiFi.RSSI(i), WiFi.channel(i));
