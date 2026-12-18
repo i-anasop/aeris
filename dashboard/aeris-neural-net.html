@@ -58,6 +58,12 @@ body:not([data-view=net]) canvas{opacity:0;pointer-events:none}
 .eval h2{font-size:clamp(26px,4vw,38px);font-weight:600;letter-spacing:-.03em;margin:6px 0}
 .lead{color:var(--mu);font-size:14px;margin-bottom:24px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.eval-status{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0;padding:14px 16px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--mu);font-size:13px;line-height:1.5}
+.eval-status[hidden]{display:none}
+.eval-status button{flex:none;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;font-weight:600;cursor:pointer}
+.eval-status button:hover{border-color:var(--pk)}
+.eval-status button:disabled{opacity:.55;cursor:wait}
+.eval.pending .cards,.eval.pending .foot{display:none}
 .card,.tile{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:22px;opacity:0;transform:translateY(12px);transition:opacity .7s,transform .7s}
 .go .card,.go .tile{opacity:1;transform:none}
 .wide{grid-column:1/-1}
@@ -141,6 +147,7 @@ body:not([data-view=net]) canvas{opacity:0;pointer-events:none}
 <div class="tools" id="tools"><button class="dk" id="tReplay" title="Replay" aria-label="Replay"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/></svg></button><button class="dk" id="tPlay" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button class="dk" id="tW" title="Weights" aria-label="Weights"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="dk" id="tNext" title="Next sample" aria-label="Next sample"><svg viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM19 5v14"/></svg></button></div>
 <div class="view" id="eval"><div class="eval" id="evalbox">
 <small class="eyebrow">EVALUATION · 3-FOLD CV</small>
+<div class="eval-status" id="evalStatus" role="status" aria-live="polite" hidden><span>Loading measured evaluation and training history…</span><button id="retryEvaluation" type="button" hidden>Retry</button></div>
 <div class="cards" style="margin-top:14px">
 <div class="card gauge"><div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" cx="60" cy="60" r="50" style="stroke:var(--pk);--off:83.4"/></svg><div class="gv"><span><b data-v="73.44">0</b>%</span></div></div><div class="gl"><b>Window</b><span>716 / 975</span></div></div>
 <div class="card gauge" style="transition-delay:.12s"><div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" cx="60" cy="60" r="50" style="stroke:var(--vi);--off:70.9"/></svg><div class="gv"><span><b data-v="77.42">0</b>%</span></div></div><div class="gl"><b>Take</b><span>24 / 31</span></div></div>
