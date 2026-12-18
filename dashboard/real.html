@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Aeris</title>
+<title>Aeris — Live Sensing</title>
 <meta name="theme-color" content="#1a1220">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
@@ -152,6 +152,31 @@ header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radi
 .brand-home img{width:38px;height:38px;object-fit:contain;border-radius:9px;filter:drop-shadow(0 4px 10px rgba(217,86,127,.25))}
 .mode-label{position:fixed;left:28px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:8;color:var(--m);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 @media(max-width:620px){.brand-home{gap:8px;font-size:17px}.brand-home img{width:32px;height:32px}.mode-label{left:20px;bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+#prq{width:min(620px,calc(100vw - 32px));display:flex;flex-direction:column}
+#prq .steps{display:flex;flex-direction:column;gap:15px;max-height:calc(100dvh - 190px);padding:22px 28px}
+#prq .pr{grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:0;border:0}
+#prq .pr b{font-size:16px}
+#prq .pr span{font-size:13px}
+#prq .setup-actions{display:flex;flex-wrap:wrap;gap:8px;justify-items:initial}
+#prq .setup-actions .mini{min-height:40px;padding:9px 14px}
+#r2[hidden],#espGuidance[hidden],#wifiGuidance[hidden]{display:none}
+.setup-guidance{margin:0 0 0 38px;padding:12px 14px;border:1px solid var(--btn);border-radius:14px;background:color-mix(in srgb,var(--btn) 48%,transparent);color:var(--m);font-size:13px;line-height:1.5}
+#prq[data-stage=wifi] #r1{padding:9px 12px;border:1px solid var(--btn);border-radius:14px;background:color-mix(in srgb,var(--btn) 48%,transparent)}
+#prq[data-stage=wifi] #r1 .sd{width:20px;height:20px}
+#prq .wifi-guidance{margin-left:0}
+#prq .wifi-flow{margin:0;padding:0;border:0;background:transparent}
+#prq .scan-wheel{width:19px;height:19px;border-width:2px}
+#prq .calibration-help{margin:12px 0 4px;font-size:13px;line-height:1.45}
+@media(max-width:620px){
+ #prq{width:calc(100vw - 20px)}
+ #prq .steps{max-height:calc(100dvh - 180px);padding:16px 18px}
+ #prq .pr{grid-template-columns:24px minmax(0,1fr)}
+ #r1 .setup-actions,#r2 #learnAgain{grid-column:2}
+ #prq .setup-guidance{margin-left:36px}
+ #prq .wifi-guidance{margin-left:0}
+ #prq .scan-row{align-items:flex-start}
+ #prq .scan-row .mini{padding:8px 10px}
+}
 </style>
 </head>
 <body>
@@ -185,26 +210,28 @@ header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radi
  <button id="th" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" id="thi"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
 </nav>
 <div id="overlay" hidden aria-hidden="true"></div>
-<div class="sheet" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdlTitle"><div class="sh"><div><b id="mdlTitle">Movement model</b><span class="tag">Planned · demo values</span></div><button id="mx" class="close-panel" aria-label="Close movement model"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="tabs" id="tabs"><button data-t="o" aria-pressed="true">Overview</button><button data-t="c" aria-pressed="false">Movement types</button><button data-t="r" aria-pressed="false">Results</button></div><div id="mb"></div></div>
-<div class="sheet" id="prq" hidden role="dialog" aria-modal="true" aria-labelledby="setupTitle"><div class="sh"><div><b id="setupTitle">Connect Aeris</b><span class="tag" id="pgs">0 of 2 complete</span></div><button id="px" class="close-panel" aria-label="Close setup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="sheet" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdlTitle"><div class="sh"><div><b id="mdlTitle">Movement model</b><span class="tag">Real CSI · 5-class pilot</span></div><button id="mx" class="close-panel" aria-label="Close movement model"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="tabs" id="tabs"><button data-t="o" aria-pressed="true">Overview</button><button data-t="c" aria-pressed="false">Movement types</button><button data-t="r" aria-pressed="false">Results</button></div><div id="mb"></div></div>
+<div class="sheet" id="prq" data-stage="usb" hidden role="dialog" aria-modal="true" aria-labelledby="setupTitle"><div class="sh"><div><b id="setupTitle" tabindex="-1">Connect your ESP32</b><span class="tag" id="pgs">Step 1 of 2</span></div><button id="px" class="close-panel" aria-label="Close setup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="steps">
- <div class="pr" id="r1"><i class="sd"></i><div><b>1. Connect the ESP32</b><span id="r1s">Checking the Aeris connection…</span></div><div class="setup-actions"><button class="mini" id="cloudRetry" type="button" hidden>Check again</button><a class="mini" id="localHostLink" href="http://localhost:8000/real" target="_blank" rel="noopener" hidden>Use USB locally</a><button class="mini go" id="r1b" type="button" hidden>Connect USB</button></div></div>
- <div class="pr" id="r2"><i class="sd"></i><div><b>2. Connect Wi-Fi & learn the room</b><span id="r2s">Room learning starts after the ESP32 connects.</span></div><button class="mini" id="learnAgain" type="button" hidden>Learn again</button></div>
+ <div class="pr" id="r1"><i class="sd"></i><div><b>Connection status</b><span id="r1s" role="status">Checking the Aeris connection…</span></div><div class="setup-actions"><button class="mini" id="cloudRetry" type="button" hidden>Check again</button><a class="mini" id="localHostLink" href="http://localhost:8000/real" target="_blank" rel="noopener" hidden>Use USB locally</a><button class="mini go" id="r1b" type="button" hidden>Connect USB</button></div></div>
+ <p class="setup-guidance" id="espGuidance">Plug in with a USB data cable. Aeris will find the ESP32 automatically.</p>
+ <div class="pr" id="r2" hidden><i class="sd"></i><div><b>Wi-Fi & room learning</b><span id="r2s" role="status">Select a 2.4 GHz network to continue.</span></div><button class="mini" id="learnAgain" type="button" hidden>Learn again</button></div>
+ <p class="setup-guidance wifi-guidance" id="wifiGuidance" hidden>Your computer can use Wi-Fi or Ethernet. The ESP32 needs 2.4 GHz Wi-Fi; 5 GHz is not supported. Keep USB connected if this tab is relaying CSI.</p>
  <div class="wifi-flow" id="wifiFlow" hidden>
   <div id="wifiFields">
-   <p class="calibration-help" id="usbBrowserHelp" hidden>Connect over USB from this page in Chrome or Edge. Keep this tab open while sensing; CSI is securely relayed to Aeris.</p>
-   <div class="scan-row"><span class="scan-state"><i class="scan-wheel" id="scanWheel" hidden></i><span id="scanText" aria-live="polite">Ready to search nearby 2.4 GHz networks.</span></span><button class="mini" id="scanAgain" type="button">Search again</button></div>
+   <p class="calibration-help" id="usbBrowserHelp" hidden>Keep this tab open while sensing.</p>
+   <div class="scan-row"><span class="scan-state"><i class="scan-wheel" id="scanWheel" hidden></i><span id="scanText" aria-live="polite">Ready to search nearby 2.4 GHz networks.</span></span><button class="mini" id="scanAgain" type="button">Search networks</button></div>
    <label class="field-label" for="ssid">Your 2.4 GHz Wi-Fi</label>
    <select id="ssid" aria-label="Wi-Fi network"><option value="" selected disabled>Search for nearby networks</option></select>
    <label class="field-label" for="wpw">Wi-Fi password</label>
    <input id="wpw" name="aeris_wifi_password" type="password" placeholder="Enter your Wi-Fi password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Wi-Fi password">
   </div>
-   <p class="calibration-help">Room learning measures 20 seconds of fresh CSI (about 2,000 frames) while the room is quiet. Only the numeric noise baseline is saved; those frames are not added to your dataset.</p>
+   <p class="calibration-help">Leave the room quiet and empty for about 20 seconds while Aeris learns its baseline.</p>
   <button class="connect-main" id="connectLearn" type="button" disabled>Connect & learn this room</button>
    <div class="learn" id="learnProgress" hidden><div class="learn-head"><span id="learnText">Collecting fresh quiet-room CSI frames…</span><b id="learnPct">0%</b></div><div class="learn-track"><div class="learn-fill" id="learnFill"></div></div></div>
  </div>
  <div class="scan-error setup-error" id="setupError" role="alert" hidden></div>
-</div><p class="setup-foot" id="pft">Only nearby 2.4 GHz Wi-Fi networks are supported. Keep the room still during learning.</p></div>
+</div></div>
 <div class="sheet" id="recPanel" hidden role="dialog" aria-modal="true" aria-labelledby="recordTitle">
  <div class="sh"><div><b id="recordTitle">Record labeled takes</b><span class="tag">ESP32 CSI · five starter classes</span></div><button id="recClose" class="close-panel" aria-label="Close recording panel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div class="rec-form">
@@ -318,8 +345,16 @@ function draw(){const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clea
   const hr=rgbH(on?Math.min(.62,.1+lev*.5+p.r):.05),gr=rgbG(Math.max(0,Math.min(1,(p.y/sc+105)/215)),fall),gg=B&&B[bi].t==='gd';cx.globalAlpha=(on?1:.4)*(.3+.7*Math.max(0,Math.min(1,(s-.78)/.42)))*(gg?.5:1);cx.fillStyle=`rgb(${(hr[0]+(gr[0]-hr[0])*b)|0},${(hr[1]+(gr[1]-hr[1])*b)|0},${(hr[2]+(gr[2]-hr[2])*b)|0})`;
   cx.beginPath();cx.arc(mx+xr*s,cy+yr*s,(1.7-b*.35)*s*1.1,0,6.3);cx.fill()});cx.globalAlpha=1}
 const tile=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`,bar=v=>`<div class="br"><i style="width:${v}%"></i></div>`;
+const accuracyCurve=h=>{
+ const rows=(Array.isArray(h)?h:[]).filter(r=>Number.isFinite(Number(r.train_accuracy)));
+ if(!rows.length)return '';
+ const validation=rows.some(r=>r.validation_accuracy!=null&&Number.isFinite(Number(r.validation_accuracy)));
+ const W=360,H=132,P=28,x=i=>P+(rows.length===1?0:i*(W-2*P)/(rows.length-1)),y=v=>P+(1-Math.max(0,Math.min(1,Number(v))))*(H-2*P);
+ const points=k=>rows.map((r,i)=>r[k]!=null&&Number.isFinite(Number(r[k]))?`${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`:null).filter(Boolean).join(' ');
+ return `<h4>Accuracy by epoch</h4><div class="curve"><div class="curve-legend"><span>Training accuracy</span>${validation?'<span class="val">Validation accuracy</span>':''}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Training and validation accuracy by epoch"><line x1="${P}" y1="${P}" x2="${W-P}" y2="${P}" stroke="var(--m)" opacity=".2"/><line x1="${P}" y1="${H/2}" x2="${W-P}" y2="${H/2}" stroke="var(--m)" opacity=".2"/><line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="var(--m)" opacity=".35"/><text x="0" y="${P+3}" fill="var(--m)" font-size="9">100%</text><text x="0" y="${H/2+3}" fill="var(--m)" font-size="9">50%</text><text x="0" y="${H-P}" fill="var(--m)" font-size="9">0%</text><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${points('train_accuracy')}"/>${validation?`<polyline fill="none" stroke="#ff8a2b" stroke-width="2.5" points="${points('validation_accuracy')}"/>`:''}<text x="${P}" y="${H-3}" fill="var(--m)" font-size="9">Epoch 1</text><text x="${W-P}" y="${H-3}" text-anchor="end" fill="var(--m)" font-size="9">Epoch ${rows[rows.length-1].epoch}</text></svg><p class="note">Validation accuracy is measured on separate recordings; the held-out test score above remains the final evaluation.</p></div>`
+};
 const trainingCurve=(h,kind,label)=>{
- const rows=(Array.isArray(h)?h:[]).filter(r=>Number.isFinite(Number(r.train_loss)));
+ const rows=(Array.isArray(h)?h:[]).filter(r=>Number.isFinite(Number(r.train_loss))).map(r=>({...r,val_loss:r.val_loss??r.validation_loss}));
  if(!rows.length)return '';
  const hasEval=rows.some(r=>r.val_loss!=null&&Number.isFinite(Number(r.val_loss)));
  const W=360,H=132,P=18,losses=rows.flatMap(r=>[Number(r.train_loss),...(r.val_loss!=null&&Number.isFinite(Number(r.val_loss))?[Number(r.val_loss)]:[])]),lo=Math.min(...losses),hi=Math.max(...losses),range=hi-lo||1;
@@ -337,17 +372,20 @@ const featureImportance=a=>{
  return `<h4>Feature importance (permutation)</h4><div class="fi">${rows.map(r=>{const v=Number(r.accuracy_drop);return `<div class="mr"><span title="${r.name}">${r.name.replace(/_/g,' ')}</span>${bar(Math.max(0,v)/max*100)}<b>${v>=0?'+':''}${(v*100).toFixed(1)}pp</b></div>`}).join('')}<p class="note">Accuracy drop when each feature is shuffled across held-out windows. Exploratory only; the dataset is small and windows overlap.</p></div>`
 };
 let REAL=false,INFO=null,UNT=false;
+function isPublishedCnnPilot(info){return info?.model==='cnn1d'&&info.classes?.length===5&&info.trained_on_synthetic_only===false&&info.final_epochs===50&&info.evaluated_takes===6&&info.evaluated_windows===112&&Math.abs(Number(info.accuracy)-.6071428571428571)<1e-8&&Math.abs(Number(info.macro_f1)-.6050564745965236)<1e-8}
 const P={o:()=>{
  const ensemble=INFO?.model==='ensemble';
  const cnn=INFO?.model==='cnn1d';
  const cnnlstm=INFO?.model==='cnnlstm';
- const modelName=ensemble?'MLP + 1D-CNN + CNN-LSTM':cnn?'1D-CNN (PyTorch)':cnnlstm?'CNN-LSTM (PyTorch)':'MLP · ANN';
+ const modelName=ensemble?'MLP + 1D-CNN + CNN-LSTM':cnn?'Aeris CSI 1D-CNN':cnnlstm?'CNN-LSTM (PyTorch)':'MLP · ANN';
  const modelDescription=ensemble?'Each 3-second CSI window gets one vote from each model. The majority class wins; averaged probabilities break a three-way tie.':cnn?'A 1D convolutional neural network learns temporal patterns from each 3-second CSI window.':cnnlstm?'A CNN-LSTM learns local CSI patterns and how they unfold over each 3-second window.':'A small neural network learns from features extracted from each 3-second CSI window.';
- return `<div class="hero"><small>Trained model</small><b>${modelName}</b><p>${modelDescription} See Results for scores and the learning curve.</p></div>
+ const pilotEvidence=isPublishedCnnPilot(INFO)?`<h4>Deployed checkpoint evidence</h4><div class="cards evidence-cards"><div class="card"><b>Recorded-CSI training</b><p>31 takes from one participant and one room: 19 train / 6 validation / 6 held out. The 631 training windows were augmented to 1,893; 50 epochs with weighted cross-entropy and AdamW.</p></div><div class="card"><b>Network and input</b><p>Two Conv1D blocks (64 and 128 filters), global average pooling, and five outputs; 59,141 trainable parameters. Input: 53 CSI bins over 3-second windows at 100 Hz, downsampled to 150 time steps.</p></div><div class="card"><b>Held-out test</b><p>${INFO.evaluated_takes} complete takes · ${INFO.evaluated_windows} windows. Accuracy ${Math.round(INFO.accuracy*1000)/10}% · macro-F1 ${Math.round(INFO.macro_f1*1000)/10}%. The test takes were excluded from training.</p></div><div class="card"><b>Scope</b><p>Quiet, Walking, Clapping, Squatting, and Jumping only. Recorded CSI, not synthetic data; this is a small single-person, single-room pilot.</p></div></div>`:'';
+ return `<div class="hero"><small>${cnn&&INFO?.trained_on_synthetic_only===false?'Deployed model · real recorded CSI':'Trained model'}</small><b>${modelName}</b><p>${modelDescription} See Results for scores and the learning curve.</p></div>
 <div class="flow"><span>CSI from router</span><u>›</u><span>Clean</span><u>›</u><span>3 s window</span><u>›</u><span>Model</span><u>›</u><span>Confidence gate</span><u>›</u><span>Movement type</span></div>
 <div class="tiles">${tile('53','Active CSI bins')+tile('~100/s','Signal readings')+tile('3 s','Window')+tile('50%','Overlap')+tile(INFO?.temporal_smoothing_windows??2,'Recent predictions smoothed')+tile(INFO?.confidence_gate_enabled===false?'Off':Math.round((INFO?.minimum_confidence??.9)*100)+'%','Confidence gate')}</div>
+${pilotEvidence}
 <div class="cards" style="margin-top:12px"><div class="card"><b>Goes in</b><p>Wi-Fi channel data (CSI) between the ESP32 and the router.</p></div><div class="card"><b>Comes out</b><p>A movement type and how sure the model is.</p></div></div>
-<p class="note">${INFO?.confidence_gate_enabled===false?'Every window displays the model’s top class; the score is not a calibrated probability, so false labels are possible.':ensemble?'Movement is shown only when the recent outputs meet the configured vote threshold; otherwise the display stays Quiet.':cnnlstm?'The CNN-LSTM was selected for the Quiet, Walking and Clapping pilot based on held-out-take results.':'The live 1D-CNN is used for this pilot.'} The 3-second window can still blur the exact timing of short actions. Treat results as a small same-person, same-room pilot.</p>`
+<p class="note">${INFO?.confidence_gate_enabled===false?'Every window displays the model’s top class; the score is not a calibrated probability, so false labels are possible.':ensemble?'Movement is shown only when the recent outputs meet the configured vote threshold; otherwise the display stays Quiet.':cnnlstm?'The CNN-LSTM was selected for the Quiet, Walking and Clapping pilot based on held-out-take results.':'The live 1D-CNN is used for this pilot.'} The 3-second window can blur short-action timing. Results are preliminary and should not be used for safety decisions.</p>`
 },
 c:()=>{
  const classes=Array.isArray(INFO?.classes)&&INFO.classes.length?INFO.classes:['Quiet','Person walking','Person clapping','Person squatting','Person jumping'];
@@ -358,20 +396,32 @@ r:()=>{
  const I=INFO;
  if(!I||I.accuracy==null)return `<div class="hero"><small>Not trained yet</small><b>No results</b><p>Record the five starter classes, then train. Real test results and the learning curve will appear here.</p></div>`;
  const K=I.classes.length,nm=I.classes.map(c=>c.replace('Person ','')),C=I.confusion_percent;
- const percent=v=>v==null||!Number.isFinite(Number(v))?'-':Math.round(Number(v)*100)+'%';
- const tiles=I.cv_folds
-  ? tile(percent(I.accuracy),`${I.cv_folds}-fold CV window accuracy`)+tile(percent(I.take_accuracy),'Take-majority accuracy')+tile(percent(I.macro_precision),'Macro precision')+tile(percent(I.macro_sensitivity),'Macro sensitivity / recall')+tile(percent(I.macro_specificity),'Macro specificity')+tile(percent(I.macro_f1),'Macro F1')
-  : tile(percent(I.accuracy),'Test accuracy')+tile(percent(I.macro_precision),'Macro precision')+tile(percent(I.macro_sensitivity),'Macro sensitivity / recall')+tile(percent(I.macro_specificity),'Macro specificity')+tile(percent(I.macro_f1),'Macro F1')+tile(percent(I.weighted_f1),'Weighted F1');
+ const percent=v=>v==null||!Number.isFinite(Number(v))?'-':`${(Number(v)*100).toFixed(1).replace(/\.0$/,'')}%`;
+ const availableMetrics=[
+  [I.accuracy,I.cv_folds?`${I.cv_folds}-fold CV window accuracy`:'Held-out accuracy'],
+  [I.take_accuracy,'Take-majority accuracy'],
+  [I.macro_precision,'Macro precision'],
+  [I.macro_sensitivity,'Macro sensitivity / recall'],
+  [I.macro_specificity,'Macro specificity'],
+  [I.macro_f1,'Macro F1'],
+  [I.weighted_f1,'Weighted F1'],
+ ].filter(([value])=>value!=null&&Number.isFinite(Number(value)));
+ const tiles=availableMetrics.map(([value,label])=>tile(percent(value),label)).join('');
  const note=I.cv_folds
   ? `${I.cv_folds}-fold split holds out ${I.evaluated_takes} complete recordings (${I.evaluated_windows} overlapping windows).${I.cv_noise_floor_fit?' Room noise floor uses training Quiet takes only; feature scaling uses training windows.':''}${I.vote_method?` Vote rule: ${I.vote_method}.`:''} Small same-person/same-room pilot; treat results as preliminary.${I.trained_on_synthetic_only?' Synthetic data only.':''} Model: ${I.model}.`
-  : `Measured on held-out recordings${I.trained_on_synthetic_only?' (SYNTHETIC data, not a real room)':''}. Model: ${I.model}.`;
- const metricRows=nm.map((name,i)=>`<tr><td>${name}</td><td>${percent(I.precision?.[i])}</td><td>${percent(I.sensitivity?.[i]??I.recall?.[i])}</td><td>${percent(I.specificity?.[i])}</td><td>${percent(I.f1?.[i])}</td><td>${I.support?.[i]??'-'}</td></tr>`).join('');
+  : `Measured on ${I.evaluated_takes??'held-out'} complete held-out recordings (${I.evaluated_windows??'—'} windows)${I.trained_on_synthetic_only?' (SYNTHETIC data, not a real room)':''}. ${I.evaluation||'Test recordings were kept separate from training.'} Model: ${I.model}.`;
+ const hasClassMetrics=['precision','specificity','f1','support'].every(key=>Array.isArray(I[key])&&I[key].length===K)&&(Array.isArray(I.sensitivity)&&I.sensitivity.length===K||Array.isArray(I.recall)&&I.recall.length===K);
+ const metricRows=hasClassMetrics?nm.map((name,i)=>`<tr><td>${name}</td><td>${percent(I.precision[i])}</td><td>${percent(I.sensitivity?.[i]??I.recall[i])}</td><td>${percent(I.specificity[i])}</td><td>${percent(I.f1[i])}</td><td>${I.support[i]}</td></tr>`).join(''):'';
+ const classMetrics=hasClassMetrics?`<h4>Per-class precision, sensitivity / recall, specificity and F1</h4><div class="metric-table-wrap"><table class="metric-table"><thead><tr><th>Movement</th><th>Precision</th><th>Sensitivity / recall</th><th>Specificity</th><th>F1</th><th>Support</th></tr></thead><tbody>${metricRows}</tbody></table></div>`:'<p class="note">Per-class scores are not present in the saved evaluation metadata.</p>';
+ const hasConfusion=Array.isArray(C)&&C.length===K&&C.every(row=>Array.isArray(row)&&row.length===K);
+ const confusionTable=hasConfusion?`<h4>Confusion matrix (% of each true type)</h4><div class="mx8" style="grid-template-columns:48px repeat(${K},1fr)"><div></div>${nm.map(n=>`<div class="l" style="text-align:center">${n.slice(0,5)}</div>`).join('')}${C.map((r,i)=>`<div class="l">${nm[i].slice(0,5)}</div>`+r.map((v,j)=>`<div style="background:${i===j?`color-mix(in srgb,var(--ac) ${v*.7}%,transparent)`:`rgba(255,77,61,${Math.min(.6,v/9)})`}">${Math.round(v)}</div>`).join('')).join('')}</div>`:'<p class="note">A confusion matrix is not present in the saved evaluation metadata.</p>';
  const modelNames={mlp:'MLP',cnn1d:'1D-CNN',cnnlstm:'CNN-LSTM',majority_vote:'Majority vote',soft_vote:'Soft vote'};
  const comparisonRows=Object.entries(I.candidate_metrics||{}).map(([name,value])=>`<tr><td>${modelNames[name]||name}</td><td>${percent(value.window?.accuracy)}</td><td>${percent(value.window?.macro_precision)}</td><td>${percent(value.window?.macro_f1)}</td><td>${percent(value.take?.accuracy)}</td></tr>`).join('');
  const comparisonTable=comparisonRows?`<h4>Same-fold model comparison</h4><div class="metric-table-wrap"><table class="metric-table"><thead><tr><th>Predictor</th><th>Window accuracy</th><th>Macro precision</th><th>Macro F1</th><th>Take accuracy</th></tr></thead><tbody>${comparisonRows}</tbody></table><p class="note">Each complete take stays in one fold. Voting scores are computed from out-of-fold predictions.</p></div>`:'';
  const matched=I.matched_comparison;
  const matchedTable=matched?`<h4>Matched data-size comparison</h4><div class="metric-table-wrap"><table class="metric-table"><thead><tr><th>Training data</th><th>Training takes</th><th>Same-test MLP accuracy</th><th>MLP macro P</th><th>Vote accuracy</th><th>Vote macro P</th></tr></thead><tbody>${[['earliest_15','all_25_same_test_takes']].map(([oldKey,newKey])=>[[oldKey,matched[oldKey]],[newKey,matched[newKey]]].map(([key,data])=>{if(!data)return '';const single=data.models.mlp,vote=data.models.majority_vote;return `<tr><td>${key==='earliest_15'?'Original data':'With 10 added takes'}</td><td>${data.training_takes??data.takes}</td><td>${percent(single?.window_accuracy)}</td><td>${percent(single?.window_macro_precision)}</td><td>${percent(vote?.window_accuracy)}</td><td>${percent(vote?.window_macro_precision)}</td></tr>`}).join('')).join('')}</tbody></table><p class="note">Both training sets are evaluated on the exact same 15 original held-out takes using 3 folds. This isolates the effect of adding the new recordings more fairly.</p></div>`:'';
- return `<div class="tiles">${tiles}</div>${trainingCurve(I.history,I.history_kind,I.history_label)}${featureImportance(I.feature_importance)}${comparisonTable}${matchedTable}<h4>Per-class precision, sensitivity / recall, specificity and F1</h4><div class="metric-table-wrap"><table class="metric-table"><thead><tr><th>Movement</th><th>Precision</th><th>Sensitivity / recall</th><th>Specificity</th><th>F1</th><th>Support</th></tr></thead><tbody>${metricRows}</tbody></table></div><h4>Confusion matrix (% of each true type)</h4><div class="mx8" style="grid-template-columns:48px repeat(${K},1fr)"><div></div>${nm.map(n=>`<div class="l" style="text-align:center">${n.slice(0,5)}</div>`).join('')}${C.map((r,i)=>`<div class="l">${nm[i].slice(0,5)}</div>`+r.map((v,j)=>`<div style="background:${i===j?`color-mix(in srgb,var(--ac) ${v*.7}%,transparent)`:`rgba(255,77,61,${Math.min(.6,v/9)})`}">${Math.round(v)}</div>`).join('')).join('')}</div><p class="note">${note}</p>`
+ const limitations=I.model==='cnn1d'&&!I.trained_on_synthetic_only?`<h4>Limitations</h4><div class="cards"><div class="card"><b>Narrow data</b><p>One participant and one room; performance may change with people, rooms, router placement, or ESP32 hardware.</p></div><div class="card"><b>Coarse labels</b><p>Five classes only. The model does not identify people, locate them, or measure exact motion timing.</p></div><div class="card"><b>Preliminary score</b><p>${percent(I.accuracy)} held-out accuracy is not a guarantee of real-world performance. Window scores overlap and are not calibrated probabilities.</p></div><div class="card"><b>Research use</b><p>Not validated for safety, security, medical, or other high-stakes decisions.</p></div></div>`:'';
+ return `<div class="tiles">${tiles}</div>${accuracyCurve(I.history)}${trainingCurve(I.history,I.history_kind,I.history_label)}${featureImportance(I.feature_importance)}${comparisonTable}${matchedTable}${classMetrics}${confusionTable}<p class="note">${note}</p>${limitations}`
 }
 };
 function panel(t){$('#mb').innerHTML=typeof P[t]==='function'?P[t]():P[t];$('#mb').scrollTop=0;$$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
@@ -436,9 +486,23 @@ $('#recAction').onclick=()=>recordState&&recordState.recording?stopRecord():star
 updateRecordGuidance();
 function showSetupError(message){const e=$('#setupError');e.textContent=message||'';e.hidden=!message}
 function showUsbRetry(message){if(cloudMode!==false)return;usbConnectionFailed=true;const button=$('#r1b');button.hidden=false;button.disabled=false;button.textContent='Retry';button.classList.add('retry');wifiConnected=false;ST3[2]=0;$('#wifiFlow').hidden=true;stp(1,-1,'ESP32 not found. Check the USB cable and retry.');stp(2,0,'Reconnect the ESP32 before continuing.');if(message)showSetupError(message)}
-function stp(n,v,sub){ST3[n]=v;const row=$(`#r${n}`);row.dataset.state=v===2?'ok':v===1?'busy':v<0?'error':'waiting';const dot=$(`#r${n} .sd`);dot.className='sd'+(v===1?' busy':v===2?' ok':v<0?' error':'');if(sub)$(`#r${n}s`).textContent=sub;
- const d=Object.values(ST3).filter(x=>x===2).length;$('#pgs').textContent=d+' of 2 complete';ready=d===2;$('#pw').disabled=!ready;$('#pw').classList.toggle('ready',ready);$('#wifiFlow').hidden=(ST3[1]!==2&&!(cloudMode===true&&browserSerialPort))||ST3[2]===2;
- if(ready&&!was){was=true;$('#pft').textContent='Connected and room learned. Aeris is ready.';closePanel(prq,pre,false)}else if(!ready)was=false}
+function renderSetupStage(){
+ const wifiStage=ST3[1]===2,stage=wifiStage?'wifi':'usb',setup=$('#prq'),changed=setup.dataset.stage!==stage;
+ setup.dataset.stage=stage;
+ $('#setupTitle').textContent=wifiStage?'Connect Wi-Fi & learn the room':'Connect your ESP32';
+ $('#pgs').textContent=wifiStage?'Step 2 of 2':'Step 1 of 2';
+ $('#r2').hidden=!wifiStage;$('#espGuidance').hidden=wifiStage;$('#wifiGuidance').hidden=!wifiStage;
+ $('#espGuidance').textContent=cloudMode===true
+  ?navigator.serial?'Use a USB data cable, then allow this page to access the ESP32.':'Use Chrome or Edge with a USB data cable, or run Aeris locally.'
+  :'Plug in with a USB data cable. Aeris will find the ESP32 automatically.';
+ $('#wifiGuidance').textContent=cloudMode===true
+  ?'Your computer needs internet (Wi-Fi or Ethernet). The ESP32 needs 2.4 GHz Wi-Fi; 5 GHz is not supported. Keep USB connected if this tab relays CSI.'
+  :'Your computer may use Wi-Fi or Ethernet. Keep it on the same router as the ESP32, which needs 2.4 GHz Wi-Fi; 5 GHz is not supported.';
+ if(changed&&!setup.hidden)$('#setupTitle').focus({preventScroll:true})
+}
+function stp(n,v,sub){ST3[n]=v;const row=$(`#r${n}`);row.dataset.state=v===2?'ok':v===1?'busy':v<0?'error':'waiting';const dot=$(`#r${n} .sd`);dot.className='sd'+(v===1?' busy':v===2?' ok':v<0?' error':'');if(sub)$(`#r${n}s`).textContent=sub;renderSetupStage();
+ const d=Object.values(ST3).filter(x=>x===2).length;ready=d===2;$('#pw').disabled=!ready;$('#pw').classList.toggle('ready',ready);$('#wifiFlow').hidden=(ST3[1]!==2&&!(cloudMode===true&&browserSerialPort))||ST3[2]===2;
+ if(ready&&!was){was=true;closePanel(prq,pre,false)}else if(!ready)was=false}
 function updateConnectButton(){const canStart=wifiConnected||($('#ssid').value&&$('#wpw').value.trim()),usbReady=cloudMode===true&&!!browserSerialPort;$('#connectLearn').disabled=!canStart||scanning||settingUp||(ST3[1]!==2&&!usbReady)}
 function finishHostedScan(error){if(!browserSerialScan)return;clearTimeout(browserSerialScan.timer);const scan=browserSerialScan;browserSerialScan=null;if(error)scan.reject(new Error(error));else scan.resolve(browserSerialNetworks)}
 function finishHostedWifi(error){if(!browserSerialWifi)return;clearTimeout(browserSerialWifi.timer);const wifi=browserSerialWifi;browserSerialWifi=null;if(error)wifi.reject(new Error(error));else wifi.resolve()}
@@ -514,7 +578,7 @@ async function loadNets(){
   if(!Array.isArray(result.networks))throw new Error('The server returned an invalid Wi-Fi scan. Try searching again.');
   const sel=$('#ssid'),previous=sel.value,nets=result.networks.filter(network=>typeof network.ssid==='string'&&network.ssid.trim());
   sel.replaceChildren();
-  if(!nets.length){sel.add(new Option('No nearby 2.4 GHz networks found',''));$('#scanText').textContent='No 2.4 GHz networks found. Laptop hotspot? Set its band to 2.4 GHz, then search again.'}
+  if(!nets.length){sel.add(new Option('No nearby 2.4 GHz networks found',''));$('#scanText').textContent='No 2.4 GHz networks found. Check your router or hotspot band, then search again.'}
   else{sel.add(new Option('Select your Wi-Fi network',''));for(const network of nets){const ssid=network.ssid.trim(),detail=`${ssid}  ·  Ch ${network.ch}  ·  ${network.rssi} dBm`;sel.add(new Option(detail,ssid))}if(nets.some(network=>network.ssid.trim()===previous))sel.value=previous;$('#scanText').textContent=`Found ${nets.length} nearby network${nets.length===1?'':'s'}. Select yours below.`}
  }catch(error){
   $('#scanText').textContent='Network search failed. You can try again.';
@@ -562,15 +626,14 @@ async function syncSetup(){
   if(s.cloud){
    const online=!!s.device_online;
    if(online)cloudCheckFailed=false;
-   wifiConnected=online;$('#cloudRetry').hidden=online||!!browserSerialPort;$('#cloudRetry').classList.toggle('retry',cloudCheckFailed);$('#localHostLink').hidden=!!navigator.serial;$('#r1b').hidden=false;$('#r1b').disabled=false;$('#r1b').textContent=browserSerialPort?'Disconnect USB':'Connect USB';$('#usbBrowserHelp').hidden=!browserSerialPort;$('#wifiFields').hidden=online||!browserSerialPort;$('#wifiFlow').hidden=!(online||browserSerialPort);
-   $('#pft').textContent=online?'ESP32 is sending live CSI to Aeris. Room learning is available below.':browserSerialPort?'USB is connected. Choose your 2.4 GHz Wi-Fi to start sensing.':'Connect the ESP32 by USB here, or connect it to Wi-Fi.';
+   wifiConnected=online;$('#cloudRetry').hidden=online||!!browserSerialPort;$('#cloudRetry').classList.toggle('retry',cloudCheckFailed);$('#localHostLink').hidden=!!navigator.serial;$('#r1b').hidden=online&&!browserSerialPort;$('#r1b').disabled=false;$('#r1b').textContent=browserSerialPort?'Disconnect USB':'Connect USB';$('#usbBrowserHelp').hidden=!browserSerialPort;$('#wifiFields').hidden=online||!browserSerialPort;$('#wifiFlow').hidden=!(online||browserSerialPort);
    if(!online){$('#learnAgain').hidden=true;if(browserSerialPort){stp(1,2,'USB port connected to this page.');stp(2,0,'Choose Wi-Fi below to stream live CSI to Aeris.')}else if(!cloudCheckFailed){stp(1,0,'Connect the ESP32 by USB to this page.');stp(2,0,'Wi-Fi setup and room learning start after USB connects.')}updateConnectButton();return}
    stp(1,2,browserSerialPort?(browserSerialCloudUpload?'ESP32 connected to Aeris over Wi-Fi.':'USB connected · CSI relayed securely to Aeris.'):'ESP32 connected to Aeris over Wi-Fi.');
    if(s.calibrated){const nf=Number(s.nf),measured=Number.isFinite(nf)?` · noise floor ${nf.toFixed(2)}`:'';$('#learnAgain').hidden=false;stp(2,2,`Saved room baseline loaded${measured}`);$('#connectLearn').textContent='Room learned · Ready'}
    else{$('#learnAgain').hidden=true;stp(2,0,'Keep the room empty, then learn a fresh baseline.');$('#connectLearn').textContent='Learn this room';updateConnectButton()}
    return
   }
-  cloudCheckFailed=false;$('#cloudRetry').hidden=true;$('#localHostLink').hidden=true;$('#pft').textContent='Only nearby 2.4 GHz Wi-Fi networks are supported. Keep the room still during learning.';
+  cloudCheckFailed=false;$('#cloudRetry').hidden=true;$('#localHostLink').hidden=true;
   if(!s.usb){
    if(ST3[1]===1)return;
    if(ST3[1]===2)usbConnectionFailed=true;
@@ -606,7 +669,7 @@ const prq=$('#prq'),pre=$('#pre'),recPanel=$('#recPanel'),rc=$('#rc'),mdl=$('#md
 const panels=[[prq,pre],[recPanel,rc],[mdl,inf]];
 function updateModalState(){const opened=panels.some(([panel])=>!panel.hidden);overlay.hidden=!opened;overlay.setAttribute('aria-hidden',String(!opened));document.body.classList.toggle('panel-open',opened)}
 function closePanel(panel,trigger,restoreFocus=true){panel.hidden=true;trigger.setAttribute('aria-expanded','false');updateModalState();if(restoreFocus)trigger.focus()}
-function openPanel(panel,trigger){for(const [other,button] of panels){other.hidden=true;button.setAttribute('aria-expanded','false')}panel.hidden=false;trigger.setAttribute('aria-expanded','true');updateModalState();panel.querySelector('.close-panel').focus({preventScroll:true})}
+function openPanel(panel,trigger){for(const [other,button] of panels){other.hidden=true;button.setAttribute('aria-expanded','false')}if(panel===prq)renderSetupStage();panel.hidden=false;trigger.setAttribute('aria-expanded','true');updateModalState();panel.querySelector('.close-panel').focus({preventScroll:true})}
 function togglePanel(panel,trigger){if(panel.hidden)openPanel(panel,trigger);else closePanel(panel,trigger)}
 pre.onclick=e=>{e.stopPropagation();togglePanel(prq,pre)};
 $('#px').onclick=()=>closePanel(prq,pre);$('#recClose').onclick=()=>closePanel(recPanel,rc);
@@ -617,7 +680,7 @@ overlay.onclick=()=>{const opened=panels.find(([panel])=>!panel.hidden);if(opene
 addEventListener('keydown',e=>{if(e.key==='Escape'){const opened=panels.find(([panel])=>!panel.hidden);if(opened)closePanel(opened[0],opened[1])}});
 $('#pw').onclick=()=>{if(!ready)return;on=!on;if(REAL)api('/api/power',{on});$('#pw').setAttribute('aria-pressed',on);$('#led1').style.opacity=on?1:.15;$('#rl').style.opacity=on?1:.2;if(!on){ev=null;pred={k:null,c:.97};hold=0}};
 let eventStream=null;
-async function connectBackend(){try{let s;try{s=await api('/api/state',null,90000)}catch(error){if(error.status!==401)throw error;await api('/api/auth',{});s=await api('/api/state',null,90000)}REAL=true;cloudMode=!!s.cloud;on=!!s.power;$('#pw').setAttribute('aria-pressed',on);$('#led1').style.opacity=on?1:.15;$('#rl').style.opacity=on?1:.2;if(eventStream)eventStream.close();eventStream=new EventSource('/events');eventStream.onmessage=m=>{const d=JSON.parse(m.data);sg.push(d.sig);sg.shift();UNT=!!d.untrained;if(d.label&&d.label!=='Quiet'&&KEY[d.label]){const k=KEY[d.label];if(!ev||ev.k!==k)ev={k,age:0,dur:99};pred={k,c:d.conf}}else if(d.untrained&&d.moving){pred={k:null,c:0};ev=ev||{k:'stand',age:0,dur:99}}else{ev=null;pred={k:null,c:.97}}};INFO=await api('/api/info');if(INFO&&INFO.accuracy!=null)document.querySelector('#mdl .tag').textContent=INFO.trained_on_synthetic_only?'Trained on synthetic data':INFO.classes?.length<8?`Pilot · ${INFO.classes.length} classes`:'Trained model';const activeTab=$('#tabs button[aria-pressed="true"]');if(activeTab)panel(activeTab.dataset.t);await syncSetup();await refreshRecord()}catch(error){REAL=false;if(error.status===401)showSetupError(error.message||'Could not connect to the hosted Aeris dashboard.');setTimeout(connectBackend,10000)}}
+async function connectBackend(){try{let s;try{s=await api('/api/state',null,90000)}catch(error){if(error.status!==401)throw error;await api('/api/auth',{});s=await api('/api/state',null,90000)}REAL=true;cloudMode=!!s.cloud;on=!!s.power;$('#pw').setAttribute('aria-pressed',on);$('#led1').style.opacity=on?1:.15;$('#rl').style.opacity=on?1:.2;if(eventStream)eventStream.close();eventStream=new EventSource('/events');eventStream.onmessage=m=>{const d=JSON.parse(m.data);sg.push(d.sig);sg.shift();UNT=!!d.untrained;if(d.label&&d.label!=='Quiet'&&KEY[d.label]){const k=KEY[d.label];if(!ev||ev.k!==k)ev={k,age:0,dur:99};pred={k,c:d.conf}}else if(d.untrained&&d.moving){pred={k:null,c:0};ev=ev||{k:'stand',age:0,dur:99}}else{ev=null;pred={k:null,c:.97}}};INFO=await api('/api/info');if(INFO&&INFO.accuracy!=null)document.querySelector('#mdl .tag').textContent=INFO.trained_on_synthetic_only?'Synthetic-only model':isPublishedCnnPilot(INFO)?'Deployed CNN · recorded CSI':INFO.classes?.length<8?`Pilot · ${INFO.classes.length} classes`:'Trained model';const activeTab=$('#tabs button[aria-pressed="true"]');if(activeTab)panel(activeTab.dataset.t);await syncSetup();await refreshRecord()}catch(error){REAL=false;if(error.status===401)showSetupError(error.message||'Could not connect to the hosted Aeris dashboard.');setTimeout(connectBackend,10000)}}
 connectBackend();
 setInterval(()=>{if(REAL&&!checkingConnection)syncSetup()},5000);
 setInterval(refreshRecord,1000);

@@ -121,7 +121,27 @@ With the starter recordings in place, train and evaluate the CNN:
 python -m aeris.train --data ../data --model cnn1d
 ```
 
-Run this command from the `host/` directory. The training workflow requires at least three distinct takes per selected class. It separates recordings for evaluation; with a single participant, evaluation is take-based. Local recordings, room profiles, and generated model files are excluded from Git.
+Run this command from the `host/` directory. This is a separate cross-validation experiment; it does **not** create or report the checkpoint currently used by the public live demo. The training workflow requires at least three distinct takes per selected class. Local recordings, room profiles, and generated model files are excluded from Git.
+
+### Deployed CNN and evaluation
+
+The public real-time pipeline uses one **PyTorch 1D-CNN** (`shared_cnn1d.pt`), not the scripted animation on the Simulation page. It processes 3-second windows of 53 CSI bins (100 readings/second, 50% overlap) and predicts **Quiet, Walking, Clapping, Squatting, or Jumping**. The network has two Conv1D blocks (64 and 128 filters), global average pooling, and 59,141 trainable parameters.
+
+The deployed checkpoint was trained for 50 epochs on recorded CSI using AdamW and weighted cross-entropy. Its seeded split keeps whole recordings together: **19 training takes (631 windows, augmented to 1,893), 6 validation takes (232 windows), and 6 held-out test takes (112 windows)**. The held-out result is **60.7% window accuracy** and **60.5% macro-F1**. The recordings are from one participant in one room; these metrics describe this small pilot, not performance on unseen people or environments. Test windows overlap and should not be treated as independent participants or calibrated probabilities.
+
+To run the same local Lab training path, start the host from `host/`:
+
+```shell
+python live.py
+```
+
+In a second Windows PowerShell window, start the 50-epoch training run against the local `data/` recordings:
+
+```powershell
+Invoke-RestMethod -Uri http://localhost:8000/api/lab/train -Method Post -ContentType 'application/json' -Body '{"epochs":50,"learning_rate":0.001}'
+```
+
+The training API saves the resulting shared checkpoint under `host/models/`; restart the host to load that checkpoint for inference. The public demo's reported score above is for its deployed checkpoint, not a result from a newly run local experiment.
 
 ## Public deployment
 
@@ -133,7 +153,7 @@ The public site is available at [getaeris.vercel.app](https://getaeris.vercel.ap
 
 The hosted Render service is a **shared demo**, not a private or per-user workspace. Its live state is shared, and cloud ingestion is restricted to provisioned firmware or an authenticated dashboard session. CSI is processed live and is not retained as a personal dataset on the free host.
 
-To use a USB-connected ESP32 on the public site, open GetAeris in current Chrome or Edge, open the setup panel, choose **Connect USB**, and grant access to the ESP32. Keep that tab open while sensing; the browser reads the CSI stream and securely relays it to the shared cloud service. The setup panel can also scan nearby 2.4 GHz Wi-Fi and configure the board over USB. Close other serial-monitor apps before connecting. Browsers without Web Serial can use the local host at `http://localhost:8000/real`.
+The Real page guides setup in two steps: connect the ESP32 over USB, then select its Wi-Fi and learn a quiet-room baseline. Your computer may use Wi-Fi or Ethernet; the ESP32 itself requires 2.4 GHz Wi-Fi (5 GHz-only networks are unsupported). With the local host, keep the computer and ESP32 on the same router. On the public site, use current Chrome or Edge, grant USB access, and keep the tab open while it securely relays CSI to the shared cloud service. Close other serial-monitor apps before connecting. Browsers without Web Serial can use the local host at `http://localhost:8000/real`.
 
 For deployment, configure secrets in the hosting providers rather than committing them:
 
@@ -148,8 +168,11 @@ Never commit secret values, private CSI recordings, or locally generated model a
 - The firmware records CSI measurements, not camera images or microphone audio. CSI is still sensor data and can reveal movement patterns.
 - Obtain informed consent before collecting data. Use anonymous participant identifiers; do not put real names in filenames.
 - The current dataset and five-class model are a small research pilot. Results may change across people, rooms, router placement, and hardware.
+- The deployed checkpoint was evaluated on only six held-out takes (112 overlapping windows) from one participant and one room; the 60.7% accuracy is preliminary and does not establish generalization.
+- Its saved evaluation metadata contains aggregate scores and training history, but no per-class scores or confusion matrix; the dashboard identifies those figures as unavailable rather than estimating them.
+- The model reports one of five broad classes. Its scores are not calibrated probabilities, and a 3-second window can blur short actions.
 - Aeris does not identify individuals or estimate exact positions, and it should not be used for safety-critical decisions.
-- The hosted animation is illustrative. The hosted backend is shared and does not provide isolated accounts or private per-user storage.
+- The Simulation page is illustrative and does not run visitor CSI through the CNN. The hosted backend is shared and does not provide isolated accounts or private per-user storage.
 
 ## Repository layout
 
