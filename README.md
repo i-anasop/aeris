@@ -153,6 +153,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - Use `python live.py --demo` to check the dashboard without an ESP32; it generates synthetic signal data and is not a real CSI or model evaluation.
 
+- Run `live.py` and the `python -m aeris.train` command from `host/`; the package and default data paths assume that working directory.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
