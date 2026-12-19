@@ -163,6 +163,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - Replace `COM5` in collection commands with the ESP32 port shown on your computer; `COM5` is only an example.
 
+- The hosted USB flow needs a Web Serial-capable browser such as current Chrome or Edge and a secure page context; use the HTTPS site or `localhost`.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
