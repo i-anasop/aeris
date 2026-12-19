@@ -169,6 +169,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - A charge-only cable cannot carry serial CSI data; use a USB data cable and reconnect the board before selecting its port.
 
+- If local port scanning reports that pyserial is missing, activate the project virtual environment, run `python -m pip install -r host/requirements.txt`, and restart the host.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
