@@ -201,6 +201,10 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - The collector writes participant CSVs under the repository `data/` directory. Those recordings are intentionally excluded from Git; back up consented data separately if needed.
 
+### Model and deployment
+
+- The Lab training API saves its checkpoint under `host/models/`; restart the local host after training so inference loads the new checkpoint.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
