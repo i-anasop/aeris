@@ -183,6 +183,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - SSID names may be up to 32 UTF-8 bytes. Passwords may be blank for open networks, 8?63 bytes, or a 64-digit hexadecimal key.
 
+- A scan waits up to 15 seconds. If it times out, confirm the access point is on 2.4 GHz; if repeated scans fail, restart the ESP32 and flash the current firmware.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
