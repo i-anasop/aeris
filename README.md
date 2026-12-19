@@ -165,6 +165,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - The hosted USB flow needs a Web Serial-capable browser such as current Chrome or Edge and a secure page context; use the HTTPS site or `localhost`.
 
+- If Aeris cannot open the board, close Arduino Serial Monitor, PlatformIO Monitor, and other apps using that port, then reconnect from the dashboard.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
