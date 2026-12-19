@@ -185,6 +185,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - A scan waits up to 15 seconds. If it times out, confirm the access point is on 2.4 GHz; if repeated scans fail, restart the ESP32 and flash the current firmware.
 
+- Room learning collects a quiet baseline for about 20 seconds and times out after 45 seconds; keep the room empty and avoid movement during the measurement.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
