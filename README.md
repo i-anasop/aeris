@@ -155,6 +155,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - Run `live.py` and the `python -m aeris.train` command from `host/`; the package and default data paths assume that working directory.
 
+- The local HTTP server binds to all network interfaces. Keep port 8000 on a trusted network, use your firewall, and do not port-forward it to the public internet.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
