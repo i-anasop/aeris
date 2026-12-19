@@ -187,6 +187,10 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - Room learning collects a quiet baseline for about 20 seconds and times out after 45 seconds; keep the room empty and avoid movement during the measurement.
 
+### Recording and training
+
+- The collectors refuse to record without `--consent`; obtain the participant's informed agreement before starting any take.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
