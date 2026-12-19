@@ -159,6 +159,10 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - For local inference, `python live.py --model <path>` selects a model file; without `--model`, the host uses the first available model in `host/models/`.
 
+### USB and browser
+
+- Replace `COM5` in collection commands with the ESP32 port shown on your computer; `COM5` is only an example.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
