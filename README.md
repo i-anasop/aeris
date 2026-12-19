@@ -167,6 +167,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - If Aeris cannot open the board, close Arduino Serial Monitor, PlatformIO Monitor, and other apps using that port, then reconnect from the dashboard.
 
+- A charge-only cable cannot carry serial CSI data; use a USB data cable and reconnect the board before selecting its port.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
