@@ -171,6 +171,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - If local port scanning reports that pyserial is missing, activate the project virtual environment, run `python -m pip install -r host/requirements.txt`, and restart the host.
 
+- If the serial port opens but Aeris never receives the ready message, flash the repository firmware to the board and restart it before retrying.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
