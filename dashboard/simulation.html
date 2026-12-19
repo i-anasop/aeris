@@ -138,12 +138,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Arial,sans-serif}
 body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle,var(--dot) 1.1px,transparent 1.4px);background-size:22px 22px;pointer-events:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.quiet-flow{position:fixed;top:45%;left:16%;right:16%;height:2px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s ease}
-.quiet-flow.active{opacity:1}
-.quiet-flow::before{position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--purple) 72%,transparent) 12%,color-mix(in srgb,var(--purple) 72%,transparent) 88%,transparent);content:""}
-.quiet-flow::after{position:absolute;top:50%;right:0;width:7px;height:7px;border-top:2px solid var(--purple);border-right:2px solid var(--purple);content:"";transform:translateY(-50%) rotate(45deg)}
-.quiet-flow i{position:absolute;top:50%;left:0;width:14px;height:14px;border:2px solid var(--purple);border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--purple) 68%);box-shadow:0 0 18px color-mix(in srgb,var(--purple) 75%,transparent);transform:translate(-50%,-50%);animation:quiet-transfer 3.2s linear infinite}
-@keyframes quiet-transfer{0%{left:0;opacity:0;transform:translate(-50%,-50%) scale(.55)}8%{opacity:1}92%{opacity:1}100%{left:100%;opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+.quiet-mode .st{display:none}
 header{position:fixed;top:calc(24px + env(safe-area-inset-top,0px));left:28px;display:flex;align-items:center;gap:11px;font-size:19px;font-weight:600;letter-spacing:-.01em;z-index:12}
 header .lg{width:38px;height:38px;object-fit:contain;border-radius:9px;filter:drop-shadow(0 4px 10px #d9567f40)}
 header span{font-size:20px;font-weight:650;letter-spacing:.01em}
@@ -571,7 +566,6 @@ body.dialog-open .dialog.full-screen .screen-head{display:none}
 <a class="mode-link" href="/" aria-label="Return to mode selection" title="Mode selection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Modes</span></a>
 <button class="theme-link" id="themeToggle" type="button" aria-label="Switch to light theme" title="Switch theme"><svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
 <canvas id="cv" aria-hidden="true"></canvas>
-<div class="quiet-flow active" id="quietFlow" aria-hidden="true"><i></i></div>
 <div class="dev" id="l"><svg width="54" height="110" viewBox="0 0 74 150" aria-hidden="true"><defs><linearGradient id="pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3b44"/><stop offset="1" stop-color="#17232a"/></linearGradient><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset="1" stop-color="#a9b3ba"/></linearGradient></defs><rect x="4" y="2" width="66" height="146" rx="8" fill="url(#pcb)" stroke="#0f181d" stroke-width="1.2"/><g id="pins"></g><path d="M16 10h8v7h8v-7h8v7h8v-7h8" fill="none" stroke="#d9b45a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="24" width="44" height="38" rx="3" fill="url(#mt)" stroke="#8c979e" stroke-width=".8"/><text x="37" y="40" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="5.6" fill="#44525b">ESP32</text><text x="37" y="48" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="4.2" fill="#6c7a83">WROOM-32</text><rect x="26" y="70" width="22" height="14" rx="2" fill="#10191e"/><circle id="led1" cx="52" cy="76" r="2.4" fill="#3fe08a"/><circle cx="22" cy="76" r="2" fill="#e04b4b" opacity=".7"/><rect x="15" y="96" width="8" height="8" rx="2" fill="#c9d0d5"/><rect x="51" y="96" width="8" height="8" rx="2" fill="#c9d0d5"/><rect x="22" y="130" width="30" height="18" rx="2.5" fill="url(#mt)" stroke="#8c979e" stroke-width=".8"/><rect x="28" y="136" width="18" height="6" rx="1.5" fill="#2a343a"/></svg><span>ESP32</span></div>
 <div class="dev" id="r"><svg width="110" height="88" viewBox="0 0 150 120" aria-hidden="true"><defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfc"/><stop offset="1" stop-color="#d4d8dc"/></linearGradient><linearGradient id="an" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a4046"/><stop offset="1" stop-color="#1c2024"/></linearGradient></defs><g transform="rotate(-9 34 62)"><rect x="28" y="10" width="11" height="54" rx="5.5" fill="url(#an)"/></g><g transform="rotate(9 116 62)"><rect x="111" y="10" width="11" height="54" rx="5.5" fill="url(#an)"/></g><rect x="8" y="58" width="134" height="46" rx="12" fill="url(#rb)" stroke="#aeb4ba" stroke-width="1"/><rect x="8" y="58" width="134" height="12" rx="6" fill="#fff" opacity=".6"/><g id="rl"><circle cx="30" cy="86" r="3" fill="#3fe08a"/><circle cx="44" cy="86" r="3" fill="#3fe08a"/><circle cx="58" cy="86" r="3" fill="#f2c14e"/><circle cx="72" cy="86" r="3" fill="#7fb6ff"/></g><rect x="98" y="80" width="34" height="12" rx="6" fill="#2a3036" opacity=".12"/><rect x="26" y="104" width="10" height="5" rx="2" fill="#30363c"/><rect x="114" y="104" width="10" height="5" rx="2" fill="#30363c"/></svg><span>Router</span></div>
 <div class="mt"><small>Select movement</small><button class="movement-trigger" id="movementTrigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="movementMenu"><span id="mty">Quiet</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
@@ -628,7 +622,7 @@ const labels=['Quiet','Person walking','Person clapping','Person squatting','Per
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state={server:null,flow:'forward',activeDialog:null,returnFocus:null,selectedLayerIndex:null};
 let publicPreviewLoaded=false;
-const canvas=$('#cv'),ctx=canvas.getContext('2d'),quietFlow=$('#quietFlow');
+const canvas=$('#cv'),ctx=canvas.getContext('2d');
 const E=t=>t*t*(3-2*t),CC=110,RW=14,NK=CC*RW,GA=2.399963,PHI=.618034,PH2=.754877,signalBuffer=new Array(140).fill(0);
 /* ===== AERIS MOVEMENT ENGINE v2 — START (paste of aeris-movement-engine.js, keep unchanged) ===== */
 /* ============================================================================
@@ -892,6 +886,7 @@ root.AerisMovement = { version: 2, pose, events, PERIOD, GROUND_SPEED, createSta
 /* ===== AERIS MOVEMENT ENGINE v2 — END ===== */
 const motions=[{label:'Quiet',kind:'quiet'},{label:'Walking',kind:'walk'},{label:'Clapping',kind:'clap'},{label:'Squatting',kind:'squat'},{label:'Jumping',kind:'jump'}];
 let D=[],motionIndex=0,motionElapsed=0,T=0,drift=0,energy=0,fo=0,fk='walk',ev=null,lastFrame=performance.now(),Z={x0:0,x1:innerWidth,cy:innerHeight*.45,h:Math.min(innerHeight*.36,300)};
+document.body.classList.toggle('quiet-mode',motions[motionIndex].kind==='quiet');
 function initDots(){D=[];for(let index=0;index<NK;index++){const column=index%CC,row=Math.floor(index/CC);D.push({x:0,y:0,z:0,u:column/(CC-1),rn:(row-(RW-1)/2)/((RW-1)/2),s:index,lag:Math.random()*.6,sw:(Math.random()-.5)*5,r:Math.random()*.25,ph:Math.random()*6})}}
 const jk=(rx,ry,a,b,l1,l2)=>{const mx=rx+Math.sin(a)*l1,my=ry+Math.cos(a)*l1;return[mx,my,mx+Math.sin(b)*l2,my+Math.cos(b)*l2]};
 function pose(k,age){const P={lean:0,hy:0,hx:0,rot:0,sit:0,arm:[[.05,.12],[-.05,-.12]],leg:[[0,0],[0,0]]},clamp=value=>Math.max(0,Math.min(1,value)),phase=T*5.45,s=Math.sin(phase);
@@ -921,7 +916,7 @@ function bp(b,j,n){switch(b.t){
  case'cy':{const t=(j*PHI)%1,a=6.2832*((j*PH2)%1),dx=b.b[0]-b.a[0],dy=b.b[1]-b.a[1],dz=b.b[2]-b.a[2],l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l],e=Math.abs(d[2])>.9?[1,0,0]:[0,0,1];let n1=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];const m=Math.hypot(n1[0],n1[1],n1[2])||1;n1=[n1[0]/m,n1[1]/m,n1[2]/m];const n2=[d[1]*n1[2]-d[2]*n1[1],d[2]*n1[0]-d[0]*n1[2],d[0]*n1[1]-d[1]*n1[0]],r=b.r0+(b.r1-b.r0)*t,c=Math.cos(a)*r,s=Math.sin(a)*r*(b.sz||1);return[b.a[0]+dx*t+n1[0]*c+n2[0]*s,b.a[1]+dy*t+n1[1]*c+n2[1]*s,b.a[2]+dz*t+n1[2]*c+n2[2]*s]}
  case'pl':{let u,v;if(b.cols){u=(j%b.cols)/(b.cols-1);v=Math.floor(j/b.cols)/Math.max(1,Math.ceil(n/b.cols)-1)}else{u=(j*PHI)%1;v=(j*PH2)%1}return[b.o[0]+b.u[0]*u+b.v[0]*v,b.o[1]+b.u[1]*u+b.v[1]*v,b.o[2]+b.u[2]*u+b.v[2]*v]}
  case'gd':{const u=(j*PHI)%1,v=(j*PH2)%1;return[-130+((u*260-T*b.sc)%260+260)%260,108,-95+190*v]}}return[0,0,0]}
-function sizeScene(){const left=$('#l').getBoundingClientRect(),right=$('#r').getBoundingClientRect(),leftDevice=$('#l svg').getBoundingClientRect(),rightDevice=$('#r svg').getBoundingClientRect();Z={x0:left.right+34,x1:right.left-34,cy:innerHeight*.45,h:Math.min(innerHeight*.36,300)};quietFlow.style.left=`${leftDevice.right+14}px`;quietFlow.style.right=`${innerWidth-rightDevice.left+14}px`;quietFlow.style.top=`${((leftDevice.top+leftDevice.height/2)+(rightDevice.top+rightDevice.height/2))/2}px`}
+function sizeScene(){const left=$('#l').getBoundingClientRect(),right=$('#r').getBoundingClientRect();Z={x0:left.right+34,x1:right.left-34,cy:innerHeight*.45,h:Math.min(innerHeight*.36,300)}}
 sizeScene();
 function escapeText(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
 function displayClass(name){const label=String(name||'').replace('Person ','');return label.charAt(0).toUpperCase()+label.slice(1)}
@@ -931,7 +926,7 @@ $('#themeToggle').addEventListener('click',()=>setTheme(document.documentElement
 const movementTrigger=$('#movementTrigger'),movementMenu=$('#movementMenu');
 function closeMovementMenu(restoreFocus=false){movementMenu.hidden=true;movementTrigger.setAttribute('aria-expanded','false');if(restoreFocus)movementTrigger.focus()}
 function positionMovementMenu(){const rect=movementTrigger.getBoundingClientRect(),gap=9,safe=12,below=innerHeight-rect.bottom-gap-safe,above=rect.top-gap-safe,openAbove=below<Math.min(movementMenu.scrollHeight,280)&&above>below,maxHeight=Math.max(0,Math.min(280,openAbove?above:below));movementMenu.style.maxHeight=`${maxHeight}px`;movementMenu.style.top=`${Math.max(safe,openAbove?rect.top-gap-maxHeight:rect.bottom+gap)}px`}
-function selectMotion(kind,restoreFocus=true){const index=motions.findIndex(motion=>motion.kind===kind);if(index<0)return;motionIndex=index;motionElapsed=0;drift=0;energy=0;signalBuffer.fill(0);const motion=motions[index];if(motion.kind!=='quiet')fk=motion.kind;quietFlow.classList.toggle('active',motion.kind==='quiet');ev={age:0};$('#mty').textContent=motion.label;$('#lab').textContent=`${publicPreviewLoaded?'Public preview':'Simulation'} · ${motion.label}`;$('#sub').textContent=publicPreviewLoaded?`${motion.label} illustrative CSI animation`:`${motion.label} CSI pattern`;$('#bd').style.background=motion.kind==='quiet'?'var(--muted)':'var(--purple)';$('#bd').style.boxShadow=motion.kind==='quiet'?'none':'0 0 0 5px color-mix(in srgb,var(--purple) 22%,transparent)';$$('[data-motion]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.motion===kind)));closeMovementMenu(restoreFocus)}
+function selectMotion(kind,restoreFocus=true){const index=motions.findIndex(motion=>motion.kind===kind);if(index<0)return;motionIndex=index;motionElapsed=0;drift=0;energy=0;signalBuffer.fill(0);const motion=motions[index];document.body.classList.toggle('quiet-mode',motion.kind==='quiet');if(motion.kind!=='quiet')fk=motion.kind;ev={age:0};$('#mty').textContent=motion.label;$('#lab').textContent=`${publicPreviewLoaded?'Public preview':'Simulation'} · ${motion.label}`;$('#sub').textContent=publicPreviewLoaded?`${motion.label} illustrative CSI animation`:`${motion.label} CSI pattern`;$('#bd').style.background=motion.kind==='quiet'?'var(--muted)':'var(--purple)';$('#bd').style.boxShadow=motion.kind==='quiet'?'none':'0 0 0 5px color-mix(in srgb,var(--purple) 22%,transparent)';$$('[data-motion]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.motion===kind)));closeMovementMenu(restoreFocus)}
 movementTrigger.addEventListener('click',()=>{if(!movementMenu.hidden){closeMovementMenu();return}movementMenu.hidden=false;positionMovementMenu();movementTrigger.setAttribute('aria-expanded','true');const selected=movementMenu.querySelector('[aria-pressed="true"]'),menuRect=movementMenu.getBoundingClientRect(),optionRect=selected.getBoundingClientRect();if(optionRect.bottom>menuRect.bottom)movementMenu.scrollTop+=optionRect.bottom-menuRect.bottom;else if(optionRect.top<menuRect.top)movementMenu.scrollTop-=menuRect.top-optionRect.top;selected.focus({preventScroll:true})});
 $$('[data-motion]').forEach(button=>button.addEventListener('click',()=>selectMotion(button.dataset.motion)));
 document.addEventListener('click',event=>{if(!movementMenu.hidden&&!movementMenu.contains(event.target)&&!movementTrigger.contains(event.target))closeMovementMenu()});
@@ -1031,21 +1026,41 @@ function updateSimulation(dt){T+=reduceMotion?0:dt;motionElapsed+=reduceMotion?0
  else if(motion.kind==='clap')value=Math.pow(Math.max(0,Math.sin(6.28*2.2*age)),8);
  else if(motion.kind==='squat')value=.6*Math.max(0,Math.sin(6.28*.4*age));
  else if(motion.kind==='jump')value=Math.pow(Math.max(0,Math.sin(6.28*2.5*age)),3);
- const quiet=motion.kind==='quiet';if(!quiet){fk=motion.kind;ev={age}}drift+=-drift*(quiet?2.5:.8)*dt+(Math.random()*2-1)*(quiet?.008:.07)*Math.sqrt(dt);const quietWave=quiet ? .025*Math.sin(T*3.2)+.008*Math.sin(T*6.4+1.1) : 0;signalBuffer.push(reduceMotion?0:drift+(quiet?quietWave:value)+(Math.random()-.5)*(quiet?.006:.05));signalBuffer.shift();
+ const quiet=motion.kind==='quiet';if(!quiet){fk=motion.kind;ev={age}}drift+=-drift*(quiet?2.5:.8)*dt+(Math.random()*2-1)*(quiet?.008:.07)*Math.sqrt(dt);const quietWave=quiet ? .045*Math.sin(T*1.7)+.018*Math.sin(T*2.7+1.1) : 0;signalBuffer.push(reduceMotion?0:drift+(quiet?quietWave:value)+(Math.random()-.5)*(quiet?.012:.05));signalBuffer.shift();
  const recent=signalBuffer.slice(-24),mean=recent.reduce((sum,sample)=>sum+sample,0)/recent.length;energy=Math.min(1,Math.sqrt(recent.reduce((sum,sample)=>sum+(sample-mean)**2,0)/recent.length)*2.6);
  const active=!quiet;fo+=((active?1:0)-fo)*Math.min(1,dt*3.5);
 }
 const rgbH=value=>{const stops=[[0,[47,191,113]],[.35,[200,217,58]],[.65,[255,154,43]],[1,[255,77,61]]];value=Math.max(0,Math.min(1,value));for(let index=1;index<stops.length;index++)if(value<=stops[index][0]){const before=stops[index-1],after=stops[index],ratio=(value-before[0])/(after[0]-before[0]);return before[1].map((channel,i)=>channel+(after[1][i]-channel)*ratio)}return[255,77,61]};
 const rgbG=(u,fall)=>{if(fall){const start=[217,58,48],end=[255,90,70],amount=1-u;return start.map((channel,index)=>channel+(end[index]-channel)*amount)}const low=[228,240,106],mid=[70,219,169],high=[61,140,240];return u<.5?low.map((channel,index)=>channel+(mid[index]-channel)*u*2):mid.map((channel,index)=>channel+(high[index]-channel)*(u-.5)*2)};
+function drawQuietSignal(){
+ if(!D.length)initDots();
+ const{x0,x1,cy}=Z,span=x1-x0,mx=(x0+x1)/2,sc=Math.min(1.3,Z.h/250),cP=Math.cos(.45),sP=Math.sin(.45);
+ D.forEach(p=>{
+  const sample=signalBuffer[Math.floor(p.u*(signalBuffer.length-1))];
+  const X=x0+p.u*span-mx,Y=26-sample*85*(1-.4*Math.abs(p.rn)),Zz=p.rn*140;
+  p.x+=(X-p.x)*.2;p.y+=(Y-p.y)*.2;p.z+=(Zz-p.z)*.2;
+  const yr=p.y*cP-p.z*sP,z2=p.y*sP+p.z*cP,s=650/(650+z2),shade=rgbG(Math.max(0,Math.min(1,(p.y/sc+105)/215)),false);
+  const shimmer=.94+.06*Math.sin(T*1.7-p.u*5+p.rn*1.4);
+  ctx.globalAlpha=shimmer*(.3+.7*Math.max(0,Math.min(1,(s-.78)/.42)));
+  ctx.fillStyle=`rgb(${shade.map(Math.round).join(',')})`;
+  const radius=(1.7+.12*Math.sin(T*1.7-p.u*5+p.rn*1.4))*s*1.1;
+  ctx.beginPath();ctx.arc(mx+p.x*s,cy+yr*s,radius,0,6.3);ctx.fill()
+ });
+ ctx.globalAlpha=1
+}
 /* AERIS: renderFrame now delegates all dot drawing (figure, hands, floor, ripples) to AerisMovement. The old pose()/bones()/bp() above are legacy and no longer called. */
 const aerisStage=AerisMovement.createStage({dots:1650,kind:'walk'});
 function renderFrame(now=performance.now()){const dt=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;updateSimulation(dt);
  const width=innerWidth,height=innerHeight,ratio=Math.min(devicePixelRatio||1,width*height>1.6e6?1.5:2);if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)){canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio)}
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
- const{x0,x1,cy}=Z,span=x1-x0,mx=(x0+x1)/2,sc=Math.min(1.3,Z.h/250),quiet=motions[motionIndex].kind==='quiet',front=(T*.28)%1.3-.15;
- aerisStage.setMovement(fk);aerisStage.update(reduceMotion?0:dt,fo);
- aerisStage.draw(ctx,{mx,cy,sc,span,fo,theme:document.documentElement.dataset.theme==='latte'?'latte':'dark',dt,W:width,
-  waveFn:u=>{const offset=u-front,envelope=reduceMotion?0:Math.exp(-Math.pow(offset/.09,2));return quiet?.24*envelope*Math.sin(offset*60):signalBuffer[Math.floor(u*(signalBuffer.length-1))]}});
+ const quiet=motions[motionIndex].kind==='quiet';
+ if(quiet)drawQuietSignal();
+ else{
+  const{x0,x1,cy}=Z,span=x1-x0,mx=(x0+x1)/2,sc=Math.min(1.3,Z.h/250);
+  aerisStage.setMovement(fk);aerisStage.update(reduceMotion?0:dt,fo);
+  aerisStage.draw(ctx,{mx,cy,sc,span,fo,theme:document.documentElement.dataset.theme==='latte'?'latte':'dark',dt,W:width,
+   waveFn:u=>signalBuffer[Math.floor(u*(signalBuffer.length-1))]})
+ }
  requestAnimationFrame(renderFrame)}
 addEventListener('resize',()=>{sizeScene();renderDialog()});
 function renderPublicPreview(info){
