@@ -177,6 +177,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - The ESP32 scans and joins 2.4 GHz Wi-Fi only; a 5 GHz-only access point will not appear as a usable network.
 
+- For local sensing, connect the computer running Aeris and the ESP32 to the same router or access point.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
