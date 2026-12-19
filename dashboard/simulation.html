@@ -138,6 +138,12 @@ html,body{height:100%;margin:0;overflow:hidden}
 body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Arial,sans-serif}
 body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle,var(--dot) 1.1px,transparent 1.4px);background-size:22px 22px;pointer-events:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.quiet-flow{position:fixed;top:45%;left:16%;right:16%;height:2px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.quiet-flow.active{opacity:1}
+.quiet-flow::before{position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--purple) 72%,transparent) 12%,color-mix(in srgb,var(--purple) 72%,transparent) 88%,transparent);content:""}
+.quiet-flow::after{position:absolute;top:50%;right:0;width:7px;height:7px;border-top:2px solid var(--purple);border-right:2px solid var(--purple);content:"";transform:translateY(-50%) rotate(45deg)}
+.quiet-flow i{position:absolute;top:50%;left:0;width:14px;height:14px;border:2px solid var(--purple);border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--purple) 68%);box-shadow:0 0 18px color-mix(in srgb,var(--purple) 75%,transparent);transform:translate(-50%,-50%);animation:quiet-transfer 3.2s linear infinite}
+@keyframes quiet-transfer{0%{left:0;opacity:0;transform:translate(-50%,-50%) scale(.55)}8%{opacity:1}92%{opacity:1}100%{left:100%;opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
 header{position:fixed;top:calc(24px + env(safe-area-inset-top,0px));left:28px;display:flex;align-items:center;gap:11px;font-size:19px;font-weight:600;letter-spacing:-.01em;z-index:12}
 header .lg{width:38px;height:38px;object-fit:contain;border-radius:9px;filter:drop-shadow(0 4px 10px #d9567f40)}
 header span{font-size:20px;font-weight:650;letter-spacing:.01em}
@@ -157,7 +163,7 @@ header span{font-size:20px;font-weight:650;letter-spacing:.01em}
 .movement-trigger:hover,.movement-trigger[aria-expanded=true]{transform:translateY(-1px);border-color:color-mix(in srgb,var(--purple) 50%,transparent);background:var(--btn)}
 .movement-trigger svg{width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .movement-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
-.movement-menu{position:fixed;top:calc(150px + env(safe-area-inset-top,0px));left:50%;z-index:4;width:min(310px,calc(100vw - 32px));transform:translateX(-50%);display:grid;gap:5px;padding:8px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:18px;background:var(--pill);box-shadow:0 20px 56px #0006;backdrop-filter:blur(20px)}
+.movement-menu{position:fixed;top:calc(150px + env(safe-area-inset-top,0px));left:50%;z-index:4;width:min(310px,calc(100vw - 32px));max-height:min(280px,calc(100dvh - 170px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;transform:translateX(-50%);display:grid;gap:5px;padding:8px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:18px;background:var(--pill);box-shadow:0 20px 56px #0006;backdrop-filter:blur(20px)}
 .movement-menu[hidden]{display:none}
 .movement-option{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:6px 9px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 .movement-option:hover{background:var(--btn)}
@@ -565,6 +571,7 @@ body.dialog-open .dialog.full-screen .screen-head{display:none}
 <a class="mode-link" href="/" aria-label="Return to mode selection" title="Mode selection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Modes</span></a>
 <button class="theme-link" id="themeToggle" type="button" aria-label="Switch to light theme" title="Switch theme"><svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
 <canvas id="cv" aria-hidden="true"></canvas>
+<div class="quiet-flow active" id="quietFlow" aria-hidden="true"><i></i></div>
 <div class="dev" id="l"><svg width="54" height="110" viewBox="0 0 74 150" aria-hidden="true"><defs><linearGradient id="pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3b44"/><stop offset="1" stop-color="#17232a"/></linearGradient><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset="1" stop-color="#a9b3ba"/></linearGradient></defs><rect x="4" y="2" width="66" height="146" rx="8" fill="url(#pcb)" stroke="#0f181d" stroke-width="1.2"/><g id="pins"></g><path d="M16 10h8v7h8v-7h8v7h8v-7h8" fill="none" stroke="#d9b45a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="24" width="44" height="38" rx="3" fill="url(#mt)" stroke="#8c979e" stroke-width=".8"/><text x="37" y="40" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="5.6" fill="#44525b">ESP32</text><text x="37" y="48" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="4.2" fill="#6c7a83">WROOM-32</text><rect x="26" y="70" width="22" height="14" rx="2" fill="#10191e"/><circle id="led1" cx="52" cy="76" r="2.4" fill="#3fe08a"/><circle cx="22" cy="76" r="2" fill="#e04b4b" opacity=".7"/><rect x="15" y="96" width="8" height="8" rx="2" fill="#c9d0d5"/><rect x="51" y="96" width="8" height="8" rx="2" fill="#c9d0d5"/><rect x="22" y="130" width="30" height="18" rx="2.5" fill="url(#mt)" stroke="#8c979e" stroke-width=".8"/><rect x="28" y="136" width="18" height="6" rx="1.5" fill="#2a343a"/></svg><span>ESP32</span></div>
 <div class="dev" id="r"><svg width="110" height="88" viewBox="0 0 150 120" aria-hidden="true"><defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfc"/><stop offset="1" stop-color="#d4d8dc"/></linearGradient><linearGradient id="an" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a4046"/><stop offset="1" stop-color="#1c2024"/></linearGradient></defs><g transform="rotate(-9 34 62)"><rect x="28" y="10" width="11" height="54" rx="5.5" fill="url(#an)"/></g><g transform="rotate(9 116 62)"><rect x="111" y="10" width="11" height="54" rx="5.5" fill="url(#an)"/></g><rect x="8" y="58" width="134" height="46" rx="12" fill="url(#rb)" stroke="#aeb4ba" stroke-width="1"/><rect x="8" y="58" width="134" height="12" rx="6" fill="#fff" opacity=".6"/><g id="rl"><circle cx="30" cy="86" r="3" fill="#3fe08a"/><circle cx="44" cy="86" r="3" fill="#3fe08a"/><circle cx="58" cy="86" r="3" fill="#f2c14e"/><circle cx="72" cy="86" r="3" fill="#7fb6ff"/></g><rect x="98" y="80" width="34" height="12" rx="6" fill="#2a3036" opacity=".12"/><rect x="26" y="104" width="10" height="5" rx="2" fill="#30363c"/><rect x="114" y="104" width="10" height="5" rx="2" fill="#30363c"/></svg><span>Router</span></div>
 <div class="mt"><small>Select movement</small><button class="movement-trigger" id="movementTrigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="movementMenu"><span id="mty">Quiet</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
@@ -621,7 +628,7 @@ const labels=['Quiet','Person walking','Person clapping','Person squatting','Per
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state={server:null,flow:'forward',activeDialog:null,returnFocus:null,selectedLayerIndex:null};
 let publicPreviewLoaded=false;
-const canvas=$('#cv'),ctx=canvas.getContext('2d');
+const canvas=$('#cv'),ctx=canvas.getContext('2d'),quietFlow=$('#quietFlow');
 const E=t=>t*t*(3-2*t),CC=110,RW=14,NK=CC*RW,GA=2.399963,PHI=.618034,PH2=.754877,signalBuffer=new Array(140).fill(0);
 /* ===== AERIS MOVEMENT ENGINE v2 — START (paste of aeris-movement-engine.js, keep unchanged) ===== */
 /* ============================================================================
@@ -914,7 +921,7 @@ function bp(b,j,n){switch(b.t){
  case'cy':{const t=(j*PHI)%1,a=6.2832*((j*PH2)%1),dx=b.b[0]-b.a[0],dy=b.b[1]-b.a[1],dz=b.b[2]-b.a[2],l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l],e=Math.abs(d[2])>.9?[1,0,0]:[0,0,1];let n1=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];const m=Math.hypot(n1[0],n1[1],n1[2])||1;n1=[n1[0]/m,n1[1]/m,n1[2]/m];const n2=[d[1]*n1[2]-d[2]*n1[1],d[2]*n1[0]-d[0]*n1[2],d[0]*n1[1]-d[1]*n1[0]],r=b.r0+(b.r1-b.r0)*t,c=Math.cos(a)*r,s=Math.sin(a)*r*(b.sz||1);return[b.a[0]+dx*t+n1[0]*c+n2[0]*s,b.a[1]+dy*t+n1[1]*c+n2[1]*s,b.a[2]+dz*t+n1[2]*c+n2[2]*s]}
  case'pl':{let u,v;if(b.cols){u=(j%b.cols)/(b.cols-1);v=Math.floor(j/b.cols)/Math.max(1,Math.ceil(n/b.cols)-1)}else{u=(j*PHI)%1;v=(j*PH2)%1}return[b.o[0]+b.u[0]*u+b.v[0]*v,b.o[1]+b.u[1]*u+b.v[1]*v,b.o[2]+b.u[2]*u+b.v[2]*v]}
  case'gd':{const u=(j*PHI)%1,v=(j*PH2)%1;return[-130+((u*260-T*b.sc)%260+260)%260,108,-95+190*v]}}return[0,0,0]}
-function sizeScene(){const left=$('#l').getBoundingClientRect(),right=$('#r').getBoundingClientRect();Z={x0:left.right+34,x1:right.left-34,cy:innerHeight*.45,h:Math.min(innerHeight*.36,300)}}
+function sizeScene(){const left=$('#l').getBoundingClientRect(),right=$('#r').getBoundingClientRect(),leftDevice=$('#l svg').getBoundingClientRect(),rightDevice=$('#r svg').getBoundingClientRect();Z={x0:left.right+34,x1:right.left-34,cy:innerHeight*.45,h:Math.min(innerHeight*.36,300)};quietFlow.style.left=`${leftDevice.right+14}px`;quietFlow.style.right=`${innerWidth-rightDevice.left+14}px`;quietFlow.style.top=`${((leftDevice.top+leftDevice.height/2)+(rightDevice.top+rightDevice.height/2))/2}px`}
 sizeScene();
 function escapeText(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
 function displayClass(name){const label=String(name||'').replace('Person ','');return label.charAt(0).toUpperCase()+label.slice(1)}
@@ -923,11 +930,15 @@ try{setTheme(localStorage.getItem('aeris.heat')||'plum')}catch{setTheme('plum')}
 $('#themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='plum'?'latte':'plum'));
 const movementTrigger=$('#movementTrigger'),movementMenu=$('#movementMenu');
 function closeMovementMenu(restoreFocus=false){movementMenu.hidden=true;movementTrigger.setAttribute('aria-expanded','false');if(restoreFocus)movementTrigger.focus()}
-function selectMotion(kind){const index=motions.findIndex(motion=>motion.kind===kind);if(index<0)return;motionIndex=index;motionElapsed=0;drift=0;energy=0;signalBuffer.fill(0);const motion=motions[index];if(motion.kind!=='quiet')fk=motion.kind;ev={age:0};$('#mty').textContent=motion.label;$('#lab').textContent=`${publicPreviewLoaded?'Public preview':'Simulation'} · ${motion.label}`;$('#sub').textContent=publicPreviewLoaded?`${motion.label} illustrative CSI animation`:`${motion.label} CSI pattern`;$('#bd').style.background=motion.kind==='quiet'?'var(--muted)':'var(--purple)';$('#bd').style.boxShadow=motion.kind==='quiet'?'none':'0 0 0 5px color-mix(in srgb,var(--purple) 22%,transparent)';$$('[data-motion]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.motion===kind)));closeMovementMenu(true)}
-movementTrigger.addEventListener('click',()=>{const open=movementMenu.hidden;movementMenu.hidden=!open;movementTrigger.setAttribute('aria-expanded',String(open));if(open)movementMenu.querySelector('[aria-pressed="true"]').focus()});
+function positionMovementMenu(){const rect=movementTrigger.getBoundingClientRect(),gap=9,safe=12,below=innerHeight-rect.bottom-gap-safe,above=rect.top-gap-safe,openAbove=below<Math.min(movementMenu.scrollHeight,280)&&above>below,maxHeight=Math.max(0,Math.min(280,openAbove?above:below));movementMenu.style.maxHeight=`${maxHeight}px`;movementMenu.style.top=`${Math.max(safe,openAbove?rect.top-gap-maxHeight:rect.bottom+gap)}px`}
+function selectMotion(kind,restoreFocus=true){const index=motions.findIndex(motion=>motion.kind===kind);if(index<0)return;motionIndex=index;motionElapsed=0;drift=0;energy=0;signalBuffer.fill(0);const motion=motions[index];if(motion.kind!=='quiet')fk=motion.kind;quietFlow.classList.toggle('active',motion.kind==='quiet');ev={age:0};$('#mty').textContent=motion.label;$('#lab').textContent=`${publicPreviewLoaded?'Public preview':'Simulation'} · ${motion.label}`;$('#sub').textContent=publicPreviewLoaded?`${motion.label} illustrative CSI animation`:`${motion.label} CSI pattern`;$('#bd').style.background=motion.kind==='quiet'?'var(--muted)':'var(--purple)';$('#bd').style.boxShadow=motion.kind==='quiet'?'none':'0 0 0 5px color-mix(in srgb,var(--purple) 22%,transparent)';$$('[data-motion]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.motion===kind)));closeMovementMenu(restoreFocus)}
+movementTrigger.addEventListener('click',()=>{if(!movementMenu.hidden){closeMovementMenu();return}movementMenu.hidden=false;positionMovementMenu();movementTrigger.setAttribute('aria-expanded','true');const selected=movementMenu.querySelector('[aria-pressed="true"]'),menuRect=movementMenu.getBoundingClientRect(),optionRect=selected.getBoundingClientRect();if(optionRect.bottom>menuRect.bottom)movementMenu.scrollTop+=optionRect.bottom-menuRect.bottom;else if(optionRect.top<menuRect.top)movementMenu.scrollTop-=menuRect.top-optionRect.top;selected.focus({preventScroll:true})});
 $$('[data-motion]').forEach(button=>button.addEventListener('click',()=>selectMotion(button.dataset.motion)));
 document.addEventListener('click',event=>{if(!movementMenu.hidden&&!movementMenu.contains(event.target)&&!movementTrigger.contains(event.target))closeMovementMenu()});
 addEventListener('keydown',event=>{if(event.key==='Escape'&&!movementMenu.hidden){event.stopPropagation();closeMovementMenu(true)}});
+addEventListener('resize',()=>{if(!movementMenu.hidden)positionMovementMenu()});
+const requestedMotion=new URLSearchParams(location.search).get('motion');
+if(requestedMotion&&motions.some(motion=>motion.kind===requestedMotion))selectMotion(requestedMotion,false);
 $('#pins').innerHTML=Array.from({length:12},(_,index)=>`<rect x="7" y="${34+index*9}" width="5" height="5" rx="1.2" fill="#d9b45a"/><rect x="62" y="${34+index*9}" width="5" height="5" rx="1.2" fill="#d9b45a"/>`).join('');
 $('#led1').style.opacity='1';
 $('#rl').style.opacity='1';
@@ -1031,10 +1042,10 @@ const aerisStage=AerisMovement.createStage({dots:1650,kind:'walk'});
 function renderFrame(now=performance.now()){const dt=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;updateSimulation(dt);
  const width=innerWidth,height=innerHeight,ratio=Math.min(devicePixelRatio||1,width*height>1.6e6?1.5:2);if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)){canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio)}
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
- const{x0,x1,cy}=Z,span=x1-x0,mx=(x0+x1)/2,sc=Math.min(1.3,Z.h/250),quiet=motions[motionIndex].kind==='quiet',front=(T*.35)%1.16;
+ const{x0,x1,cy}=Z,span=x1-x0,mx=(x0+x1)/2,sc=Math.min(1.3,Z.h/250),quiet=motions[motionIndex].kind==='quiet',front=(T*.28)%1.3-.15;
  aerisStage.setMovement(fk);aerisStage.update(reduceMotion?0:dt,fo);
  aerisStage.draw(ctx,{mx,cy,sc,span,fo,theme:document.documentElement.dataset.theme==='latte'?'latte':'dark',dt,W:width,
-  waveFn:u=>{const o=u-front,env=reduceMotion?0:Math.exp(-Math.pow(o/.11,2));return quiet?.035*env*Math.sin(o*72):signalBuffer[Math.floor(u*(signalBuffer.length-1))]}});
+  waveFn:u=>{const offset=u-front,envelope=reduceMotion?0:Math.exp(-Math.pow(offset/.09,2));return quiet?.24*envelope*Math.sin(offset*60):signalBuffer[Math.floor(u*(signalBuffer.length-1))]}});
  requestAnimationFrame(renderFrame)}
 addEventListener('resize',()=>{sizeScene();renderDialog()});
 function renderPublicPreview(info){
@@ -1050,8 +1061,8 @@ function renderPublicPreview(info){
  flowControls.hidden=false;
  flowControls.style.display='';
  $('#dock [data-open="network"]').setAttribute('aria-label','View model architecture');
- $('#lab').textContent='Public model preview';
- $('#sub').textContent='Illustrative animation · scores use held-out CSI recordings. Training with your own CSI requires local data.';
+ $('#lab').textContent=`Public preview · ${motions[motionIndex].label}`;
+ $('#sub').textContent=`${motions[motionIndex].label} illustrative preview · training needs local data`;
  publicPreviewLoaded=true;
 }
 async function poll(){
