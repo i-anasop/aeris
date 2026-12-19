@@ -149,6 +149,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - `python live.py` listens on port 8000 by default; open `http://localhost:8000` after starting it from `host/`.
 
+- If port 8000 is already in use, start the host with `python live.py --http 8001` and open `http://localhost:8001`.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
