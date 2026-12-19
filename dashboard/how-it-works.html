@@ -204,6 +204,72 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
 @media(max-width:760px){.footer-top{align-items:flex-start;flex-direction:column}.footer-top>span{display:none}}
 @media(max-width:520px){main.guide-main{padding:52px 0 54px}.guide-intro{margin-bottom:66px}.guide-intro h1{font-size:clamp(48px,13vw,68px)}.process-heading{margin-bottom:26px}.process-heading h2{font-size:clamp(36px,10vw,50px)}.step-nav a{grid-template-columns:1fr;gap:1px;min-height:52px;padding:7px 10px;font-size:10px}.step-nav a span{font-size:9px}.scene{min-height:220px;padding:14px}.signal-room{min-height:150px}.signal-node{width:75px;height:88px;flex-basis:75px}.signal-node svg{width:25px;height:25px}.person-mark{width:54px;height:88px;flex-basis:54px}.person-mark svg{width:45px;height:70px}.signal-waves{left:15%;right:15%}.scene-caption{bottom:4px;font-size:8px}.capture-layout{gap:9px}.board-card,.packet-card{min-height:122px;padding:11px}.serial-arrow{font-size:0}.serial-arrow svg{width:21px}.board-chip{width:66px;height:54px}.chart-panel{padding:14px}.network-panel{padding:14px}.result-panel{padding:15px}.card-copy{padding:22px 19px 25px}.card-copy>p{font-size:13px}.faq-section{margin-top:76px;padding-top:54px}.faq-list summary{padding:17px 32px 17px 0}.faq-answer{font-size:12px;padding-right:24px}.closing-panel{padding:39px 17px 20px;border-radius:22px}.closing-copy{margin-bottom:30px}.closing-copy h2{font-size:clamp(38px,10vw,52px)}.closing-copy p{font-size:12px}.closing-links{flex-direction:column;max-width:280px;margin:20px auto 0}.closing-links a{width:100%}.signal-reel{display:flex;overflow-x:auto;gap:8px;padding:0 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}.signal-reel::-webkit-scrollbar{display:none}.signal-tile{flex:0 0 118px;scroll-snap-align:start}.signal-tile:nth-child(2),.signal-tile:nth-child(4){--tile-offset:0px}.closing-caption{margin-top:10px}.footer-brand{min-height:92px;gap:10px}.footer-brand img{width:54px;height:54px;border-radius:14px}.footer-brand strong{font-size:64px}.footer-brand span{font-size:8px}.footer-bottom{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.signal-waves i{animation:none}}
+.scene{padding:18px 22px 16px}
+.scene-art{width:min(790px,100%);flex:1 1 auto;min-height:0;margin:7px auto;display:grid;place-items:center}
+.scene-art svg{width:100%;height:auto;max-height:248px;display:block;overflow:visible;font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+.scene-signal{background:linear-gradient(135deg,#f8eafa,#f9f4fb 55%,#eeeaff)}
+.scene-capture{background:linear-gradient(135deg,#e7f3f5,#f7f8fb 58%,#e9ecff)}
+.scene-prepare{background:linear-gradient(135deg,#edf0ff,#faf8fc 56%,#f7eafa)}
+.scene-model{background:linear-gradient(135deg,#161c58,#252a82 56%,#3d286b)}
+:root[data-theme=plum] .scene-model{background:linear-gradient(135deg,#101743,#1a1647 54%,#43204c)}
+.scene-result{background:linear-gradient(135deg,#f4eaff,#f6f5ff 54%,#e8edff)}
+.art-bg{fill:#fff9ff}
+.art-floor{fill:#f0e9f4;stroke:#ded3e4;stroke-width:1.5}
+.art-wall{fill:#fbf8fd;stroke:#e3d9e9;stroke-width:1.5}
+.art-grid{fill:none;stroke:#ddd4e4;stroke-width:1}
+.art-line{fill:none;stroke:#988ca0;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.art-label{fill:#706578;font-size:13px;font-weight:700;letter-spacing:1.7px}
+.art-heading{fill:#211827;font-size:19px;font-weight:700;letter-spacing:-.4px}
+.art-small{fill:#817689;font-size:13px;font-weight:600;letter-spacing:.3px}
+.art-device{fill:#fff;stroke:#e3d9e8;stroke-width:1.5}
+.art-shadow{fill:#362443;opacity:.09}
+.signal-beam{fill:none;stroke:#d92b99;stroke-width:3;stroke-linecap:round;stroke-dasharray:8 10}
+.signal-beam-alt{fill:none;stroke:#6777ec;stroke-width:2;stroke-linecap:round;stroke-dasharray:3 10;opacity:.72}
+.signal-beam.flow-dash,.signal-beam-alt.flow-dash{animation:beam-travel 2.8s linear infinite}
+.sensor-pulse{animation:node-breathe 2.5s ease-in-out infinite}
+.capture-circuit{fill:none;stroke:#358c80;stroke-width:2;stroke-linecap:round}
+.capture-pin{stroke:#d0aa61;stroke-width:2}
+.capture-wire{fill:none;stroke:#7182e8;stroke-width:5;stroke-linecap:round;stroke-dasharray:7 8}
+.capture-wire.flow-dash{animation:beam-travel 2.1s linear infinite}
+.chart-raw{fill:none;stroke:#d93c9c;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart-clean{fill:none;stroke:#5669df;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart-window{fill:#dce1ff;stroke:#6271e5;stroke-width:1.5}
+.chart-window.overlap{fill:#f5dcf1;fill-opacity:.8;stroke:#d5409d}
+.cnn-filter{fill:#f8daef;fill-opacity:.85;stroke:#d7319b;stroke-width:2}
+.cnn-feature{fill:#6576e7}
+.cnn-feature.dim{fill:#ced4fa}
+.cnn-arrow{fill:none;stroke:#9299cb;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cnn-label{fill:#dbdfff;font-size:13px;font-weight:700;letter-spacing:1.5px}
+.cnn-title{fill:#fff;font-size:18px;font-weight:700}
+.dashboard-line{fill:none;stroke:#596add;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-dot{fill:#d33198;stroke:#fff;stroke-width:3;animation:node-breathe 2.5s ease-in-out infinite}
+.dashboard-card{fill:#fff;stroke:#e5e5f1;stroke-width:1.5}
+.dashboard-pill{fill:#f7f7fc;stroke:#e4e3ef;stroke-width:1}
+.dashboard-pill.active{fill:#f9e3f3;stroke:#e28ac6;stroke-width:1.5}
+.dashboard-text{fill:#28263a;font-size:15px;font-weight:700}
+.dashboard-muted{fill:#77758d;font-size:12px;font-weight:600;letter-spacing:.4px}
+.chart-window{fill-opacity:.28}
+.chart-window.overlap{fill-opacity:.25}
+.scene-art .network-panel{width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;backdrop-filter:none}
+.scene-art .network-panel svg{max-height:248px}
+.cnn-stage{fill:#ffffff10;stroke:#ffffff35;stroke-width:1.5}
+.cnn-track{fill:none;stroke:#ffffff28;stroke-width:1}
+.cnn-wave{fill:none;stroke:#dbe0ff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.cnn-label{fill:#e2e5ff;font-size:14px;font-weight:750;letter-spacing:1.4px}
+.cnn-small{fill:#bfc5ec;font-size:12px;font-weight:600}
+.cnn-map{fill:#ffffff40}
+.cnn-map.active{fill:#e78dc9}
+.cnn-output{fill:#ffffff12;stroke:#ffffff35;stroke-width:1}
+.cnn-output.active{fill:#f8dcef;stroke:#f6acd9;stroke-width:1.5}
+.cnn-output-text{fill:#51284c;font-size:13px;font-weight:800}
+.scene-model .cnn-filter{transform-box:fill-box;transform-origin:center;animation:kernel-scan 4.5s ease-in-out infinite alternate}
+.scene-result .scene-art svg{max-height:248px}
+@keyframes beam-travel{to{stroke-dashoffset:-54}}
+@keyframes node-breathe{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes kernel-scan{from{transform:translateX(-16px)}to{transform:translateX(58px)}}
+@media(max-width:760px){.scene{padding:16px 18px 14px}.scene-art svg{max-height:230px}}
+@media(max-width:520px){.scene{min-height:236px;padding:14px 12px 12px}.scene-art{width:100%;margin:4px auto}.scene-art svg{max-height:195px}.scene-meta,.scene-foot{font-size:8px;letter-spacing:.09em}}
+@media(prefers-reduced-motion:reduce){.flow-dash,.sensor-pulse,.dashboard-dot,.scene-model .cnn-filter{animation:none!important}}
 </style>
 </head>
 <body>
@@ -242,12 +308,39 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
      <article class="process-card" id="step-signal" data-process-step="0">
       <div class="scene scene-signal" role="img" aria-label="Illustration of a Wi-Fi access point, a person, and an ESP32 sensor exchanging radio signals">
        <div class="scene-meta"><span>THE INVISIBLE LAYER</span><span>01 — 05</span></div>
-       <div class="signal-room">
-        <div class="signal-node"><svg viewBox="0 0 32 32"><rect x="6" y="17" width="20" height="9" rx="2"/><path d="M10 17v-2m12 2v-2M11 22h.01m5 0h.01m5 0h.01M10 11a9 9 0 0 1 12 0m-9-3a5 5 0 0 1 6 0"/></svg><small>WI-FI ROUTER</small></div>
-        <div class="signal-waves" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="person-mark"><svg viewBox="0 0 64 96" aria-hidden="true"><circle cx="32" cy="13" r="9"/><path d="M21 27c2-4 6-6 11-6s9 2 11 6l4 24-8 3-2-15-1 22 9 22-8 3-11-20-10 20-8-3 9-22-1-22-2 15-8-3 4-24Z"/></svg></div>
-        <div class="signal-node"><svg viewBox="0 0 32 32"><rect x="7" y="6" width="18" height="20" rx="3"/><path d="M12 11h8v6h-8zm-2 10h.01m4 0h.01m4 0h.01m4 0h.01M11 3v3m5-3v3m5-3v3m-10 20v3m5-3v3m5-3v3"/></svg><small>ESP32 SENSOR</small></div>
-        <span class="scene-caption">Movement subtly changes the path—not the person’s image.</span>
+       <div class="scene-art">
+        <svg viewBox="0 0 760 270" aria-hidden="true">
+         <rect class="art-bg" x="4" y="4" width="752" height="262" rx="23"/>
+         <path class="art-wall" d="m52 66 328-48 328 48v117H52z"/>
+         <path class="art-floor" d="M52 183 380 129l328 54v49l-328 22-328-22Z"/>
+         <path class="art-grid" d="M52 183 380 231m0-102v102m-164-75v67m328-67v67m-410-44 266-42 266 42m-421-21 234-37 234 37"/>
+         <path class="signal-beam flow-dash" d="M198 137c63-2 87-34 134-28 25 3 28 24 48 24s23-37 48-37c48 0 70 43 138 41"/>
+         <path class="signal-beam-alt flow-dash" d="M198 143c70 38 114 35 159 1 24-18 42-19 64 1 39 36 83 32 145-4"/>
+         <path class="signal-beam-alt" d="M207 120c47-40 83-49 124-32m122-7c47-27 90-26 135 3"/>
+         <circle class="sensor-pulse" cx="271" cy="122" r="5" fill="#d92b99"/>
+         <circle class="sensor-pulse" cx="485" cy="100" r="5" fill="#6677ec"/>
+         <ellipse class="art-shadow" cx="380" cy="204" rx="40" ry="9"/>
+         <g>
+          <circle cx="380" cy="91" r="15" fill="#35253d"/>
+          <path d="M360 113c4-8 11-12 20-12s16 4 20 12l8 40-14 4-5-26-2 37 17 31-13 7-20-28-19 28-13-7 17-31-2-37-5 26-14-4z" fill="#d92b99"/>
+          <path d="m365 151-21 25m51-25 21 25" fill="none" stroke="#35253d" stroke-width="8" stroke-linecap="round"/>
+          <path d="m365 197-9 12m39-12 9 12" fill="none" stroke="#35253d" stroke-width="8" stroke-linecap="round"/>
+         </g>
+         <g transform="translate(83 108)">
+          <rect class="art-device" width="128" height="75" rx="15"/>
+          <path d="M46 35c10-9 26-9 36 0m-29 7c6-5 16-5 22 0m-11 7h.01" fill="none" stroke="#d92b99" stroke-width="3" stroke-linecap="round"/>
+          <path d="M37 53h54m-43 0v9m32-9v9" class="art-line"/>
+          <text class="art-label" x="64" y="72" text-anchor="middle" font-size="10">ROUTER</text>
+         </g>
+         <g transform="translate(549 108)">
+          <rect class="art-device" width="128" height="75" rx="15"/>
+          <rect x="46" y="18" width="36" height="38" rx="7" fill="#e9eaff" stroke="#a9b0ee"/>
+          <path d="M52 24h24v15H52zm-4 21h2m5 0h2m5 0h2m5 0h2" fill="none" stroke="#6474df" stroke-width="2" stroke-linecap="round"/>
+          <path d="M56 13v5m8-5v5m8-5v5m-16 38v5m8-5v5m8-5v5" stroke="#6474df" stroke-width="2"/>
+          <text class="art-label" x="64" y="72" text-anchor="middle" font-size="10">ESP32 CSI</text>
+         </g>
+         <text class="art-small" x="380" y="250" text-anchor="middle">A moving body changes the radio path between devices</text>
+        </svg>
        </div>
        <div class="scene-foot"><span>RADIO SIGNAL IN A ROOM</span><span class="live-indicator">NO CAMERA FEED</span></div>
       </div>
@@ -257,10 +350,38 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
      <article class="process-card" id="step-capture" data-process-step="1">
       <div class="scene scene-capture" role="img" aria-label="Illustration of an ESP32 measuring Wi-Fi channel information and sending measurements over USB to a computer">
        <div class="scene-meta"><span>THE SENSOR</span><span>02 — 05</span></div>
-       <div class="capture-layout">
-        <div class="board-card"><div class="board-label"><span>ESP32</span><b>2.4 GHz</b></div><div class="board-chip">CSI</div><div class="board-foot">listens to Wi-Fi packets</div></div>
-        <div class="serial-arrow"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M2 10h25m-7-7 7 7-7 7"/></svg>USB</div>
-        <div class="packet-card"><div class="packet-label"><span>TO YOUR COMPUTER</span><span>DATA</span></div><div class="packet-rows" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+       <div class="scene-art">
+        <svg viewBox="0 0 760 270" aria-hidden="true">
+         <rect class="art-bg" x="4" y="4" width="752" height="262" rx="23"/>
+         <ellipse class="art-shadow" cx="211" cy="220" rx="157" ry="12"/>
+         <rect x="47" y="57" width="322" height="151" rx="20" fill="#d9efe8" stroke="#90c3b4" stroke-width="2"/>
+         <rect x="61" y="71" width="294" height="123" rx="15" fill="#eaf7f2" stroke="#bddfd5"/>
+         <rect x="78" y="87" width="52" height="91" rx="10" fill="#f8fcfa" stroke="#a8d0c3"/>
+         <path d="M89 102h30m-30 8h30m-30 8h30m-30 8h30m-30 8h30" class="capture-circuit"/>
+         <path d="M86 89v-8m12 8v-8m12 8v-8m12 8v-8m-36 99v8m12-8v8m12-8v8m12-8v8" class="capture-pin"/>
+         <rect x="153" y="82" width="137" height="105" rx="13" fill="#d5dde5" stroke="#9eacba" stroke-width="2"/>
+         <rect x="168" y="94" width="107" height="31" rx="6" fill="#344351"/>
+         <text x="221" y="115" fill="#eaf1f6" text-anchor="middle" font-size="16" font-weight="800" letter-spacing="2">ESP32</text>
+         <rect x="171" y="136" width="102" height="38" rx="7" fill="#f8fbfd" stroke="#b6c2ce"/>
+         <path d="M181 156h18l7-10 8 20 9-16 8 11 8-5h23" fill="none" stroke="#d92b99" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+         <circle cx="323" cy="91" r="4" fill="#e7a24e"/><circle cx="338" cy="91" r="4" fill="#72bc91"/>
+         <rect x="55" y="122" width="10" height="23" rx="4" fill="#8bbcaf"/>
+         <text class="art-label" x="207" y="231" text-anchor="middle">ESP32 DEV BOARD</text>
+         <path class="capture-wire flow-dash" d="M359 144c58 0 56 26 104 26s41-30 68-30"/>
+         <circle class="sensor-pulse" cx="414" cy="154" r="5" fill="#d92b99"/>
+         <circle class="sensor-pulse" cx="480" cy="158" r="5" fill="#6979e6"/>
+         <rect x="524" y="43" width="190" height="158" rx="15" fill="#fdfdff" stroke="#d7d9e8" stroke-width="2"/>
+         <rect x="537" y="56" width="164" height="128" rx="9" fill="#f4f5fb"/>
+         <circle cx="551" cy="69" r="3" fill="#d8dced"/><circle cx="561" cy="69" r="3" fill="#d8dced"/>
+         <text x="574" y="74" class="art-label" font-size="10">CSI STREAM</text>
+         <path d="M550 91h138M550 111h138M550 131h138M550 151h138M550 171h138" stroke="#e1e3ee" stroke-width="1"/>
+         <path d="M551 91h83m-83 20h114m-114 20h69m-69 20h122m-122 20h96" stroke="#6474df" stroke-width="5" stroke-linecap="round"/>
+         <path d="m505 201 228 0-22 20H527Z" fill="#dce0eb" stroke="#c3c8d6" stroke-width="1.5"/>
+         <path d="M595 208h44" stroke="#aab1c2" stroke-width="2" stroke-linecap="round"/>
+         <text class="art-label" x="619" y="244" text-anchor="middle">LOCAL HOST</text>
+         <rect x="392" y="103" width="99" height="25" rx="12" fill="#fff" stroke="#dce0ed"/>
+         <text x="441" y="120" text-anchor="middle" fill="#6671c9" font-size="12" font-weight="800" letter-spacing="1">USB SERIAL</text>
+        </svg>
        </div>
        <div class="scene-foot"><span>SMALL SENSOR · LOCAL HOST</span><span>NO CLOUD REQUIRED FOR LOCAL USE</span></div>
       </div>
@@ -270,15 +391,32 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
      <article class="process-card" id="step-prepare" data-process-step="2">
       <div class="scene scene-prepare" role="img" aria-label="Illustration of a changing signal being organized into overlapping three-second windows">
        <div class="scene-meta"><span>THE SIGNAL PIPELINE</span><span>03 — 05</span></div>
-       <div class="chart-panel">
-        <div class="chart-labels"><span>CHANNEL READINGS</span><span>53 CSI BINS</span></div>
-        <svg viewBox="0 0 600 180" aria-hidden="true">
-         <path class="chart-grid" d="M0 30H600M0 75H600M0 120H600M0 165H600M60 0V180M180 0V180M300 0V180M420 0V180M540 0V180"/>
-         <path class="chart-line-secondary" d="M0 96c20-12 29 13 48 4s24-30 43-12 25 37 45 21 28-37 47-25 23 32 45 18 30-28 50-8 28 31 48 14 29-34 49-20 27 33 49 14 27-32 48-17 30 30 49 10 29-25 49-12 25 26 40 14"/>
-         <path class="chart-line" d="M0 125c18 4 28-23 45-16s29 35 48 20 25-42 45-27 29 44 47 29 25-33 44-23 27 28 47 12 26-38 46-25 28 46 48 33 29-39 49-25 26 28 47 10 29-39 47-27 28 32 47 18 27-18 50-12"/>
-         <path class="window-bracket" d="M180 10v160m180-160v160"/>
+       <div class="scene-art">
+        <svg viewBox="0 0 760 270" aria-hidden="true">
+         <rect class="art-bg" x="4" y="4" width="752" height="262" rx="23"/>
+         <rect class="art-device" x="20" y="49" width="216" height="167" rx="17"/>
+         <rect class="art-device" x="272" y="49" width="216" height="167" rx="17"/>
+         <rect class="art-device" x="524" y="49" width="216" height="167" rx="17"/>
+         <text class="art-label" x="40" y="77">01 / RAW</text>
+         <text class="art-heading" x="40" y="101">Noisy signal</text>
+         <path class="art-grid" d="M40 124h176m-176 30h176m-176 30h176"/>
+         <path class="chart-raw" d="M40 154c8-26 13 21 21-4s12-34 20-6 10 29 18 5 10-35 18-3 13 24 20-5 12-27 20 3 12 33 20 2 11-27 19 2 12 15 20-5"/>
+         <text class="art-small" x="40" y="202">53 channels · many fluctuations</text>
+         <text class="art-label" x="292" y="77">02 / CLEAN</text>
+         <text class="art-heading" x="292" y="101">Find the pattern</text>
+         <path class="art-grid" d="M292 124h176m-176 30h176m-176 30h176"/>
+         <path class="chart-clean" d="M292 154c12 0 12-17 24-17s12 34 24 34 12-34 24-34 12 34 24 34 12-34 24-34 12 34 24 34 12-17 32-17"/>
+         <text class="art-small" x="292" y="202">Filter · center · normalize</text>
+         <text class="art-label" x="544" y="77">03 / WINDOW</text>
+         <text class="art-heading" x="544" y="101">Compare in time</text>
+         <path class="art-grid" d="M544 124h176m-176 30h176m-176 30h176"/>
+         <path class="chart-clean" d="M544 151c12 0 12-14 24-14s12 28 24 28 12-28 24-28 12 28 24 28 12-28 24-28 12 28 24 28 12-14 32-14"/>
+         <rect class="chart-window" x="562" y="118" width="83" height="75" rx="6"/>
+         <rect class="chart-window overlap" x="612" y="118" width="83" height="75" rx="6"/>
+         <text class="art-small" x="544" y="211">3 sec · 50% overlap</text>
+         <path class="cnn-arrow" d="M241 133h22m-7-7 7 7-7 7m244-7h22m-7-7 7 7-7 7"/>
+         <circle cx="251" cy="111" r="3" fill="#d92b99"/><circle cx="503" cy="111" r="3" fill="#6677ec"/>
         </svg>
-        <div class="chart-labels"><span>FILTERED &amp; CENTERED</span><span>3 SECOND WINDOW · 50% OVERLAP</span></div>
        </div>
        <div class="scene-foot"><span>NO RAW VIDEO OR AUDIO</span><span>100 READINGS / SECOND</span></div>
       </div>
@@ -288,13 +426,36 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
      <article class="process-card" id="step-model" data-process-step="3">
       <div class="scene scene-model" role="img" aria-label="Illustration of a one-dimensional convolutional neural network learning temporal signal patterns">
        <div class="scene-meta"><span>THE MODEL</span><span>04 — 05</span></div>
-       <div class="network-panel">
-        <svg viewBox="0 0 560 190" aria-hidden="true">
-         <g class="network-links"><path d="M42 44 185 28M42 44 185 78M42 44 185 132M42 95 185 28M42 95 185 78M42 95 185 132M42 146 185 28M42 146 185 78M42 146 185 132M215 28 355 44M215 28 355 95M215 78 355 44M215 78 355 95M215 78 355 146M215 132 355 95M215 132 355 146M385 44 518 70M385 95 518 95M385 146 518 120"/></g>
-         <g><circle class="network-node" cx="42" cy="44" r="8"/><circle class="network-node" cx="42" cy="95" r="8"/><circle class="network-node" cx="42" cy="146" r="8"/><circle class="network-node" cx="200" cy="28" r="9"/><circle class="network-node-accent" cx="200" cy="78" r="9"/><circle class="network-node" cx="200" cy="132" r="9"/><circle class="network-node-accent" cx="370" cy="44" r="9"/><circle class="network-node" cx="370" cy="95" r="9"/><circle class="network-node-accent" cx="370" cy="146" r="9"/><circle class="network-node" cx="518" cy="70" r="8"/><circle class="network-node" cx="518" cy="95" r="8"/><circle class="network-node" cx="518" cy="120" r="8"/></g>
+       <div class="scene-art"><div class="network-panel">
+        <svg viewBox="0 0 760 270" aria-hidden="true">
+         <rect class="cnn-stage" x="12" y="34" width="172" height="202" rx="17"/>
+         <rect class="cnn-stage" x="211" y="34" width="310" height="202" rx="17"/>
+         <rect class="cnn-stage" x="548" y="34" width="200" height="202" rx="17"/>
+         <text class="cnn-label" x="31" y="62">SIGNAL WINDOW</text>
+         <path class="cnn-track" d="M31 143h134"/>
+         <path class="cnn-wave" d="M31 143c9 0 9-27 18-27s9 54 18 54 9-54 18-54 9 54 18 54 9-54 18-54 9 54 18 54 9-27 27-27"/>
+         <rect class="cnn-filter" x="68" y="91" width="50" height="103" rx="7"/>
+         <text class="cnn-small" x="31" y="211">53 CSI BINS · 3 SECONDS</text>
+         <path class="cnn-arrow" d="M188 132h18m-6-6 6 6-6 6"/>
+         <text class="cnn-label" x="230" y="62">1D CONVOLUTION</text>
+         <text class="cnn-small" x="230" y="83">A small filter scans across time</text>
+         <path class="cnn-track" d="M235 116h260"/>
+         <g>
+          <rect class="cnn-feature dim" x="239" y="103" width="13" height="27" rx="3"/><rect class="cnn-feature" x="257" y="95" width="13" height="43" rx="3"/><rect class="cnn-feature dim" x="275" y="106" width="13" height="23" rx="3"/><rect class="cnn-feature" x="293" y="88" width="13" height="57" rx="3"/><rect class="cnn-feature dim" x="311" y="100" width="13" height="34" rx="3"/><rect class="cnn-feature" x="329" y="92" width="13" height="48" rx="3"/><rect class="cnn-feature dim" x="347" y="105" width="13" height="25" rx="3"/><rect class="cnn-feature" x="365" y="86" width="13" height="62" rx="3"/><rect class="cnn-feature dim" x="383" y="101" width="13" height="32" rx="3"/><rect class="cnn-feature" x="401" y="95" width="13" height="42" rx="3"/><rect class="cnn-feature dim" x="419" y="108" width="13" height="20" rx="3"/><rect class="cnn-feature" x="437" y="90" width="13" height="52" rx="3"/><rect class="cnn-feature dim" x="455" y="102" width="13" height="30" rx="3"/><rect class="cnn-feature" x="473" y="97" width="13" height="39" rx="3"/>
+         </g>
+         <rect class="cnn-filter" x="286" y="84" width="76" height="70" rx="8"/>
+         <text class="cnn-small" x="230" y="178">FILTER → FEATURES → PATTERN</text>
+         <rect class="cnn-map" x="230" y="191" width="34" height="10" rx="4"/><rect class="cnn-map active" x="270" y="191" width="54" height="10" rx="4"/><rect class="cnn-map" x="330" y="191" width="39" height="10" rx="4"/><rect class="cnn-map active" x="375" y="191" width="72" height="10" rx="4"/><rect class="cnn-map" x="453" y="191" width="43" height="10" rx="4"/>
+         <path class="cnn-arrow" d="M525 132h18m-6-6 6 6-6 6"/>
+         <text class="cnn-label" x="567" y="62">PILOT LABELS</text>
+         <rect class="cnn-output" x="565" y="77" width="165" height="22" rx="7"/><text class="cnn-small" x="579" y="92">Quiet</text>
+         <rect class="cnn-output active" x="565" y="103" width="165" height="22" rx="7"/><text class="cnn-output-text" x="579" y="118">Walking</text>
+         <rect class="cnn-output" x="565" y="129" width="165" height="22" rx="7"/><text class="cnn-small" x="579" y="144">Clapping</text>
+         <rect class="cnn-output" x="565" y="155" width="165" height="22" rx="7"/><text class="cnn-small" x="579" y="170">Squatting</text>
+         <rect class="cnn-output" x="565" y="181" width="165" height="22" rx="7"/><text class="cnn-small" x="579" y="196">Jumping</text>
+         <text class="cnn-small" x="565" y="224">EXAMPLE CLASS DISPLAY</text>
         </svg>
-        <div class="network-labels"><span>CSI WINDOW</span><span>CONVOLUTION</span><span>PATTERNS</span><span>LABEL</span></div>
-       </div>
+       </div></div>
        <div class="scene-foot"><span>SHARED 1D-CNN CHECKPOINT</span><span>EXPERIMENTAL MODEL</span></div>
       </div>
       <div class="card-copy"><span class="card-kicker">04 / RECOGNIZE</span><h3>Look for patterns, not people.</h3><p>A one-dimensional convolutional neural network (1D-CNN) learns patterns across the prepared signal window and compares them with its trained movement classes.</p><div class="card-detail">The current pilot labels are Quiet, Walking, Clapping, Squatting, and Jumping. Results are experimental and may change across people or rooms.</div></div>
@@ -303,11 +464,28 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
      <article class="process-card" id="step-result" data-process-step="4">
       <div class="scene scene-result" role="img" aria-label="Illustration of a dashboard showing an example signal trace and movement categories">
        <div class="scene-meta"><span>THE DASHBOARD</span><span>05 — 05</span></div>
-       <div class="result-panel">
-        <div class="result-top"><strong>Signal, made readable.</strong><span>INTERFACE PREVIEW</span></div>
-        <div class="result-trace" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <span class="result-label">MOVEMENT LABELS</span>
-        <div class="result-tags"><span>Quiet</span><span>Walking</span><span>Clapping</span><span>Squatting</span><span>Jumping</span></div>
+       <div class="scene-art">
+        <svg viewBox="0 0 760 270" aria-hidden="true">
+         <rect class="art-bg" x="4" y="4" width="752" height="262" rx="23"/>
+         <rect class="dashboard-card" x="22" y="24" width="716" height="222" rx="19"/>
+         <circle cx="47" cy="50" r="7" fill="#dc2991"/><path d="M43 50h8m-4-4v8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+         <text class="dashboard-text" x="64" y="55">Aeris signal monitor</text>
+         <rect x="589" y="37" width="126" height="25" rx="12" fill="#f3f4fc"/>
+         <circle cx="604" cy="49" r="4" fill="#5fbd8b"/>
+         <text class="dashboard-muted" x="615" y="53">EXAMPLE ONLY</text>
+         <rect class="dashboard-card" x="40" y="78" width="422" height="145" rx="13"/>
+         <text class="dashboard-muted" x="58" y="101">CHANNEL STATE · SAMPLE TRACE</text>
+         <path d="M58 123h386m-386 30h386m-386 30h386m80-66v70m95-70v70m95-70v70m95-70v70" stroke="#ececf4" stroke-width="1"/>
+         <path class="dashboard-line" d="M58 158c17 0 16-25 32-25s15 47 31 47 16-39 32-39 15 31 31 31 16-52 32-52 15 56 31 56 16-30 32-30 15 18 31 18 16-39 32-39 16 42 32 42 14-22 32-22 15 16 32 16 15-3 31-3"/>
+         <circle class="dashboard-dot" cx="279" cy="140" r="6"/>
+         <text class="dashboard-muted" x="58" y="213">Illustrative waveform · not a live sensor reading</text>
+         <rect class="dashboard-card" x="481" y="78" width="235" height="145" rx="13"/>
+         <text class="dashboard-muted" x="500" y="101">MOVEMENT ESTIMATE</text>
+         <text x="500" y="137" fill="#26243c" font-size="27" font-weight="750" letter-spacing="-1">Walking</text>
+         <rect x="500" y="151" width="90" height="23" rx="11" fill="#f8e5f3"/>
+         <text x="545" y="166" fill="#a62b7a" text-anchor="middle" font-size="11" font-weight="800" letter-spacing=".8">EXAMPLE</text>
+         <text class="dashboard-muted" x="500" y="199">One of five pilot labels</text>
+        </svg>
        </div>
        <div class="scene-foot"><span>LIVE SIGNAL OR RECORDED EXAMPLE</span><span>YOU STAY IN CONTROL</span></div>
       </div>
