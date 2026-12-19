@@ -151,6 +151,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - If port 8000 is already in use, start the host with `python live.py --http 8001` and open `http://localhost:8001`.
 
+- Use `python live.py --demo` to check the dashboard without an ESP32; it generates synthetic signal data and is not a real CSI or model evaluation.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
