@@ -191,6 +191,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - The collectors refuse to record without `--consent`; obtain the participant's informed agreement before starting any take.
 
+- Takes shorter than 10 seconds are discarded. Use at least 10 seconds per recording; the guided pilot defaults to 30 seconds.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
