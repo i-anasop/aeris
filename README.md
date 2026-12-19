@@ -173,6 +173,10 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - If the serial port opens but Aeris never receives the ready message, flash the repository firmware to the board and restart it before retrying.
 
+### Wi-Fi and calibration
+
+- The ESP32 scans and joins 2.4 GHz Wi-Fi only; a 5 GHz-only access point will not appear as a usable network.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
