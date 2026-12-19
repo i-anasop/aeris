@@ -157,6 +157,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - The local HTTP server binds to all network interfaces. Keep port 8000 on a trusted network, use your firewall, and do not port-forward it to the public internet.
 
+- For local inference, `python live.py --model <path>` selects a model file; without `--model`, the host uses the first available model in `host/models/`.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
