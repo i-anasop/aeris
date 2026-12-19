@@ -195,6 +195,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - The small-data training split requires at least three separate source recordings for every selected class; multiple windows from one take do not replace separate takes.
 
+- The default pilot records 3 takes for each of 5 labels at 30 seconds per take: 7 minutes 30 seconds of recording, plus prompts and setup.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
