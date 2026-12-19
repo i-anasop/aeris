@@ -274,11 +274,11 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
 .process-heading{grid-template-columns:1fr;margin-bottom:24px}
 .process-heading>p,.nav-note{display:none}
 .process-layout{grid-template-columns:minmax(170px,.42fr) minmax(0,1.58fr);gap:clamp(22px,4vw,54px)}
-.process-cards{gap:14px}
-.process-card{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:stretch;min-height:240px;border-radius:20px;scroll-margin-top:24px}
-.scene{min-height:240px;height:100%;padding:10px;display:grid;place-items:center;border:0;border-radius:19px 0 0 19px}
+.process-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.process-card{display:flex;flex-direction:column;align-self:start;aspect-ratio:.86;min-height:380px;border-radius:20px;scroll-margin-top:24px}
+.scene{flex:1 1 auto;min-height:235px;height:auto;padding:10px;display:grid;place-items:center;border:0;border-radius:19px 19px 0 0}
 .scene-meta,.scene-foot{display:none}
-.scene-art{width:100%;height:100%;min-height:0;margin:0;display:grid;place-items:center}
+.scene-art{width:100%;height:auto;min-height:0;margin:0;display:grid;place-items:center}
 .scene-art .scene-icon{width:min(190px,94%);height:auto;max-height:154px;display:block;filter:drop-shadow(0 10px 20px #11142a20)}
 .scene-art>svg:not(.scene-icon),.scene-art .network-panel{display:none}
 .scene-signal{background:linear-gradient(135deg,#d3f4ee 0%,#dce4ff 52%,#f6d9eb 100%)}
@@ -294,7 +294,7 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
 .icon-device{fill:#ffffffbd;stroke:#ffffffec;stroke-width:1.5}
 :root[data-theme=plum] .icon-device{fill:#ffffff14;stroke:#ffffff70}
 .icon-line{fill:none;stroke:#dc2991;stroke-width:2.5;stroke-linecap:round}
-.card-copy{align-self:center;padding:20px clamp(18px,3vw,34px)}
+.card-copy{align-self:stretch;padding:18px 22px 22px}
 .card-kicker{font-size:9px;letter-spacing:.13em}
 .card-copy h3{margin:7px 0 5px;font-size:clamp(18px,2.4vw,25px);line-height:1.1}
 .card-copy>p{max-width:410px;font-size:13px;line-height:1.55}
@@ -335,20 +335,20 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
 .signal-jump{--tile-a:#fff0c8;--tile-b:#ffddbb;--tile-ink:#6d4a27;--tile-stroke:#d58b39}
 .site-footer{padding-top:25px}
 .footer-top{justify-content:flex-start;padding-bottom:14px}
-.footer-brand{min-height:78px;padding:18px 0 8px;gap:11px;color:var(--ink);text-decoration:none}
-.footer-brand img{width:42px;height:42px;border-radius:12px}
-.footer-brand strong{color:#dc2991;font-size:38px;letter-spacing:-.06em}
+.footer-brand{min-height:110px;padding:20px 0 12px;gap:14px;color:var(--ink);text-decoration:none}
+.footer-brand img{width:60px;height:60px;border-radius:16px}
+.footer-brand strong{color:#dc2991;font-size:58px;letter-spacing:-.06em}
 :root[data-theme=plum] .footer-brand strong{color:#f17abb}
 @media(max-width:760px){
  .process-layout{grid-template-columns:1fr;gap:18px}
- .process-card{min-height:210px}
- .scene{min-height:210px}
+ .process-card{aspect-ratio:.82;min-height:340px}
+ .scene{min-height:205px}
  .scene-art .scene-icon{max-height:140px}
  .signal-reel{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:520px){
- .process-card{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);min-height:188px}
- .scene{min-height:188px;padding:7px}
+ .process-card{aspect-ratio:.72;min-height:300px}
+ .scene{min-height:165px;padding:7px}
  .scene-art .scene-icon{width:100%;max-height:128px}
  .card-copy{padding:14px 13px}
  .card-copy h3{font-size:clamp(16px,4.7vw,20px)}
@@ -362,9 +362,9 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
  .signal-tile{min-height:98px;padding:10px}
  .closing-panel{padding:52px 14px 32px}
  .closing-copy{margin-bottom:20px}
- .footer-brand{min-height:68px}
- .footer-brand img{width:36px;height:36px}
- .footer-brand strong{font-size:32px}
+ .footer-brand{min-height:92px}
+ .footer-brand img{width:48px;height:48px;border-radius:13px}
+ .footer-brand strong{font-size:44px}
 }
 @media(prefers-reduced-motion:reduce){
  .faq-answer,.faq-question::after,.signal-tile{transition:none!important}
