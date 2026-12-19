@@ -199,6 +199,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - Each CSV filename follows `<participant>_<room>_<label>_<take>.csv`; use anonymous, consistent participant and room IDs rather than real names.
 
+- The collector writes participant CSVs under the repository `data/` directory. Those recordings are intentionally excluded from Git; back up consented data separately if needed.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
