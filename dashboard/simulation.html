@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1a1220">
-<title>Aeris — Signal Lab</title>
+<title>Aeris</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
-:root{color-scheme:dark;--bg:#1a1220;--panel:#231a2b;--panel2:#302339;--ink:#f2eaf2;--muted:#ad9aad;--line:#403348;--purple:#d978b0;--mint:#ba91c5;--orange:#f0a1c8;--red:#a778c1;--green:#ba91c5;--dot:rgba(255,255,255,.14);--btn:#302339;--pill:#231a2b;--shadow:0 10px 32px #0008}
-:root[data-theme=latte]{color-scheme:light;--bg:#f3ebe4;--panel:#fffafd;--panel2:#fffafd;--ink:#3a2538;--muted:#806c7c;--line:rgba(58,37,56,.13);--purple:#8657aa;--mint:#8c70a9;--orange:#d984ac;--red:#785b97;--green:#8c70a9;--dot:rgba(58,37,56,.13);--btn:#efe3ed;--pill:#fffafd;--shadow:0 8px 28px rgba(58,37,56,.16)}
+:root{color-scheme:dark;--bg:#18121e;--panel:#231a2b;--panel2:#302339;--ink:#f2eaf2;--muted:#ad9aad;--line:#403348;--purple:#d978b0;--mint:#ba91c5;--orange:#f0a1c8;--red:#a778c1;--green:#ba91c5;--dot:rgba(255,255,255,.14);--btn:#302339;--pill:#231a2b;--shadow:0 10px 32px #0008}
+:root[data-theme=latte]{color-scheme:light;--bg:#f7f0f5;--panel:#fffafd;--panel2:#fffafd;--ink:#3a2538;--muted:#806c7c;--line:rgba(58,37,56,.13);--purple:#8657aa;--mint:#8c70a9;--orange:#d984ac;--red:#785b97;--green:#8c70a9;--dot:rgba(58,37,56,.13);--btn:#efe3ed;--pill:#fffafd;--shadow:0 8px 28px rgba(58,37,56,.16)}
 *{box-sizing:border-box}
 html,body{min-height:100%;margin:0}
 body{min-height:100vh;overflow-x:hidden;background:radial-gradient(ellipse at 48% 4%,#30213c 0,transparent 42%),var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
@@ -64,7 +64,7 @@ main{width:min(1360px,100%);margin:0 auto;padding:24px clamp(16px,3vw,38px) 118p
 .btn:active:not(:disabled){transform:scale(.97)}
 .btn.secondary{border-color:var(--line);background:#242132;color:var(--ink)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.source-note{position:absolute;left:50%;bottom:75px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--muted);text-align:center;font-size:10px;z-index:1}
+.source-note{position:absolute;left:50%;bottom:75px;transform:translateX(-50%);width:min(550px,calc(100% - 32px));color:#8f899f;text-align:center;font-size:10px;z-index:1}
 .dock{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;display:flex;gap:6px;padding:7px;border:1px solid #ffffff13;border-radius:21px;background:#191722e8;box-shadow:0 14px 45px #0007;backdrop-filter:blur(20px)}
 .dock button{min-width:76px;padding:8px 10px;border:0;border-radius:14px;background:transparent;color:#aaa4ba;display:grid;justify-items:center;gap:3px;cursor:pointer;transition:background .15s,color .15s}
 .dock button:hover,.dock button[aria-pressed=true]{background:#ffffff0b;color:var(--ink)}
@@ -383,26 +383,6 @@ body.dialog-open header{top:calc(env(safe-area-inset-top,0px) + 20px);left:20px;
 body.dialog-open header .brand-home{gap:10px;font-size:13px;font-weight:650}
 body.dialog-open header .brand-home img{width:26px;height:26px;border-radius:8px;filter:none;background:#ff2d8a}
 body.dialog-open .mode-link,body.dialog-open .mode-label,body.dialog-open #cv,body.dialog-open .dev,body.dialog-open .mt,body.dialog-open .movement-menu,body.dialog-open .st{display:none!important}
-body.reference-open header,body.reference-open .theme-link{display:none!important}
-body.reference-open #dock{display:none!important}
-body.dialog-open .neural-reference{background:#09090b}
-.neural-reference iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#09090b;visibility:hidden}
-.neural-reference iframe.ready{visibility:visible}
-.reference-loading{position:absolute;inset:0;z-index:2;display:grid;align-content:center;justify-items:center;gap:14px;background:#09090b;color:#c5b5c8;font-size:13px}
-.reference-loading[hidden]{display:none}
-.reference-spinner{width:24px;height:24px;border:2px solid #ffffff30;border-top-color:#ff2d8a;border-radius:50%;animation:reference-spin .8s linear infinite}
-@keyframes reference-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.reference-spinner{animation:none;border-top-color:#9678ff}}
-:root[data-theme=latte] .reference-loading{background:#f6f3fa;color:#625a72}
-:root[data-theme=latte] .reference-spinner{border-color:#de167033;border-top-color:#de1670}
-.reference-close{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:20px;z-index:40;width:42px;height:42px;display:grid;place-items:center;padding:0;border:1px solid #25252b;border-radius:50%;background:#141418;color:#f4f4f6;cursor:pointer}
-.reference-close:hover{border-color:#ff2d8a;color:#ff2d8a}
-.reference-close:focus-visible{outline:2px solid #ff2d8a;outline-offset:3px}
-.reference-close svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-:root[data-theme=latte] body.dialog-open .neural-reference{background:#f6f3fa}
-:root[data-theme=latte] body.dialog-open .neural-reference iframe{background:#f6f3fa}
-:root[data-theme=latte] body.reference-open .reference-close{border-color:#e4def0;background:#fff;color:#1c1428}
-:root[data-theme=latte] body.reference-open .reference-close:hover{border-color:#de1670;color:#de1670}
 body.dialog-open .theme-link{top:calc(env(safe-area-inset-top,0px) + 14px);right:20px;z-index:32;width:54px;height:54px;border-radius:50%;border-color:#25252b;background:#141418;box-shadow:none}
 body.dialog-open .dialog.full-screen{--bg:#09090b;--panel:#141418;--ink:#f4f4f6;--muted:#8b8b95;--line:#25252b;--purple:#ff2d8a;--mint:#9678ff;position:fixed;inset:0;z-index:30;width:100vw;height:100dvh;background:#09090b;color:#f4f4f6}
 body.dialog-open .dialog[data-dialog="network"]{background:rgba(9,9,11,.78)}
@@ -491,7 +471,7 @@ body.dialog-open #accuracyChart{width:100%;height:clamp(210px,32vh,300px);displa
 .evaluation-confusion{display:grid;gap:4px;overflow:auto}
 .evaluation-confusion .cm-cell{min-width:42px;min-height:34px;border-radius:6px;font-size:10px}
 .evaluation-confusion .cm-head{color:#8b8b95}
-#cv{z-index:0;opacity:.42;transition:opacity .8s}
+#cv{z-index:0;opacity:.95;transition:opacity .8s}/* AERIS: opacity was .42 - raised so the dot figure, hands and floor read clearly */
 body.dialog-open #cv{display:block;opacity:.65}
 body.dialog-open .network-stage{z-index:1;display:grid;place-items:center}
 body.dialog-open .network-stage .network-scroll{overflow:visible}
@@ -597,10 +577,9 @@ body.dialog-open .dialog.full-screen .screen-head{display:none}
 </div>
 <div class="st" aria-live="polite"><b><i id="bd"></i><span id="lab">Simulation · Quiet</span></b><p id="sub">Quiet CSI pattern</p></div>
 <nav id="dock" aria-label="Simulation controls">
- <button data-open="network" aria-label="Open neural network" aria-haspopup="dialog" aria-controls="neuralReferenceDialog" title="Neural network"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2.2"/><path d="M6.8 7l3.6 3.9M6.8 17l3.6-3.9M14 12h2.8"/></svg></button>
- <button data-open="results" aria-label="Open evaluation" aria-haspopup="dialog" aria-controls="neuralReferenceDialog" title="Evaluation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="M8 15v-3m4 3V7m4 8V9m4 6V5"/></svg></button>
+ <button data-open="network" aria-label="Open neural network" title="Neural network"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2.2"/><path d="M6.8 7l3.6 3.9M6.8 17l3.6-3.9M14 12h2.8"/></svg></button>
+ <button data-open="results" aria-label="Open evaluation" title="Evaluation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="M8 15v-3m4 3V7m4 8V9m4 6V5"/></svg></button>
 </nav>
-<p class="source-note" role="note">Illustrative animation · no live ESP32 inference</p>
 <div class="overlay" id="overlay" hidden>
  <section class="dialog full-screen" data-dialog="network" hidden role="dialog" aria-modal="true" aria-label="Neural activity visualization">
   <div class="screen-head network-head"><div class="screen-title"><small>NEURAL NETWORK · RECORDED CSI</small><h2 id="networkTitle">Aeris 1D-CNN</h2><p id="networkSubtitle">Select a layer to inspect its real activations and trained weights.</p></div><button class="close" aria-label="Close neural activity">×</button></div>
@@ -634,21 +613,16 @@ body.dialog-open .dialog.full-screen .screen-head{display:none}
    </div>
   </div>
  </section>
- <section class="dialog full-screen neural-reference" id="neuralReferenceDialog" data-dialog="reference" hidden role="dialog" aria-modal="true" aria-label="Neural network and evaluation">
-  <iframe id="neuralReferenceFrame" title="Aeris neural network and evaluation" src="about:blank"></iframe>
-  <div class="reference-loading" id="referenceLoading" role="status" aria-live="polite"><span class="reference-spinner" aria-hidden="true"></span><span id="referenceLoadingText">Opening neural view…</span></div>
-  <button class="reference-close" id="closeNeuralReference" type="button" aria-label="Close and return to Simulation" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
- </section>
 </div>
 <script>
 const $=selector=>document.querySelector(selector);
 const $$=selector=>[...document.querySelectorAll(selector)];
 const labels=['Quiet','Person walking','Person clapping','Person squatting','Person jumping'];
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const state={server:null,flow:'forward',activeDialog:null,returnFocus:null,selectedLayerIndex:null,neuralRequest:0};
+const state={server:null,flow:'forward',activeDialog:null,returnFocus:null,selectedLayerIndex:null};
 let publicPreviewLoaded=false;
 const canvas=$('#cv'),ctx=canvas.getContext('2d');
-const E=t=>t*t*(3-2*t),signalBuffer=new Array(140).fill(0);
+const E=t=>t*t*(3-2*t),CC=110,RW=14,NK=CC*RW,GA=2.399963,PHI=.618034,PH2=.754877,signalBuffer=new Array(140).fill(0);
 /* ===== AERIS MOVEMENT ENGINE v2 — START (paste of aeris-movement-engine.js, keep unchanged) ===== */
 /* ============================================================================
    AERIS MOVEMENT ENGINE v2  —  walk · clap · squat · jump, drawn only with dots
@@ -910,7 +884,36 @@ root.AerisMovement = { version: 2, pose, events, PERIOD, GROUND_SPEED, createSta
 
 /* ===== AERIS MOVEMENT ENGINE v2 — END ===== */
 const motions=[{label:'Quiet',kind:'quiet'},{label:'Walking',kind:'walk'},{label:'Clapping',kind:'clap'},{label:'Squatting',kind:'squat'},{label:'Jumping',kind:'jump'}];
-let motionIndex=0,motionElapsed=0,T=0,drift=0,energy=0,fo=0,fk='walk',ev=null,lastFrame=performance.now(),Z={x0:0,x1:innerWidth,cy:innerHeight*.45,h:Math.min(innerHeight*.36,300)};
+let D=[],motionIndex=0,motionElapsed=0,T=0,drift=0,energy=0,fo=0,fk='walk',ev=null,lastFrame=performance.now(),Z={x0:0,x1:innerWidth,cy:innerHeight*.45,h:Math.min(innerHeight*.36,300)};
+function initDots(){D=[];for(let index=0;index<NK;index++){const column=index%CC,row=Math.floor(index/CC);D.push({x:0,y:0,z:0,u:column/(CC-1),rn:(row-(RW-1)/2)/((RW-1)/2),s:index,lag:Math.random()*.6,sw:(Math.random()-.5)*5,r:Math.random()*.25,ph:Math.random()*6})}}
+const jk=(rx,ry,a,b,l1,l2)=>{const mx=rx+Math.sin(a)*l1,my=ry+Math.cos(a)*l1;return[mx,my,mx+Math.sin(b)*l2,my+Math.cos(b)*l2]};
+function pose(k,age){const P={lean:0,hy:0,hx:0,rot:0,sit:0,arm:[[.05,.12],[-.05,-.12]],leg:[[0,0],[0,0]]},clamp=value=>Math.max(0,Math.min(1,value)),phase=T*5.45,s=Math.sin(phase);
+ if(k==='walk'){const liftL=Math.max(0,s),liftR=Math.max(0,-s);P.lean=.035;P.hx=Math.sin(phase*.5)*1.5;P.hy=-1.5*(1-Math.cos(phase*2));P.arm=[[-.18-s*.34,-.16-s*.24],[.18+s*.34,.16+s*.24]];P.leg=[[.48*s,-.62*liftL],[ -.48*s,.62*liftR]]}
+ else if(k==='run'){const liftL=Math.max(0,s),liftR=Math.max(0,-s);P.lean=.2;P.hy=-2*(1-Math.cos(phase*2));P.arm=[[-.22-s*.55,-.15-s*.4],[.22+s*.55,.15+s*.4]];P.leg=[[.72*s,-.9*liftL],[ -.72*s,.9*liftR]]}
+ else if(k==='stand'){const b=Math.sin(T*1.7);P.hy=b*.8;P.hx=Math.sin(T*.8)*.8;P.arm=[[-.08+b*.04,-.04],[.08-b*.04,.04]];P.leg=[[.04,.02],[-.04,-.02]]}
+ else if(k==='lie'){const p=E(Math.min(1,age/2.4));P.rot=p*1.5;P.arm=[[.2*p,.3*p],[-.2*p,-.3*p]]}
+ else if(k==='jump'){const cycle=(T/1.35)%1,ramp=(start,end)=>E(clamp((cycle-start)/(end-start))),anticipation=ramp(.5,.62)*(1-ramp(.62,.68)),air=Math.sin(Math.PI*ramp(.64,.9)),landing=Math.sin(Math.PI*ramp(.9,1));P.hy=10*anticipation-60*air+10*landing;P.lean=.15*anticipation-.035*air;P.arm=[[-.15-.65*anticipation+3.03*air,.18-.75*anticipation+2.92*air],[.15+.65*anticipation-3.03*air,-.18+.75*anticipation-2.92*air]];P.leg=[[-.08-.6*anticipation-.32*air,.12+.7*anticipation+.35*air],[.08+.6*anticipation+.32*air,-.12-.7*anticipation-.35*air]]}
+ else if(k==='clap'){const close=.5+.5*Math.sin(T*6.4);P.hy=-.6-Math.abs(Math.sin(T*3.2))*1.1;P.hx=Math.sin(T*3.2)*.5;P.arm=[[1.05+.75*close,-1.42+.58*close],[-1.05-.75*close,1.42-.58*close]]}
+ else if(k==='squat'){const down=.5-.5*Math.cos(T*2.7);P.lean=.2*down;P.hy=38*down;P.hx=.6*Math.sin(T*1.35);P.arm=[[-.2-.22*down,.15+.22*down],[.2+.22*down,-.15-.22*down]];P.leg=[[-.28-.22*down,.25+.55*down],[.28+.22*down,-.25-.55*down]]}
+ else if(k==='sit'||k==='sitdown'){const p=E(Math.min(1,age/2));P.sit=p;P.hy=52*p;P.hx=-12*p;P.leg=[[1.45*p,0],[1.45*p,0]];P.arm=[[.25*p,1.35*p],[.25*p,1.35*p]]}
+ else if(k==='fall'){const p=E(Math.max(0,Math.min(1,(age-.4)/.9)));P.rot=p*1.5;P.arm=[[.5*p+.05,.8*p],[-.5*p,-.7*p]];P.leg=[[.25*p,.55*p],[-.2*p,.3*p]]}
+ return P}
+function bones(k,age){const B=[],cyl=(a,b,r0,r1,w,sz)=>B.push({t:'cy',a,b,r0,r1,w,sz}),sph=(c,r,w)=>B.push({t:'sp',c,r,w}),pl=(o,u,v,w,cols)=>B.push({t:'pl',o,u,v,w,cols}),gd=(w,sc)=>B.push({t:'gd',w,sc});
+ if(k==='door'){const th=E(Math.min(1,age/2.6))*1.3,hx=-72,cs=Math.cos(th),sn=Math.sin(th);cyl([-80,-108,0],[80,-108,0],4,4,90);cyl([-80,-108,0],[-80,108,0],4,4,130);cyl([80,-108,0],[80,108,0],4,4,130);pl([hx,-100,0],[144*cs,0,-144*sn],[0,200,0],560,11);sph([hx+132*cs,0,-132*sn],5,24);gd(140,0);return B}
+ const P=pose(k,age),co=Math.cos(P.rot),si=Math.sin(P.rot),rt=(x,y)=>[x*co-(y-102)*si,x*si+(y-102)*co+102],hx=P.hx,hy=P.hy,sn=Math.sin(P.lean),cs=Math.cos(P.lean),H=[hx,hy],nk=[hx+sn*70,hy-cs*70],sh=[[nk[0]-13,nk[1]+3],[nk[0]+13,nk[1]+3]],hp=[[hx-8,hy],[hx+8,hy]];
+ const L=(p,q,z,r0,r1,w,sz)=>{const A=rt(p[0],p[1]),C=rt(q[0],q[1]);cyl([A[0],A[1],z],[C[0],C[1],z],r0,r1,w,sz)};
+ const bre=1+.03*Math.sin(T*1.7),hb=[nk[0]+sn*28,nk[1]-cs*28],nb=[nk[0]+sn*10,nk[1]-cs*10];L(H,nk,0,10.5*bre,12*bre,430,1.9);L(nk,nb,0,5,4.5,28);const h2=rt(hb[0],hb[1]);sph([h2[0],h2[1],k==='stand'?Math.sin(T*.7)*3:0],13,150);
+ [0,1].forEach(i=>{const za=k==='clap'?0:(i?21:-21),zl=i?9:-9,a=jk(sh[i][0],sh[i][1],P.arm[i][0],P.arm[i][1],38,34),l=jk(hp[i][0],hp[i][1],P.leg[i][0],P.leg[i][1],52,50),hand=rt(a[2],a[3]),foot=rt(l[2]+15,l[3]+3);L(sh[i],[a[0],a[1]],za,7,5.5,90);L([a[0],a[1]],[a[2],a[3]],za,5.5,4.2,80);sph([hand[0],hand[1],za],5.5,26);L(hp[i],[l[0],l[1]],zl,10,7.5,150);L([l[0],l[1]],[l[2],l[3]],zl,7.5,5.5,130);L([l[2],l[3]],[l[2]+15,l[3]+3],zl,5,3.6,26);sph([foot[0],foot[1],zl],5.8,30)});
+ gd(190,k==='walk'?85:k==='run'?160:k==='jump'?45:0);
+ if((k==='sit'||k==='sitdown')&&P.sit>.05){const sy=hy+10;pl([-34+hx,sy,-24],[66,0,0],[0,0,48],110,9);pl([-34+hx,sy-72,-24],[0,72,0],[0,0,48],90,6);[[-32,-22],[-32,22],[30,-22],[30,22]].forEach(c=>cyl([c[0]+hx,sy,c[1]],[c[0]+hx,108,c[1]],3,3,24))}
+ return B}
+const KU=NK;
+function alloc(B){const tw=B.reduce((a,b)=>a+b.w,0);let u=0;B.forEach((b,i)=>{b.n=i===B.length-1?KU-u:Math.round(KU*b.w/tw);b.c0=u;u+=b.n});return B}
+function bp(b,j,n){switch(b.t){
+ case'sp':{const y=1-2*(j+.5)/n,r=Math.sqrt(Math.max(0,1-y*y)),a=j*GA;return[b.c[0]+Math.cos(a)*r*b.r,b.c[1]+y*b.r,b.c[2]+Math.sin(a)*r*b.r]}
+ case'cy':{const t=(j*PHI)%1,a=6.2832*((j*PH2)%1),dx=b.b[0]-b.a[0],dy=b.b[1]-b.a[1],dz=b.b[2]-b.a[2],l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l],e=Math.abs(d[2])>.9?[1,0,0]:[0,0,1];let n1=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];const m=Math.hypot(n1[0],n1[1],n1[2])||1;n1=[n1[0]/m,n1[1]/m,n1[2]/m];const n2=[d[1]*n1[2]-d[2]*n1[1],d[2]*n1[0]-d[0]*n1[2],d[0]*n1[1]-d[1]*n1[0]],r=b.r0+(b.r1-b.r0)*t,c=Math.cos(a)*r,s=Math.sin(a)*r*(b.sz||1);return[b.a[0]+dx*t+n1[0]*c+n2[0]*s,b.a[1]+dy*t+n1[1]*c+n2[1]*s,b.a[2]+dz*t+n1[2]*c+n2[2]*s]}
+ case'pl':{let u,v;if(b.cols){u=(j%b.cols)/(b.cols-1);v=Math.floor(j/b.cols)/Math.max(1,Math.ceil(n/b.cols)-1)}else{u=(j*PHI)%1;v=(j*PH2)%1}return[b.o[0]+b.u[0]*u+b.v[0]*v,b.o[1]+b.u[1]*u+b.v[1]*v,b.o[2]+b.u[2]*u+b.v[2]*v]}
+ case'gd':{const u=(j*PHI)%1,v=(j*PH2)%1;return[-130+((u*260-T*b.sc)%260+260)%260,108,-95+190*v]}}return[0,0,0]}
 function sizeScene(){const left=$('#l').getBoundingClientRect(),right=$('#r').getBoundingClientRect();Z={x0:left.right+34,x1:right.left-34,cy:innerHeight*.45,h:Math.min(innerHeight*.36,300)}}
 sizeScene();
 function escapeText(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
@@ -931,11 +934,8 @@ $('#rl').style.opacity='1';
 async function api(path){let response=await fetch(path,{cache:'no-store'});if(response.status===401){const auth=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!auth.ok)throw new Error('Could not connect to the hosted Aeris dashboard.');response=await fetch(path,{cache:'no-store'})}let result;try{result=await response.json()}catch{throw new Error('The server returned an unreadable response.')}if(!response.ok){const error=new Error(result.error||`Request failed (${response.status}).`);error.status=response.status;throw error}return result}
 function selectedSample(){return state.server?.validation_samples?.cnn1d||null}
 function openDialog(name,trigger){if(state.activeDialog===name){closeDialog();return}closeDialog(false);const dialog=$(`[data-dialog="${name}"]`);if(!dialog)return;state.activeDialog=name;state.selectedLayerIndex=null;state.returnFocus=trigger||document.activeElement;document.body.classList.add('dialog-open');$('#overlay').hidden=false;dialog.hidden=false;$('#networkDetail').hidden=true;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.open===name)));(trigger||$$('#dock button').find(button=>button.dataset.open===name))?.focus({preventScroll:true});if(name==='network'){document.body.classList.remove('network-revealed');if(reduceMotion)document.body.classList.add('network-revealed');else requestAnimationFrame(()=>setTimeout(()=>{if(state.activeDialog==='network')document.body.classList.add('network-revealed')},180))}renderDialog()}
-function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true;if(state.activeDialog==='reference')$('#neuralReferenceFrame').contentWindow?.postMessage({type:'aeris-neural-view-pause',request:state.neuralRequest},location.origin)}state.activeDialog=null;state.selectedLayerIndex=null;document.body.classList.remove('dialog-open','network-revealed','reference-open');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
-function openReferenceView(view,trigger){if(state.activeDialog)closeDialog(false);const dialog=$('#neuralReferenceDialog'),frame=$('#neuralReferenceFrame'),theme=document.documentElement.dataset.theme==='latte'?'latte':'plum';state.activeDialog='reference';state.returnFocus=trigger||document.activeElement;state.selectedLayerIndex=null;const currentUrl=new URL(frame.src,location.href),sameView=currentUrl.pathname==='/neural-view.html'&&currentUrl.searchParams.get('view')===view&&currentUrl.searchParams.get('theme')===theme;$('#overlay').hidden=false;dialog.hidden=false;document.body.classList.add('dialog-open','reference-open');document.body.classList.remove('network-revealed');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button===trigger)));if(!sameView){state.neuralRequest++;frame.classList.remove('ready');$('#referenceLoadingText').textContent=`Opening ${view==='eval'?'evaluation':'neural network'}…`;$('#referenceLoading').hidden=false;frame.src=`/neural-view.html?view=${view}&embedded=1&theme=${theme}&request=${state.neuralRequest}`}else{const ready=frame.classList.contains('ready');$('#referenceLoading').hidden=ready;if(ready)frame.contentWindow?.postMessage({type:'aeris-neural-view-resume',request:state.neuralRequest},location.origin)}$('#closeNeuralReference').focus({preventScroll:true})}
-$$('#dock button').forEach(button=>button.addEventListener('click',()=>openReferenceView(button.dataset.open==='results'?'eval':'net',button)));
-$('#closeNeuralReference').addEventListener('click',()=>closeDialog());
-window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==$('#neuralReferenceFrame').contentWindow)return;if(event.data?.type==='aeris-neural-view-close'){closeDialog();return}if(event.data?.type!=='aeris-neural-view-ready'||String(event.data.request)!==String(state.neuralRequest))return;const requestedView=new URL($('#neuralReferenceFrame').src).searchParams.get('view');if(event.data.view!==requestedView)return;$('#neuralReferenceFrame').classList.add('ready');if(state.activeDialog==='reference')$('#referenceLoading').hidden=true});
+function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true}state.activeDialog=null;state.selectedLayerIndex=null;document.body.classList.remove('dialog-open','network-revealed');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
+$$('#dock button').forEach(button=>button.addEventListener('click',()=>{const view=button.dataset.open==='results'?'eval':'net';location.assign(`/neural-view.html?view=${view}`)}));
 $$('.close:not(#closeLayerDetail)').forEach(button=>button.addEventListener('click',()=>closeDialog()));
 $('#overlay').addEventListener('click',event=>{if(event.target===$('#overlay'))closeDialog()});
 addEventListener('keydown',event=>{if(event.key==='Escape')closeDialog()});
