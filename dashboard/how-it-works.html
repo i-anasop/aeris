@@ -57,6 +57,123 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 @media(max-width:640px){.wrap{padding:10px 14px 22px}.top-nav{height:54px;padding:6px 7px 6px 11px}.nav-brand img{width:32px;height:32px}.nav-actions{gap:4px}.nav-link{width:133px;padding:8px 11px;font-size:14px}.theme-toggle{width:38px;height:38px}main{padding:48px 0 24px}h1{font-size:clamp(39px,10.5vw,55px)}.lead{padding:0 8px;font-size:14px}.steps{grid-template-columns:1fr;gap:9px;margin:24px 0 12px}.step{min-height:0;padding:14px}.step-head{margin-bottom:10px}.step p{font-size:12px}}
 @media(max-height:700px){.wrap{padding-top:9px;padding-bottom:10px}.top-nav{height:52px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+.wrap{width:min(1180px,100%);padding-right:clamp(18px,5vw,56px);padding-left:clamp(18px,5vw,56px)}
+main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
+.guide-intro{max-width:780px;margin:0 0 clamp(72px,11vw,132px)}
+.guide-intro .eyebrow{gap:10px}
+.guide-intro h1{max-width:780px;margin:22px 0 18px;font-size:clamp(52px,8.5vw,104px);line-height:.93;letter-spacing:-.085em;text-align:left}
+.guide-intro h1 span{color:var(--muted)}
+.guide-lead{max-width:590px;margin:0;color:var(--muted);font-size:clamp(16px,1.8vw,19px);line-height:1.75}
+.guide-jump{display:inline-flex;align-items:center;gap:9px;margin-top:27px;color:var(--ink);font-size:13px;font-weight:700;text-decoration:none}
+.guide-jump svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.guide-jump:hover svg{transform:translateY(3px)}
+.process-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.72fr);align-items:end;gap:24px;margin-bottom:38px}
+.process-heading h2,.faq-heading h2{max-width:620px;margin:13px 0 0;font-size:clamp(36px,5.5vw,64px);font-weight:650;line-height:.98;letter-spacing:-.075em;text-wrap:balance}
+.process-heading h2 span,.faq-heading h2 span{color:var(--muted)}
+.process-heading>p{max-width:360px;margin:0 0 3px;color:var(--muted);font-size:14px;line-height:1.75}
+.process-layout{display:grid;grid-template-columns:minmax(190px,.56fr) minmax(0,1.44fr);align-items:start;gap:clamp(28px,6vw,82px)}
+.step-nav{position:sticky;top:24px;padding-top:5px}
+.step-nav ol{margin:0;padding:0;list-style:none;border-left:1px solid var(--line)}
+.step-nav li{margin:0}
+.step-nav a{position:relative;display:grid;grid-template-columns:38px 1fr;align-items:center;gap:7px;min-height:48px;padding:8px 10px 8px 17px;color:var(--muted);font-size:13px;text-decoration:none;transition:color .18s}
+.step-nav a::before{position:absolute;top:10px;bottom:10px;left:-2px;width:3px;border-radius:4px;background:transparent;content:"";transition:background .18s}
+.step-nav a:hover,.step-nav a[aria-current=step]{color:var(--ink)}
+.step-nav a[aria-current=step]::before{background:var(--accent)}
+.step-nav a span{font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:.04em}
+.step-nav a[aria-current=step] span{color:var(--accent)}
+.nav-note{max-width:220px;margin:22px 0 0;color:var(--muted);font-size:11px;line-height:1.7}
+.process-cards{display:grid;gap:24px;min-width:0}
+.process-card{overflow:hidden;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--shadow);scroll-margin-top:24px}
+.scene{position:relative;min-height:clamp(235px,31vw,340px);overflow:hidden;padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--page)),var(--surface) 72%);isolation:isolate}
+.scene::before{position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle,var(--dot) 1px,transparent 1.3px);background-size:12px 12px;content:"";mask-image:linear-gradient(180deg,#000 0%,transparent 100%)}
+.scene-meta,.scene-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:9px;font-weight:750;letter-spacing:.13em}
+.scene-meta span:last-child{font-variant-numeric:tabular-nums}
+.scene-foot{font-size:9px;letter-spacing:.1em}
+.scene-foot .live-indicator{display:inline-flex;align-items:center;gap:7px;color:var(--ink)}
+.live-indicator::before{width:6px;height:6px;border-radius:50%;background:var(--accent);content:""}
+.signal-room{position:relative;flex:1;min-height:190px;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:600px;width:100%;margin:4px auto}
+.signal-node{position:relative;z-index:2;width:94px;height:104px;flex:0 0 94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 14px 34px color-mix(in srgb,var(--ink) 8%,transparent)}
+.signal-node svg{width:30px;height:30px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.signal-node small{color:var(--muted);font-size:8px;font-weight:750;letter-spacing:.1em}
+.signal-waves{position:absolute;left:17%;right:17%;top:50%;height:100px;transform:translateY(-50%);overflow:hidden}
+.signal-waves i{position:absolute;top:50%;left:50%;width:var(--wave);height:var(--wave);border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);border-radius:50%;transform:translate(-50%,-50%);animation:signal-pulse 4s ease-in-out infinite;animation-delay:var(--delay)}
+.signal-waves i:nth-child(1){--wave:58px;--delay:0s}.signal-waves i:nth-child(2){--wave:112px;--delay:.35s}.signal-waves i:nth-child(3){--wave:166px;--delay:.7s}
+.person-mark{position:relative;z-index:1;width:74px;height:112px;flex:0 0 74px;display:grid;place-items:center}
+.person-mark svg{width:55px;height:82px;fill:color-mix(in srgb,var(--accent) 70%,var(--ink));filter:drop-shadow(0 10px 18px color-mix(in srgb,var(--accent) 22%,transparent))}
+.scene-caption{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:9px;letter-spacing:.04em;white-space:nowrap}
+.scene-capture{background:linear-gradient(135deg,color-mix(in srgb,#6287ff 13%,var(--page)),var(--surface) 76%)}
+.capture-layout{width:min(590px,100%);margin:18px auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(12px,3vw,34px)}
+.board-card,.packet-card{min-height:136px;padding:15px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 14px 34px color-mix(in srgb,var(--ink) 7%,transparent)}
+.board-label,.packet-label{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:8px;font-weight:750;letter-spacing:.1em}
+.board-label b{color:var(--accent)}
+.board-chip{position:relative;width:76px;height:60px;margin:10px auto 8px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.08em}
+.board-chip::before,.board-chip::after{position:absolute;left:9px;right:9px;height:1px;background:color-mix(in srgb,var(--accent) 35%,transparent);content:""}
+.board-chip::before{top:-5px;box-shadow:0 -4px 0 color-mix(in srgb,var(--accent) 24%,transparent)}.board-chip::after{bottom:-5px;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 24%,transparent)}
+.board-foot{color:var(--muted);font-size:8px;text-align:center}
+.serial-arrow{display:flex;align-items:center;gap:5px;color:var(--accent);font-size:9px;font-weight:750;letter-spacing:.07em}
+.serial-arrow svg{width:25px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.packet-rows{display:grid;gap:8px;margin-top:18px}
+.packet-rows i{height:5px;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 72%,transparent) var(--row-width),color-mix(in srgb,var(--accent) 9%,transparent) var(--row-width))}
+.packet-rows i:nth-child(1){--row-width:76%}.packet-rows i:nth-child(2){--row-width:54%}.packet-rows i:nth-child(3){--row-width:88%}.packet-rows i:nth-child(4){--row-width:66%}
+.scene-prepare{background:linear-gradient(140deg,color-mix(in srgb,#6d8aff 12%,var(--page)),var(--surface) 80%)}
+.chart-panel{width:min(610px,100%);margin:12px auto;padding:18px 19px 14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 16px 38px color-mix(in srgb,var(--ink) 7%,transparent)}
+.chart-labels{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.09em}
+.chart-panel svg{width:100%;height:auto;max-height:160px;margin:15px 0 3px;overflow:visible}
+.chart-grid{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 6}
+.chart-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart-line-secondary{fill:none;stroke:color-mix(in srgb,#7189ff 72%,var(--accent));stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.window-bracket{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:4 4;opacity:.35}
+.scene-model{background:linear-gradient(135deg,#141b53,#1a1850 54%,color-mix(in srgb,var(--accent) 30%,#17143b));color:#fff}
+:root[data-theme=plum] .scene-model{background:linear-gradient(135deg,#101743,#1a1647 54%,#43204c)}
+.scene-model .scene-meta,.scene-model .scene-foot{color:#d7d6ef}
+.network-panel{width:min(610px,100%);margin:12px auto;padding:18px 22px 13px;border:1px solid #ffffff2a;border-radius:20px;background:#ffffff12;backdrop-filter:blur(8px)}
+.network-panel svg{width:100%;height:auto;display:block}
+.network-links{fill:none;stroke:#c6c8ff;stroke-width:1;opacity:.42}
+.network-node{fill:#fff;stroke:#bfc4ff;stroke-width:2}
+.network-node-accent{fill:#f7d8ed;stroke:#ff98d3;stroke-width:2}
+.network-labels{display:flex;justify-content:space-between;margin-top:6px;color:#deddf5;font-size:8px;font-weight:750;letter-spacing:.11em}
+.scene-result{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 11%,var(--page)),var(--surface) 78%)}
+.result-panel{width:min(490px,100%);margin:10px auto;padding:18px 20px;border:1px solid var(--line);border-radius:19px;background:var(--surface);box-shadow:0 16px 36px color-mix(in srgb,var(--ink) 8%,transparent)}
+.result-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.result-top strong{font-size:13px;letter-spacing:-.02em}
+.result-top span,.result-label{color:var(--muted);font-size:8px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+.result-trace{height:42px;margin:13px 0;display:flex;align-items:center;gap:4px}
+.result-trace i{height:var(--bar-height);flex:1;border-radius:4px 4px 1px 1px;background:color-mix(in srgb,var(--accent) var(--bar-opacity),transparent)}
+.result-trace i:nth-child(1){--bar-height:22%;--bar-opacity:24%}.result-trace i:nth-child(2){--bar-height:41%;--bar-opacity:34%}.result-trace i:nth-child(3){--bar-height:28%;--bar-opacity:28%}.result-trace i:nth-child(4){--bar-height:72%;--bar-opacity:74%}.result-trace i:nth-child(5){--bar-height:92%;--bar-opacity:90%}.result-trace i:nth-child(6){--bar-height:57%;--bar-opacity:56%}.result-trace i:nth-child(7){--bar-height:39%;--bar-opacity:37%}.result-trace i:nth-child(8){--bar-height:64%;--bar-opacity:62%}.result-trace i:nth-child(9){--bar-height:31%;--bar-opacity:30%}.result-trace i:nth-child(10){--bar-height:48%;--bar-opacity:46%}.result-trace i:nth-child(11){--bar-height:26%;--bar-opacity:25%}.result-trace i:nth-child(12){--bar-height:44%;--bar-opacity:42%}
+.result-label{display:block;margin-bottom:9px}
+.result-tags{display:flex;flex-wrap:wrap;gap:6px}
+.result-tags span{padding:6px 9px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:9px}
+.result-tags span:first-child{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--ink)}
+.card-copy{padding:clamp(21px,4vw,36px) clamp(20px,4vw,42px) clamp(25px,4vw,40px)}
+.card-kicker{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.16em}
+.card-copy h3{margin:10px 0 9px;font-size:clamp(25px,3vw,34px);font-weight:620;letter-spacing:-.055em}
+.card-copy>p{max-width:600px;margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+.card-detail{display:flex;align-items:flex-start;gap:10px;max-width:620px;margin-top:20px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.7}
+.card-detail::before{width:6px;height:6px;flex:0 0 6px;margin-top:5px;border-radius:50%;background:var(--accent);content:""}
+.faq-section{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:clamp(30px,7vw,100px);margin-top:clamp(86px,12vw,145px);padding-top:clamp(54px,8vw,94px);border-top:1px solid var(--line);scroll-margin-top:24px}
+.faq-heading h2{font-size:clamp(38px,5vw,62px)}
+.faq-heading p{max-width:300px;margin:18px 0 0;color:var(--muted);font-size:13px;line-height:1.75}
+.faq-list{border-top:1px solid var(--line)}
+.faq-list details{border-bottom:1px solid var(--line)}
+.faq-list summary{position:relative;padding:21px 38px 21px 0;color:var(--ink);font-size:clamp(15px,1.8vw,18px);font-weight:560;letter-spacing:-.02em;line-height:1.5;cursor:pointer;list-style:none}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{position:absolute;top:50%;right:4px;color:var(--accent);font-size:24px;font-weight:300;line-height:1;content:"+";transform:translateY(-50%);transition:transform .18s}
+.faq-list details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+.faq-list summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.faq-answer{max-width:650px;padding:0 38px 21px 0;color:var(--muted);font-size:13px;line-height:1.8}
+.faq-answer a{color:var(--accent);text-underline-offset:3px}
+.guide-footer{margin:82px 0 0;padding:30px 0 0;border-top:1px solid var(--line)}
+.guide-cta{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(22px,4vw,38px);border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow)}
+.guide-cta h2{margin:0 0 7px;font-size:clamp(22px,3vw,30px);letter-spacing:-.05em}
+.guide-cta p{max-width:480px;margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.guide-cta-links{display:flex;flex-wrap:wrap;gap:9px}
+.guide-cta-links a{min-height:42px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:99px;color:var(--ink);font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap;transition:border-color .18s,background .18s}
+.guide-cta-links a:first-child{border-color:var(--accent);background:var(--accent);color:#fff}
+.guide-cta-links a:hover{border-color:var(--accent)}
+@keyframes signal-pulse{0%,100%{opacity:.42;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+@media(max-width:760px){.guide-intro{margin-bottom:76px}.process-heading{grid-template-columns:1fr;gap:14px}.process-heading>p{max-width:520px}.process-layout{grid-template-columns:1fr;gap:20px}.step-nav{position:static;overflow-x:auto;padding:0 0 4px}.step-nav ol{display:flex;width:max-content;min-width:100%;border:0;border-bottom:1px solid var(--line)}.step-nav li{flex:1 0 auto}.step-nav a{grid-template-columns:auto auto;gap:7px;min-height:42px;padding:8px 11px}.step-nav a::before{top:auto;right:9px;bottom:-2px;left:9px;width:auto;height:3px}.nav-note{display:none}.process-cards{gap:17px}.scene{min-height:250px;padding:17px}.faq-section{grid-template-columns:1fr;gap:25px}.faq-heading p{max-width:450px}}
+@media(max-width:520px){main.guide-main{padding:52px 0 54px}.guide-intro{margin-bottom:66px}.guide-intro h1{font-size:clamp(48px,13vw,68px)}.process-heading{margin-bottom:26px}.process-heading h2{font-size:clamp(36px,10vw,50px)}.step-nav a{grid-template-columns:1fr;gap:1px;min-height:52px;padding:7px 10px;font-size:10px}.step-nav a span{font-size:9px}.scene{min-height:220px;padding:14px}.signal-room{min-height:150px}.signal-node{width:75px;height:88px;flex-basis:75px}.signal-node svg{width:25px;height:25px}.person-mark{width:54px;height:88px;flex-basis:54px}.person-mark svg{width:45px;height:70px}.signal-waves{left:15%;right:15%}.scene-caption{bottom:4px;font-size:8px}.capture-layout{gap:9px}.board-card,.packet-card{min-height:122px;padding:11px}.serial-arrow{font-size:0}.serial-arrow svg{width:21px}.board-chip{width:66px;height:54px}.chart-panel{padding:14px}.network-panel{padding:14px}.result-panel{padding:15px}.card-copy{padding:22px 19px 25px}.card-copy>p{font-size:13px}.faq-section{margin-top:76px;padding-top:54px}.faq-list summary{padding:17px 32px 17px 0}.faq-answer{font-size:12px;padding-right:24px}.guide-cta{align-items:flex-start;flex-direction:column}.guide-cta-links{width:100%}.guide-cta-links a{flex:1}}
+@media(prefers-reduced-motion:reduce){.signal-waves i{animation:none}}
 </style>
 </head>
 <body>
@@ -66,15 +183,126 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
   <a class="nav-brand" href="/" aria-label="Aeris home"><img src="/favicon.svg" alt=""><span>Aeris</span></a>
   <div class="nav-actions"><a class="nav-link" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>Back to home</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true"></svg></button></div>
  </nav>
- <main>
-  <header class="intro"><div class="eyebrow"><i></i> Wi-Fi movement sensing</div><h1>How Aeris <em>works.</em></h1><p class="lead">From a Wi-Fi signal to a movement estimate—in three steps.</p></header>
-  <section class="steps" aria-label="Explore how the system works">
-   <button class="step" type="button" data-step="0" aria-pressed="true"><span class="step-head"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="9" height="18" rx="2"/><path d="M7 6h3m-3 3h3m6-4a6 6 0 0 1 0 12m2-15a10 10 0 0 1 0 18"/></svg></span><span class="step-no">01 / CAPTURE</span></span><h2>Capture CSI</h2><p>An ESP32 measures channel changes between it and the router.</p></button>
-   <button class="step" type="button" data-step="1" aria-pressed="false"><span class="step-head"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/><circle cx="18" cy="15" r="2"/><circle cx="15" cy="20" r="1.5"/></svg></span><span class="step-no">02 / PREPARE</span></span><h2>Prepare the signal</h2><p>The host shapes 53 CSI channels into a consistent time window.</p></button>
-   <button class="step" type="button" data-step="2" aria-pressed="false"><span class="step-head"><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="m7 15 4-5 3 2 5-7"/></svg></span><span class="step-no">03 / CLASSIFY</span></span><h2>Estimate movement</h2><p>A shared 1D-CNN scores the window against its recorded classes.</p></button>
+ <main class="guide-main">
+  <header class="guide-intro">
+   <div class="eyebrow"><i></i> AERIS FIELD GUIDE <span>·</span> 01</div>
+   <h1>One signal.<br><span>Five clear steps.</span></h1>
+   <p class="guide-lead">Wi-Fi already moves through every room. Aeris studies how that signal changes around movement—without a camera, microphone, or image of you.</p>
+   <a class="guide-jump" href="#process">Follow the signal <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></a>
+  </header>
+
+  <section id="process" aria-labelledby="processTitle">
+   <div class="process-heading">
+    <div><div class="eyebrow"><i></i> THE PROCESS</div><h2 id="processTitle">Movement, translated.<br><span>No mystery in the middle.</span></h2></div>
+    <p>From a changing radio path to a simple movement label, each stage has one job. Here is what happens—and what does not.</p>
+   </div>
+   <div class="process-layout">
+    <nav class="step-nav" aria-label="How Aeris works">
+     <ol>
+      <li><a href="#step-signal" aria-current="step"><span>01</span>Signal meets room</a></li>
+      <li><a href="#step-capture"><span>02</span>A small listener</a></li>
+      <li><a href="#step-prepare"><span>03</span>Shape the data</a></li>
+      <li><a href="#step-model"><span>04</span>Recognize patterns</a></li>
+      <li><a href="#step-result"><span>05</span>Read the result</a></li>
+     </ol>
+     <p class="nav-note">Choose a chapter to jump ahead. The active step follows as you scroll.</p>
+    </nav>
+
+    <div class="process-cards">
+     <article class="process-card" id="step-signal" data-process-step="0">
+      <div class="scene scene-signal" role="img" aria-label="Illustration of a Wi-Fi access point, a person, and an ESP32 sensor exchanging radio signals">
+       <div class="scene-meta"><span>THE INVISIBLE LAYER</span><span>01 — 05</span></div>
+       <div class="signal-room">
+        <div class="signal-node"><svg viewBox="0 0 32 32"><rect x="6" y="17" width="20" height="9" rx="2"/><path d="M10 17v-2m12 2v-2M11 22h.01m5 0h.01m5 0h.01M10 11a9 9 0 0 1 12 0m-9-3a5 5 0 0 1 6 0"/></svg><small>WI-FI ROUTER</small></div>
+        <div class="signal-waves" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="person-mark"><svg viewBox="0 0 64 96" aria-hidden="true"><circle cx="32" cy="13" r="9"/><path d="M21 27c2-4 6-6 11-6s9 2 11 6l4 24-8 3-2-15-1 22 9 22-8 3-11-20-10 20-8-3 9-22-1-22-2 15-8-3 4-24Z"/></svg></div>
+        <div class="signal-node"><svg viewBox="0 0 32 32"><rect x="7" y="6" width="18" height="20" rx="3"/><path d="M12 11h8v6h-8zm-2 10h.01m4 0h.01m4 0h.01m4 0h.01M11 3v3m5-3v3m5-3v3m-10 20v3m5-3v3m5-3v3"/></svg><small>ESP32 SENSOR</small></div>
+        <span class="scene-caption">Movement subtly changes the path—not the person’s image.</span>
+       </div>
+       <div class="scene-foot"><span>RADIO SIGNAL IN A ROOM</span><span class="live-indicator">NO CAMERA FEED</span></div>
+      </div>
+      <div class="card-copy"><span class="card-kicker">01 / THE IDEA</span><h3>A room leaves a signal.</h3><p>Wi-Fi reaches the receiver along paths that bounce around the room. When something moves, those paths shift. Aeris reads the resulting channel changes, called Channel State Information (CSI).</p><div class="card-detail">CSI describes the radio link—not a picture, identity, or precise location.</div></div>
+     </article>
+
+     <article class="process-card" id="step-capture" data-process-step="1">
+      <div class="scene scene-capture" role="img" aria-label="Illustration of an ESP32 measuring Wi-Fi channel information and sending measurements over USB to a computer">
+       <div class="scene-meta"><span>THE SENSOR</span><span>02 — 05</span></div>
+       <div class="capture-layout">
+        <div class="board-card"><div class="board-label"><span>ESP32</span><b>2.4 GHz</b></div><div class="board-chip">CSI</div><div class="board-foot">listens to Wi-Fi packets</div></div>
+        <div class="serial-arrow"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M2 10h25m-7-7 7 7-7 7"/></svg>USB</div>
+        <div class="packet-card"><div class="packet-label"><span>TO YOUR COMPUTER</span><span>DATA</span></div><div class="packet-rows" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+       </div>
+       <div class="scene-foot"><span>SMALL SENSOR · LOCAL HOST</span><span>NO CLOUD REQUIRED FOR LOCAL USE</span></div>
+      </div>
+      <div class="card-copy"><span class="card-kicker">02 / CAPTURE</span><h3>A small sensor listens in.</h3><p>A classic ESP32 measures CSI from its Wi-Fi link to a 2.4 GHz access point, then sends those readings to the host computer over USB serial.</p><div class="card-detail">The computer and ESP32 need to share the same router for local sensing. The current firmware does not support 5 GHz Wi-Fi.</div></div>
+     </article>
+
+     <article class="process-card" id="step-prepare" data-process-step="2">
+      <div class="scene scene-prepare" role="img" aria-label="Illustration of a changing signal being organized into overlapping three-second windows">
+       <div class="scene-meta"><span>THE SIGNAL PIPELINE</span><span>03 — 05</span></div>
+       <div class="chart-panel">
+        <div class="chart-labels"><span>CHANNEL READINGS</span><span>53 CSI BINS</span></div>
+        <svg viewBox="0 0 600 180" aria-hidden="true">
+         <path class="chart-grid" d="M0 30H600M0 75H600M0 120H600M0 165H600M60 0V180M180 0V180M300 0V180M420 0V180M540 0V180"/>
+         <path class="chart-line-secondary" d="M0 96c20-12 29 13 48 4s24-30 43-12 25 37 45 21 28-37 47-25 23 32 45 18 30-28 50-8 28 31 48 14 29-34 49-20 27 33 49 14 27-32 48-17 30 30 49 10 29-25 49-12 25 26 40 14"/>
+         <path class="chart-line" d="M0 125c18 4 28-23 45-16s29 35 48 20 25-42 45-27 29 44 47 29 25-33 44-23 27 28 47 12 26-38 46-25 28 46 48 33 29-39 49-25 26 28 47 10 29-39 47-27 28 32 47 18 27-18 50-12"/>
+         <path class="window-bracket" d="M180 10v160m180-160v160"/>
+        </svg>
+        <div class="chart-labels"><span>FILTERED &amp; CENTERED</span><span>3 SECOND WINDOW · 50% OVERLAP</span></div>
+       </div>
+       <div class="scene-foot"><span>NO RAW VIDEO OR AUDIO</span><span>100 READINGS / SECOND</span></div>
+      </div>
+      <div class="card-copy"><span class="card-kicker">03 / PREPARE</span><h3>Turn readings into a fair comparison.</h3><p>The host cleans and normalizes incoming signal data, then groups it into short time windows. The deployed 1D-CNN pilot uses 3-second windows with 53 CSI bins, sampled at about 100 readings per second.</p><div class="card-detail">Windows overlap by 50%, so the model can follow changes without waiting for one window to finish before the next begins.</div></div>
+     </article>
+
+     <article class="process-card" id="step-model" data-process-step="3">
+      <div class="scene scene-model" role="img" aria-label="Illustration of a one-dimensional convolutional neural network learning temporal signal patterns">
+       <div class="scene-meta"><span>THE MODEL</span><span>04 — 05</span></div>
+       <div class="network-panel">
+        <svg viewBox="0 0 560 190" aria-hidden="true">
+         <g class="network-links"><path d="M42 44 185 28M42 44 185 78M42 44 185 132M42 95 185 28M42 95 185 78M42 95 185 132M42 146 185 28M42 146 185 78M42 146 185 132M215 28 355 44M215 28 355 95M215 78 355 44M215 78 355 95M215 78 355 146M215 132 355 95M215 132 355 146M385 44 518 70M385 95 518 95M385 146 518 120"/></g>
+         <g><circle class="network-node" cx="42" cy="44" r="8"/><circle class="network-node" cx="42" cy="95" r="8"/><circle class="network-node" cx="42" cy="146" r="8"/><circle class="network-node" cx="200" cy="28" r="9"/><circle class="network-node-accent" cx="200" cy="78" r="9"/><circle class="network-node" cx="200" cy="132" r="9"/><circle class="network-node-accent" cx="370" cy="44" r="9"/><circle class="network-node" cx="370" cy="95" r="9"/><circle class="network-node-accent" cx="370" cy="146" r="9"/><circle class="network-node" cx="518" cy="70" r="8"/><circle class="network-node" cx="518" cy="95" r="8"/><circle class="network-node" cx="518" cy="120" r="8"/></g>
+        </svg>
+        <div class="network-labels"><span>CSI WINDOW</span><span>CONVOLUTION</span><span>PATTERNS</span><span>LABEL</span></div>
+       </div>
+       <div class="scene-foot"><span>SHARED 1D-CNN CHECKPOINT</span><span>EXPERIMENTAL MODEL</span></div>
+      </div>
+      <div class="card-copy"><span class="card-kicker">04 / RECOGNIZE</span><h3>Look for patterns, not people.</h3><p>A one-dimensional convolutional neural network (1D-CNN) learns patterns across the prepared signal window and compares them with its trained movement classes.</p><div class="card-detail">The current pilot labels are Quiet, Walking, Clapping, Squatting, and Jumping. Results are experimental and may change across people or rooms.</div></div>
+     </article>
+
+     <article class="process-card" id="step-result" data-process-step="4">
+      <div class="scene scene-result" role="img" aria-label="Illustration of a dashboard showing an example signal trace and movement categories">
+       <div class="scene-meta"><span>THE DASHBOARD</span><span>05 — 05</span></div>
+       <div class="result-panel">
+        <div class="result-top"><strong>Signal, made readable.</strong><span>INTERFACE PREVIEW</span></div>
+        <div class="result-trace" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="result-label">MOVEMENT LABELS</span>
+        <div class="result-tags"><span>Quiet</span><span>Walking</span><span>Clapping</span><span>Squatting</span><span>Jumping</span></div>
+       </div>
+       <div class="scene-foot"><span>LIVE SIGNAL OR RECORDED EXAMPLE</span><span>YOU STAY IN CONTROL</span></div>
+      </div>
+      <div class="card-copy"><span class="card-kicker">05 / EXPLORE</span><h3>See a signal. Get a simple readout.</h3><p>The dashboard pairs the incoming signal with the model’s movement estimate. Try the public Simulation page to explore recorded examples, or connect an ESP32 to use real-time sensing.</p><div class="card-detail">The public Simulation page is a saved preview—not a live reading of you. Local recording is opt-in and requires participant consent.</div></div>
+     </article>
+    </div>
+   </div>
   </section>
-  <p class="step-status" id="stepStatus" aria-live="polite"><b>STEP 01 / 03</b> · Follow a CSI window from capture through classification.</p>
-  <p class="privacy"><b>Local CSI sensing</b> · No camera or audio</p>
+
+  <section class="faq-section" id="faq" aria-labelledby="faqTitle">
+   <div class="faq-heading"><div class="eyebrow"><i></i> GOOD TO KNOW</div><h2 id="faqTitle">Curious?<br><span>Start here.</span></h2><p>Clear answers about the hardware, the model, and the limits of this research prototype.</p></div>
+   <div class="faq-list">
+    <details><summary>Do I need an ESP32 to try Aeris?</summary><div class="faq-answer">No. The public Simulation page lets you explore saved examples without hardware. For real-time sensing, you need a classic ESP32 board, a USB data cable, and a 2.4 GHz Wi-Fi access point.</div></details>
+    <details><summary>Does Aeris use a camera or microphone?</summary><div class="faq-answer">No. The sensing pipeline works with Wi-Fi Channel State Information (CSI). It does not capture images or audio.</div></details>
+    <details><summary>Can I use a 5 GHz Wi-Fi network?</summary><div class="faq-answer">The current ESP32 firmware supports 2.4 GHz Wi-Fi, not 5 GHz. Your computer and the ESP32 should connect through the same access point when using the local host.</div></details>
+    <details><summary>Is the public Simulation page sensing me?</summary><div class="faq-answer">No. It is an illustrative preview using saved model results. It does not read your Wi-Fi signal or make a live prediction about you.</div></details>
+    <details><summary>What movements can the current model recognize?</summary><div class="faq-answer">The current pilot checkpoint is trained for Quiet, Walking, Clapping, Squatting, and Jumping. It is a small research prototype, so results can vary between people and rooms.</div></details>
+    <details><summary>Is Aeris suitable for security or safety monitoring?</summary><div class="faq-answer">No. Aeris is experimental and has only been evaluated on a small, single-person, single-room pilot dataset. Do not rely on it for safety decisions, security, or medical use.</div></details>
+    <details><summary>Where does my data go?</summary><div class="faq-answer">With the local host, recordings are saved on your computer and collection requires explicit consent. The hosted demo is shared; its CSI is processed live and is not retained as a personal dataset on the free host. See the <a href="/">project overview</a> for setup details.</div></details>
+   </div>
+  </section>
+
+  <footer class="guide-footer">
+   <div class="guide-cta"><div><h2>Ready to see it for yourself?</h2><p>Explore a recorded signal, or bring your ESP32 and try the real-time flow.</p></div><div class="guide-cta-links"><a href="/simulation">Explore simulation</a><a href="/real">Set up real-time</a></div></div>
+  </footer>
  </main>
 </div>
 <script>
@@ -87,8 +315,8 @@ function drawSignalBackdrop(now=0){const dpr=Math.min(devicePixelRatio||1,2),wid
 function setTheme(theme){document.documentElement.dataset.theme=theme;const light=theme==='latte';signalAccent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#dc2991';document.querySelector('#themeIcon').innerHTML=light?'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>';document.querySelector('#themeToggle').setAttribute('aria-label',`Switch to ${light?'dark':'light'} theme`);document.querySelector('meta[name=theme-color]').content=light?'#fbf6fa':'#141116';store.set(theme)}
 setTheme(store.get()||'latte');document.querySelector('#themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='plum'?'latte':'plum'));
 drawSignalBackdrop(performance.now());window.addEventListener('resize',()=>{if(reduceSignalMotion)drawSignalBackdrop(0)});
-const stepDescriptions=['STEP 01 / 03 · An ESP32 samples channel changes from its Wi-Fi link to the router.','STEP 02 / 03 · The local host prepares CSI into a consistent time window.','STEP 03 / 03 · The shared 1D-CNN scores the prepared window against known classes.'];
-document.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-step]').forEach(step=>step.setAttribute('aria-pressed',String(step===button)));const [step,...description]=stepDescriptions[Number(button.dataset.step)].split(' · ');document.querySelector('#stepStatus').innerHTML=`<b>${step}</b> · ${description.join(' · ')}`}));
+const processLinks=[...document.querySelectorAll('.step-nav a')],processSteps=[...document.querySelectorAll('[data-process-step]')];
+if('IntersectionObserver' in window){const processObserver=new IntersectionObserver(entries=>{const current=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];if(!current)return;const activeHash=`#${current.target.id}`;processLinks.forEach(link=>{if(link.hash===activeHash)link.setAttribute('aria-current','step');else link.removeAttribute('aria-current')})},{rootMargin:'-20% 0px -65% 0px'});processSteps.forEach(step=>processObserver.observe(step))}
 </script>
 </body>
 </html>
