@@ -179,6 +179,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - For local sensing, connect the computer running Aeris and the ESP32 to the same router or access point.
 
+- The ESP32 serial command format does not support commas in the Wi-Fi network name; network names and passwords must also contain no line breaks.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
