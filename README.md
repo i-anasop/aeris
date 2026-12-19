@@ -181,6 +181,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - The ESP32 serial command format does not support commas in the Wi-Fi network name; network names and passwords must also contain no line breaks.
 
+- SSID names may be up to 32 UTF-8 bytes. Passwords may be blank for open networks, 8?63 bytes, or a 64-digit hexadecimal key.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
