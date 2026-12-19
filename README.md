@@ -143,6 +143,12 @@ Invoke-RestMethod -Uri http://localhost:8000/api/lab/train -Method Post -Content
 
 The training API saves the resulting shared checkpoint under `host/models/`; restart the host to load that checkpoint for inference. The public demo's reported score above is for its deployed checkpoint, not a result from a newly run local experiment.
 
+## Troubleshooting
+
+### Local server
+
+- `python live.py` listens on port 8000 by default; open `http://localhost:8000` after starting it from `host/`.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
