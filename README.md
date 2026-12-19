@@ -197,6 +197,8 @@ The training API saves the resulting shared checkpoint under `host/models/`; res
 
 - The default pilot records 3 takes for each of 5 labels at 30 seconds per take: 7 minutes 30 seconds of recording, plus prompts and setup.
 
+- Each CSV filename follows `<participant>_<room>_<label>_<take>.csv`; use anonymous, consistent participant and room IDs rather than real names.
+
 ## Public deployment
 
 The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
