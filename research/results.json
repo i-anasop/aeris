@@ -1,0 +1,38 @@
+{
+ "5class_same_people": {
+  "accuracy": 0.9441964285714286,
+  "train": 2006,
+  "test": 448
+ },
+ "5class_new_people": {
+  "accuracy": 0.4152777777777778,
+  "train": 1800,
+  "test": 720
+ },
+ "5class_new_people_plus_2": {
+  "accuracy": 0.887719298245614,
+  "test": 570
+ },
+ "5class_new_people_plus_5": {
+  "accuracy": 0.9315789473684211,
+  "test": 570
+ },
+ "5class_new_room": {
+  "accuracy": 0.17083333333333334,
+  "train": 1680,
+  "test": 960
+ },
+ "10class_same_people": {
+  "accuracy": 0.8853591160220995,
+  "train": 3368,
+  "test": 724
+ },
+ "5class_new_room_plus_2": {
+  "accuracy": 0.7710526315789473,
+  "test": 760
+ },
+ "5class_new_room_plus_5": {
+  "accuracy": 0.8276315789473684,
+  "test": 760
+ }
+}

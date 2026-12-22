@@ -412,6 +412,21 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
 @media(prefers-reduced-motion:reduce){.reel-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center;gap:10px 0}.reel-track [aria-hidden]{display:none}.flow{animation:none}}
  .logo-box{display:inline-block;width:32px;height:32px}.footer-brand .logo-box{display:inline-block;width:clamp(56px,8vw,92px);height:clamp(56px,8vw,92px)}.logo-box .logo{display:block;width:100%;height:100%;margin:0;fill:none;stroke:none}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body,button{font-family:"Plus Jakarta Sans",system-ui,sans-serif!important}
+.guide-intro{text-align:center;margin:0 auto 64px!important}.guide-intro h1{font-size:clamp(34px,5.2vw,60px)!important;font-weight:800!important;letter-spacing:-.045em!important;line-height:1.08!important;margin:0 auto!important;max-width:none!important}
+.guide-intro h1 span{background:linear-gradient(110deg,#5b21b6,#c026d3 50%,#f43f5e);-webkit-background-clip:text;background-clip:text;color:transparent!important}.guide-lead{margin:14px auto 0!important;font-size:16px!important}
+.process-heading h2,.faq-heading h2{font-size:clamp(28px,3.4vw,40px)!important;letter-spacing:-.04em!important;font-weight:800!important}.faq-heading p{display:none}
+.faq-list{border:0!important;display:grid;gap:10px}
+.faq-item{border:1px solid var(--line)!important;border-radius:18px;background:color-mix(in srgb,var(--ink) 2%,transparent);transition:border-color .3s,box-shadow .3s,background .3s}
+.faq-item.is-open{border-color:#c026d366!important;box-shadow:0 14px 34px rgba(130,30,150,.12)}
+.faq-question{padding:18px 56px 18px 20px!important;font-size:15px!important;font-weight:700!important}
+.faq-question::after{right:16px!important;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(110deg,#5b21b6,#c026d3 50%,#f43f5e);color:#fff!important;font-size:19px!important}
+.faq-answer{display:grid;grid-template-rows:0fr;max-height:none!important;transition:grid-template-rows .45s cubic-bezier(.3,.8,.2,1)!important}
+.faq-item.is-open .faq-answer{grid-template-rows:1fr}
+.faq-answer-inner{min-height:0;overflow:hidden;padding:0 20px!important;font-size:14px!important;transition:opacity .3s,padding .45s!important}
+.faq-item.is-open .faq-answer-inner{padding:0 20px 20px!important}</style>
+<style>.nav-link{width:auto!important;white-space:nowrap}</style>
 </head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#46204f" flood-opacity=".18"/></filter><linearGradient id="slab" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f26ab4"/><stop offset="1" stop-color="#6d3fb0"/></linearGradient></defs></svg>
 <canvas class="signal-backdrop" id="signalBackdrop" aria-hidden="true"></canvas>
@@ -441,15 +456,13 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
  </nav>
  <main class="guide-main" id="overview">
   <header class="guide-intro">
-   <div class="eyebrow"><i></i> AERIS FIELD GUIDE <span>·</span> 01</div>
-   <h1>One signal.<br><span>Five clear steps.</span></h1>
-   <p class="guide-lead">Wi-Fi already moves through every room. Aeris studies how that signal changes around movement—without a camera, microphone, or image of you.</p>
-   <a class="guide-jump" href="#process">Follow the signal <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></a>
+   <h1>How Aeris <span>sees movement</span></h1>
+   <p class="guide-lead">Wi-Fi in, movement out. No camera.</p>
   </header>
 
   <section id="process" aria-labelledby="processTitle">
    <div class="process-heading">
-    <div><div class="eyebrow"><i></i> THE PROCESS</div><h2 id="processTitle">Movement, translated.<br><span>No mystery in the middle.</span></h2></div>
+    <div><h2 id="processTitle">Five steps</h2></div>
    </div>
    <div class="process-layout">
     <nav class="step-nav" aria-label="How Aeris works">

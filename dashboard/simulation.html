@@ -559,6 +559,30 @@ body.dialog-open .dialog.full-screen .screen-head{display:none}
 @keyframes movement-menu-in{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(max-width:620px){.movement-menu{width:min(360px,calc(100vw - 28px))}}
 </style>
+<style>:root{--bg:#131019;--ink:#f3eef7;--muted:#a89db6;--m:#a89db6;--dot:rgba(255,255,255,.1);--panel:#1e1928;--panel2:#272033;--pill:#1e1928;--btn:#2a2337;--line:rgba(255,255,255,.1);--on:#f3eef7;--onink:#131019;--shadow:0 12px 34px rgba(0,0,0,.45);--sh:0 12px 34px rgba(0,0,0,.45)}:root[data-theme=latte]{--bg:#f8f6fb;--ink:#221a2e;--muted:#71687e;--m:#71687e;--dot:rgba(60,30,90,.12);--panel:#fff;--panel2:#fff;--pill:#fff;--btn:#f0ebf7;--line:rgba(60,30,90,.12);--on:#221a2e;--onink:#fff;--shadow:0 10px 30px rgba(60,30,90,.12);--sh:0 10px 30px rgba(60,30,90,.12)}
+.ae-top{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:18px;z-index:40;display:flex;gap:8px}
+.ae-seg{display:flex;padding:4px;gap:4px;border-radius:999px;background:var(--pill);box-shadow:var(--sh,var(--shadow));border:1px solid var(--line,transparent)}
+.ae-seg a,.ae-th{display:flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;font:700 12.5px/1 Inter,system-ui,sans-serif;color:var(--ink);text-decoration:none}
+.ae-seg a[aria-current]{background:linear-gradient(110deg,#5b21b6,#c026d3 50%,#f43f5e);color:#fff}
+.ae-th{border:1px solid var(--line,transparent);background:var(--pill);box-shadow:var(--sh,var(--shadow));cursor:pointer;font-size:15px}
+header .brand-home{padding:7px 14px 7px 8px;border-radius:999px;background:var(--pill);box-shadow:var(--sh,var(--shadow))}
+.mode-link,.mode-launch,#themeToggle,#th,#dock #th{display:none!important}
+#dock{gap:6px!important;padding:7px!important;border-radius:22px!important}
+#dock button{width:auto!important;min-width:64px;height:auto!important;display:flex!important;flex-direction:column;align-items:center;gap:5px;padding:9px 8px 7px!important;border-radius:16px!important;font:600 10.5px/1 Inter,system-ui,sans-serif!important}
+#dock button:hover:not(:disabled){background:linear-gradient(110deg,#5b21b6,#c026d3 50%,#f43f5e)!important;color:#fff!important}
+#dock button:hover:not(:disabled) svg{stroke:#fff}
+.movement-trigger{border-radius:999px!important;padding-inline:26px!important;border:1px solid var(--line)!important}
+.movement-menu{border-radius:24px!important;padding:10px!important}
+.movement-option{border-radius:16px!important;border:0!important}
+.movement-option[aria-pressed=true],.movement-option[aria-checked=true]{background:linear-gradient(110deg,#5b21b6,#c026d3 50%,#f43f5e)!important;color:#fff!important}
+.movement-option[aria-pressed=true] *,.movement-option[aria-checked=true] *{color:#fff!important}
+#rc,#datasetOpen{border-radius:16px 0 0 16px!important}
+.ae-steps{display:flex;gap:8px;margin:0 0 14px;padding:0 22px;list-style:none}
+.ae-steps li{flex:1;border-top:4px solid var(--line,#ddd);padding-top:7px;font:600 11.5px/1.35 Inter,system-ui,sans-serif;color:var(--muted,var(--m))}
+.ae-steps li.done{border-color:#c026d3}.ae-steps li.now{border-color:#c026d3;color:var(--ink)}
+.ae-hint{margin:0 22px 12px;font:500 12px/1.5 Inter,system-ui,sans-serif;color:var(--muted,var(--m))}
+@media(max-width:640px){.ae-top{right:10px}.ae-seg a,.ae-th{padding:7px 10px;font-size:11px}header .brand-home span{display:none}#dock button{min-width:48px;font-size:9px!important}}
+</style>
 </head>
 <body>
 <header><a class="brand-home" href="/" aria-label="Aeris home"><img src="/favicon.svg" alt=""><span>Aeris</span></a></header>
@@ -1091,5 +1115,19 @@ async function poll(){
 }
 setInterval(poll,5000);poll();requestAnimationFrame(renderFrame);
 </script>
+<script>(()=>{const live=false,root=document.documentElement,top=document.createElement('div');top.className='ae-top';
+top.innerHTML='<nav class="ae-seg" aria-label="Mode"><a href="/simulation">Simulation</a><a href="/real">Live</a></nav><button class="ae-th" type="button" aria-label="Switch theme">◐</button>';
+top.querySelectorAll('a')[live?1:0].setAttribute('aria-current','page');document.body.append(top);
+top.querySelector('button').onclick=()=>document.getElementById(live?'th':'themeToggle')?.click();
+document.querySelectorAll('#dock button').forEach(b=>{const n=(b.getAttribute('aria-label')||b.title||'').toLowerCase();
+const t=/neural|network/.test(n)&&!/model/.test(n)?'Network':/eval|result/.test(n)?'Results':/setup|check/.test(n)?'Setup':/power|sensing|start|stop/.test(n)?'Power':/model|detail/.test(n)?'Model':'';
+if(t){const s=document.createElement('span');s.textContent=t;b.append(s)}});
+if(!live)return;const usb=document.getElementById('usbStep');if(!usb)return;
+const list=document.createElement('ol');list.className='ae-steps';list.innerHTML='<li>1 · Plug in USB</li><li>2 · Join Wi-Fi</li><li>3 · Learn empty room</li>';
+const hint=document.createElement('p');hint.className='ae-hint';usb.before(list,hint);
+const H=['Use Chrome or Edge on a computer and a USB data cable. Click connect, then pick the ESP32 port.','Pick your 2.4 GHz network and type its password. 5 GHz networks will not appear.','Step out of the room, press learn, and wait until it finishes.'];
+const shown=id=>{const e=document.getElementById(id);return !!e&&e.getClientRects().length>0};let last=-1;
+const update=()=>{const n=shown('wifiRoomPane')?2:shown('wifiStep')?1:0;if(n===last)return;last=n;[...list.children].forEach((li,i)=>li.className=i<n?'done':i===n?'now':'');hint.textContent=H[n]};
+new MutationObserver(update).observe(document.getElementById('overlay'),{subtree:true,attributes:true});update()})();</script>
 </body>
 </html>

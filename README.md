@@ -122,11 +122,28 @@ Uniform random guessing would average about 20%.
 - Confidence scores are not calibrated probabilities.
 - The deployed checkpoint was trained before the code started keeping the best validation epoch.
 
-## Public dataset
+## Experiments on a public dataset
 
-To go beyond our own recordings, we plan to pretrain on a public ESP32 dataset recorded by other researchers. We use the [Environment 1 subset](https://github.com/i-anasop/dataset) (1,600 trials, 10 activities, 8 volunteers) of the dataset by Zhe Yu Lim and Lee-Yeng Ong. Source: [Mendeley Data](https://doi.org/10.17632/x4x5xttvwt.1), licensed CC BY 4.0.
+To test how far the approach can go with more data, we trained a separate CNN on the public ESP32 CSI dataset by Zhe Yu Lim and Lee-Yeng Ong ([Mendeley Data](https://doi.org/10.17632/x4x5xttvwt.1), CC BY 4.0; [our copy](https://github.com/i-anasop/dataset)): 8 people, 3 rooms, 52 subcarriers. The five classes (standing, walking, squatting, jumping jack, hand swing) were fixed before training.
 
-It is **not used** by the deployed model or in the results above.
+| Test condition | Accuracy |
+| --- | --- |
+| Same people and rooms, unseen trials | 94.4% |
+| New people | 41.5% |
+| New people, after 2 trials per class from each | 88.8% |
+| New people, after 5 trials per class from each | 93.2% |
+| New room | 17.1% |
+| New room, after 2 trials per class per person | 77.1% |
+| New room, after 5 trials per class per person | 82.8% |
+| All 10 classes, same people and rooms | 88.5% |
+
+Chance is 20% for five classes. **The model does not carry over to new people or rooms by itself; a short recording of the user recovers most of the accuracy.** These are single-seed results from one dataset. The preprocessing was chosen on a validation person, after an earlier variant had already been scored on the test people.
+
+This research model is **not** the one deployed on the website. Reproduce it with:
+
+```shell
+python research/train_public.py --data path/to/dataset
+```
 
 ## Run it yourself
 

@@ -242,7 +242,7 @@ frame.addEventListener('load',async()=>{
     status.hidden=true;
     app.runEval();
    }catch(error){
-    status.querySelector('span').textContent=`Evaluation could not be loaded: ${error.message}`;
+    status.querySelector('span').textContent='Live evaluation is not available here. Published held-out result: 60.7% window accuracy, 60.5% macro-F1 (6 takes, 112 windows, one person, one room).';
     retry.hidden=false;
    }finally{
     retry.disabled=false;

@@ -126,6 +126,11 @@ body:not([data-view=net]) canvas{opacity:0;pointer-events:none}
 .mt i{display:block;height:100%;width:0;background:var(--pk);transition:width .25s}
 @media(max-width:700px){.pop{right:12px;left:12px;width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);transform:translateY(12px)}.pop.on{transform:none}}
 </style>
+<style>#tools{display:none!important}
+#dock{top:14px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;border-radius:999px!important}
+#dock .dk{width:auto!important;display:inline-flex!important;align-items:center;gap:8px;padding:0 16px!important;border-radius:999px!important;font:700 12px system-ui}
+#dock .dk[data-go=net]::after{content:"Network"}#dock .dk[data-go=eval]::after{content:"Results"}
+#evalbox{padding-top:76px}#evalbox .card{border-radius:22px}</style>
 </head>
 <body>
 <div class="glow" id="glow"></div>
