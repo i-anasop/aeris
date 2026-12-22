@@ -397,13 +397,46 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
 .signal-tile .move-icon path{fill:currentColor;stroke:none;animation:none;stroke-dasharray:none}
 .signal-quiet .move-icon{color:#2e9c92}.signal-walk .move-icon{color:#3f7fc4}.signal-clap .move-icon{color:#cf5672}.signal-squat .move-icon{color:#8b5fc4}.signal-jump .move-icon{color:#c98a32}
 .signal-tile{text-align:center}
+
+:root,:root[data-theme=latte]{--accent:#d5267f}:root[data-theme=plum]{--accent:#f472b6}
+.art2{aspect-ratio:760/340;background:radial-gradient(120% 100% at 15% 0%,#fbd3e8,transparent 60%),linear-gradient(160deg,#f8f1fc,#e6dcf7)}
+.art2-model{background:radial-gradient(90% 90% at 50% 0%,#6b2a78,transparent 70%),#1d1031}
+.art2-svg{display:block;width:100%;height:100%;font-family:inherit}
+.flow{animation:flow 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-44}}
+.closing-panel{overflow:hidden;background:linear-gradient(180deg,#2a0f35 0%,#7c1f66 48%,#dc2991 78%,#f6b9da 100%)!important;padding-bottom:30px!important}
+.closing-panel .kicker{margin:0 0 14px;color:#ffffffb3;font-size:11px;font-weight:700;letter-spacing:.14em;text-align:center}
+.signal-reel{display:block!important;overflow:hidden;width:auto!important;max-width:none!important;margin:42px -50px 0!important;padding:8px 0!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.reel-track{display:flex;width:max-content;animation:reel 32s linear infinite}.signal-reel:hover .reel-track,.signal-reel:focus-within .reel-track{animation-play-state:paused}
+.reel-track .signal-tile{width:180px;flex:0 0 180px;margin-right:16px}
+@keyframes reel{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.reel-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center;gap:10px 0}.reel-track [aria-hidden]{display:none}.flow{animation:none}}
+ .logo-box{display:inline-block;width:32px;height:32px}.footer-brand .logo-box{display:inline-block;width:clamp(56px,8vw,92px);height:clamp(56px,8vw,92px)}.logo-box .logo{display:block;width:100%;height:100%;margin:0;fill:none;stroke:none}
 </style>
 </head>
-<body>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#46204f" flood-opacity=".18"/></filter><linearGradient id="slab" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f26ab4"/><stop offset="1" stop-color="#6d3fb0"/></linearGradient></defs></svg>
 <canvas class="signal-backdrop" id="signalBackdrop" aria-hidden="true"></canvas>
 <div class="wrap">
  <nav class="top-nav" aria-label="Main navigation">
-  <a class="nav-brand" href="/" aria-label="Aeris home"><img src="/favicon.svg" alt=""><span>Aeris</span></a>
+  <a class="nav-brand" href="/" aria-label="Aeris home"><span class="logo-box"><svg class="logo" aria-hidden="true" width="100%" height="100%" viewBox="0 0 46 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#l1clip0_467_2627)">
+<g clip-path="url(#l1clip1_467_2627)">
+<g filter="url(#l1filter0_i_467_2627)">
+<rect x="1" y="0.858398" width="44" height="44" rx="9.5" fill="#DC2991"/>
+<rect x="1.91667" y="1.77507" width="42.1667" height="42.1667" rx="8.58333" stroke="url(#l1paint0_linear_467_2627)" stroke-width="1.83333"/>
+<path opacity="0.4" fill-rule="evenodd" clip-rule="evenodd" d="M19.2053 13.936H16.6495V16.4742H14.1113V19.0135H16.6671V16.4749H19.2053V13.936ZM29.3535 16.4749H26.8476V13.9361H29.4033V16.4742H31.9092V19.0135H29.3535V16.4749ZM26.8467 19.0138H24.291V21.5526H26.8467V19.0138ZM24.291 24.0909H26.8467V26.6297H24.291V24.0909ZM21.7354 19.0138H19.1796V21.5526H21.7354V19.0138ZM19.1796 24.0909H21.7354V26.6297H19.1796V24.0909ZM14.0938 29.2417H16.6495V26.7023H14.0938V29.2417ZM29.3349 29.2417H31.8906V26.7023H29.3349V29.2417ZM19.1855 34.3194H21.7413V31.7804H19.1855V34.3194ZM24.2734 34.3194H26.8291V31.7804H24.2734V34.3194Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M21.76 8.8584H16.6486V11.3972H21.76V8.8584ZM11.5742 11.3973H16.6473V16.4737H11.5742V11.3973ZM34.4766 11.3973H29.4034V16.4737H34.4766V11.3973ZM29.3511 21.5746H31.8877V24.1139H29.3511V21.5746ZM16.6865 21.5534H14.1308V24.1622H16.6865V21.5534ZM11.5753 16.4743H9.01953V19.0136H11.5753V16.4743ZM37 16.4743H34.4443V19.0136H37V16.4743ZM14.1292 19.0139H9.03125V21.5527H14.1292V19.0139ZM36.9863 19.0139H31.8884V21.5527H36.9863V19.0139ZM21.7589 11.3973H19.2031V13.9362H21.7589V11.3973ZM26.8477 11.3973H24.2919V13.9361H21.7597V16.475H24.3154V13.9362H26.8477V11.3973ZM24.2891 21.552H21.7333V24.0909H24.2891V21.552ZM29.4023 8.8584H24.2909V11.3972H29.4023V8.8584ZM16.6288 34.3195H11.5557V29.2428H16.6288V34.3195ZM29.334 34.3195H34.457V29.2428H29.334V29.2424H26.7783V31.7807H29.3328V34.3195H24.2736V36.8585H29.334V34.3195ZM19.1846 31.7807H16.6289V29.2417H19.1846V31.7807ZM9 29.2418H11.5557V26.7024H9V29.2418ZM34.4247 29.2418H36.9805V26.7024H34.4247V29.2418ZM9.01367 26.7022H14.1116V24.1632H9.01367V26.7022ZM31.8896 26.7022H36.9688V24.1146H31.8896V26.7022ZM21.7392 31.7807H24.2949V29.2417H21.7392V31.7807ZM21.7404 36.8585V34.3195H16.6289V36.8585H21.7404Z" fill="white"/>
+</g>
+</g>
+<rect x="0.93125" y="0.789648" width="44.1375" height="44.1375" rx="9.56875" stroke="white" stroke-opacity="0.3" stroke-width="0.1375"/>
+</g>
+<rect x="0.93125" y="0.789648" width="44.1375" height="44.1375" rx="9.56875" stroke="black" stroke-opacity="0.6" stroke-width="0.1375"/>
+<defs>
+<filter id="l1filter0_i_467_2627" x="1" y="-11.5166" width="49.5" height="56.375" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset dx="5.5" dy="-12.375"/><feGaussianBlur stdDeviation="11"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 0.862745 0 0 0 0 0.160784 0 0 0 0 0.568627 0 0 0 0.15 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_467_2627"/></filter>
+<linearGradient id="l1paint0_linear_467_2627" x1="23" y1="0.858398" x2="23" y2="44.8584" gradientUnits="userSpaceOnUse"><stop stop-color="#EC39A1"/><stop offset="1" stop-color="#CC1981"/></linearGradient>
+<clipPath id="l1clip0_467_2627"><rect x="1" y="0.858398" width="44" height="44" rx="9.5" fill="white"/></clipPath>
+<clipPath id="l1clip1_467_2627"><rect x="1" y="0.858398" width="44" height="44" rx="9.5" fill="white"/></clipPath>
+</defs>
+</svg></span><span>Aeris</span></a>
   <div class="nav-actions"><a class="nav-link" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>Back to home</a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true"></svg></button></div>
  </nav>
  <main class="guide-main" id="overview">
@@ -431,233 +464,27 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
 
     <div class="process-cards">
      <article class="process-card" id="step-signal" data-process-step="0">
-      <div class="scene scene-signal" role="img" aria-label="Illustration of a Wi-Fi access point, a person, and an ESP32 sensor exchanging radio signals">
-       <div class="scene-meta"><span>THE INVISIBLE LAYER</span><span>01 — 05</span></div>
-       <div class="scene-art">
-        <svg class="scene-icon" viewBox="0 0 200 140" aria-hidden="true">
-         <defs><linearGradient id="signal-flow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8a6cf"/><stop offset="1" stop-color="#a7e8d4"/></linearGradient></defs>
-         <rect x="10" y="12" width="180" height="116" rx="26" fill="#ffffff38" stroke="#ffffff80"/>
-         <rect class="icon-device" x="24" y="48" width="42" height="44" rx="12"/><path class="icon-line" d="M34 65c6-6 16-6 22 0m-18 5c4-3 10-3 14 0m-7 6h.1"/>
-         <rect class="icon-device" x="134" y="48" width="42" height="44" rx="12"/><rect x="146" y="59" width="18" height="22" rx="4" fill="url(#signal-flow)"/>
-         <path d="M66 70h15m38 0h15" stroke="url(#signal-flow)" stroke-width="3" stroke-linecap="round"/>
-         <path d="M84 60c8-8 22-8 30 0m-26 8c5-5 13-5 18 0" fill="none" stroke="url(#signal-flow)" stroke-width="2.5" stroke-linecap="round"/>
-         <circle cx="100" cy="82" r="5" fill="#fff"/><circle cx="100" cy="82" r="12" fill="none" stroke="#fff9" stroke-width="1.5"/>
-        </svg>
-        <svg viewBox="0 0 760 270" aria-hidden="true">
-         <rect class="art-bg" x="4" y="4" width="752" height="262" rx="23"/>
-         <path class="art-wall" d="m52 66 328-48 328 48v117H52z"/>
-         <path class="art-floor" d="M52 183 380 129l328 54v49l-328 22-328-22Z"/>
-         <path class="art-grid" d="M52 183 380 231m0-102v102m-164-75v67m328-67v67m-410-44 266-42 266 42m-421-21 234-37 234 37"/>
-         <path class="signal-beam flow-dash" d="M198 137c63-2 87-34 134-28 25 3 28 24 48 24s23-37 48-37c48 0 70 43 138 41"/>
-         <path class="signal-beam-alt flow-dash" d="M198 143c70 38 114 35 159 1 24-18 42-19 64 1 39 36 83 32 145-4"/>
-         <path class="signal-beam-alt" d="M207 120c47-40 83-49 124-32m122-7c47-27 90-26 135 3"/>
-         <circle class="sensor-pulse" cx="271" cy="122" r="5" fill="#e1a34b"/>
-         <circle class="sensor-pulse" cx="485" cy="100" r="5" fill="#347f9f"/>
-         <ellipse class="art-shadow" cx="380" cy="204" rx="40" ry="9"/>
-         <g>
-          <circle cx="380" cy="91" r="15" fill="#35253d"/>
-          <path d="M360 113c4-8 11-12 20-12s16 4 20 12l8 40-14 4-5-26-2 37 17 31-13 7-20-28-19 28-13-7 17-31-2-37-5 26-14-4z" fill="#2e9c92"/>
-          <path d="m365 151-21 25m51-25 21 25" fill="none" stroke="#35253d" stroke-width="8" stroke-linecap="round"/>
-          <path d="m365 197-9 12m39-12 9 12" fill="none" stroke="#35253d" stroke-width="8" stroke-linecap="round"/>
-         </g>
-         <g transform="translate(83 108)">
-          <rect class="art-device" width="128" height="75" rx="15"/>
-          <path d="M46 35c10-9 26-9 36 0m-29 7c6-5 16-5 22 0m-11 7h.01" fill="none" stroke="#456cda" stroke-width="3" stroke-linecap="round"/>
-          <path d="M37 53h54m-43 0v9m32-9v9" class="art-line"/>
-          <text class="art-label" x="64" y="72" text-anchor="middle" font-size="10">ROUTER</text>
-         </g>
-         <g transform="translate(549 108)">
-          <rect class="art-device" width="128" height="75" rx="15"/>
-          <rect x="46" y="18" width="36" height="38" rx="7" fill="#e9eaff" stroke="#a9b0ee"/>
-          <path d="M52 24h24v15H52zm-4 21h2m5 0h2m5 0h2m5 0h2" fill="none" stroke="#6474df" stroke-width="2" stroke-linecap="round"/>
-          <path d="M56 13v5m8-5v5m8-5v5m-16 38v5m8-5v5m8-5v5" stroke="#6474df" stroke-width="2"/>
-          <text class="art-label" x="64" y="72" text-anchor="middle" font-size="10">ESP32 CSI</text>
-         </g>
-         <text class="art-small" x="380" y="250" text-anchor="middle">A moving body changes the radio path between devices</text>
-        </svg>
-       </div>
-       <div class="scene-foot"><span>RADIO SIGNAL IN A ROOM</span><span class="live-indicator">NO CAMERA FEED</span></div>
-      </div>
+      <div class="art2 art2-signal" role="img" aria-label="Illustration of a Wi-Fi access point, a person, and an ESP32 sensor exchanging radio signals"><svg class="art2-svg" viewBox="0 0 760 340" aria-hidden="true"><circle cx="380" cy="170" r="100" fill="none" stroke="#d5267f" stroke-opacity="0.3" stroke-width="1.5"/><circle cx="380" cy="170" r="140" fill="none" stroke="#d5267f" stroke-opacity="0.18" stroke-width="1.5"/><circle cx="380" cy="170" r="185" fill="none" stroke="#d5267f" stroke-opacity="0.09" stroke-width="1.5"/><path d="M205 170C240 125 270 215 310 170M450 170C490 125 520 215 555 170" fill="none" stroke="#d5267f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="flow" stroke-dasharray="2 9"/><g transform="translate(62 105) rotate(-5 79.0 66.0)"><rect width="158" height="132" rx="18" fill="#fff" filter="url(#sh)"/><svg x="54" y="22" width="50" height="50" viewBox="0 0 256 256" fill="#d5267f"><path d="M140,204a12,12,0,1,1-12-12A12,12,0,0,1,140,204ZM237.08,87A172,172,0,0,0,18.92,87,8,8,0,0,0,29.08,99.37a156,156,0,0,1,197.84,0A8,8,0,0,0,237.08,87ZM205,122.77a124,124,0,0,0-153.94,0A8,8,0,0,0,61,135.31a108,108,0,0,1,134.06,0,8,8,0,0,0,11.24-1.3A8,8,0,0,0,205,122.77Zm-32.26,35.76a76.05,76.05,0,0,0-89.42,0,8,8,0,0,0,9.42,12.94,60,60,0,0,1,70.58,0,8,8,0,1,0,9.42-12.94Z"/></svg><text x="79" y="104" font-size="15" font-weight="600" fill="#211a2b" text-anchor="middle" >Router</text></g><g transform="translate(540 105) rotate(5 79.0 66.0)"><rect width="158" height="132" rx="18" fill="#fff" filter="url(#sh)"/><svg x="54" y="22" width="50" height="50" viewBox="0 0 256 256" fill="#d5267f"><path d="M152,96H104a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V104A8,8,0,0,0,152,96Zm-8,48H112V112h32Zm88,0H216V112h16a8,8,0,0,0,0-16H216V56a16,16,0,0,0-16-16H160V24a8,8,0,0,0-16,0V40H112V24a8,8,0,0,0-16,0V40H56A16,16,0,0,0,40,56V96H24a8,8,0,0,0,0,16H40v32H24a8,8,0,0,0,0,16H40v40a16,16,0,0,0,16,16H96v16a8,8,0,0,0,16,0V216h32v16a8,8,0,0,0,16,0V216h40a16,16,0,0,0,16-16V160h16a8,8,0,0,0,0-16Zm-32,56H56V56H200v95.87s0,.09,0,.13,0,.09,0,.13V200Z"/></svg><text x="79" y="104" font-size="15" font-weight="600" fill="#211a2b" text-anchor="middle" >ESP32</text></g><g transform="translate(305 70) rotate(0 75.0 100.0)"><rect width="150" height="200" rx="18" fill="#fff" filter="url(#sh)"/><svg x="25" y="28" width="100" height="100" viewBox="0 0 256 256" fill="#d5267f"><path d="M152,80a32,32,0,1,0-32-32A32,32,0,0,0,152,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,32Zm64,112a8,8,0,0,1-8,8c-35.31,0-52.95-17.81-67.12-32.12-2.74-2.77-5.36-5.4-8-7.84l-13.43,30.88,37.2,26.57A8,8,0,0,1,160,176v56a8,8,0,0,1-16,0V180.12l-31.07-22.2L79.34,235.19A8,8,0,0,1,72,240a7.84,7.84,0,0,1-3.19-.67,8,8,0,0,1-4.15-10.52l54.08-124.37c-9.31-1.65-20.92,1.2-34.7,8.58a163.88,163.88,0,0,0-30.57,21.77,8,8,0,0,1-10.95-11.66c2.5-2.35,61.69-57.23,98.72-25.08,3.83,3.32,7.48,7,11,10.57C166.19,122.7,179.36,136,208,136A8,8,0,0,1,216,144Z"/></svg><text x="75" y="170" font-size="15" font-weight="600" fill="#211a2b" text-anchor="middle" >You move</text></g></svg></div>
       <div class="card-copy"><span class="card-kicker">01 / SIGNAL</span><h3>Signal meets room.</h3><p>Movement changes how Wi-Fi travels between the ESP32 and router.</p></div>
      </article>
 
      <article class="process-card" id="step-capture" data-process-step="1">
-      <div class="scene scene-capture" role="img" aria-label="Illustration of an ESP32 measuring Wi-Fi channel information and sending measurements over USB to a computer">
-       <div class="scene-meta"><span>THE SENSOR</span><span>02 — 05</span></div>
-       <div class="scene-art">
-        <svg class="scene-icon" viewBox="0 0 200 140" aria-hidden="true">
-         <defs><linearGradient id="capture-flow" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8d7af5"/><stop offset="1" stop-color="#62d5b3"/></linearGradient></defs>
-         <rect x="10" y="12" width="180" height="116" rx="26" fill="#ffffff38" stroke="#ffffff80"/>
-         <rect class="icon-device" x="25" y="42" width="48" height="56" rx="12"/><rect x="39" y="57" width="20" height="26" rx="5" fill="url(#capture-flow)"/>
-         <path d="M44 52v5m10-5v5m-10 26v5m10-5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-         <path d="M74 70h46m-9-8 9 8-9 8" fill="none" stroke="url(#capture-flow)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-         <rect class="icon-device" x="127" y="45" width="48" height="39" rx="6"/><path d="M121 92h60l-6 7h-48z" fill="#fff9" stroke="#fff"/>
-         <path d="M137 58h28m-28 7h20m-20 7h25" stroke="url(#capture-flow)" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-        <svg viewBox="0 0 760 270" aria-hidden="true">
-         <rect class="art-bg" x="4" y="4" width="752" height="262" rx="23"/>
-         <ellipse class="art-shadow" cx="211" cy="220" rx="157" ry="12"/>
-         <rect x="47" y="57" width="322" height="151" rx="20" fill="#d9efe8" stroke="#90c3b4" stroke-width="2"/>
-         <rect x="61" y="71" width="294" height="123" rx="15" fill="#eaf7f2" stroke="#bddfd5"/>
-         <rect x="78" y="87" width="52" height="91" rx="10" fill="#f8fcfa" stroke="#a8d0c3"/>
-         <path d="M89 102h30m-30 8h30m-30 8h30m-30 8h30m-30 8h30" class="capture-circuit"/>
-         <path d="M86 89v-8m12 8v-8m12 8v-8m12 8v-8m-36 99v8m12-8v8m12-8v8m12-8v8" class="capture-pin"/>
-         <rect x="153" y="82" width="137" height="105" rx="13" fill="#d5dde5" stroke="#9eacba" stroke-width="2"/>
-         <rect x="168" y="94" width="107" height="31" rx="6" fill="#344351"/>
-         <text x="221" y="115" fill="#eaf1f6" text-anchor="middle" font-size="16" font-weight="800" letter-spacing="2">ESP32</text>
-         <rect x="171" y="136" width="102" height="38" rx="7" fill="#f8fbfd" stroke="#b6c2ce"/>
-         <path d="M181 156h18l7-10 8 20 9-16 8 11 8-5h23" fill="none" stroke="#dfa044" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-         <circle cx="323" cy="91" r="4" fill="#e7a24e"/><circle cx="338" cy="91" r="4" fill="#72bc91"/>
-         <rect x="55" y="122" width="10" height="23" rx="4" fill="#8bbcaf"/>
-         <text class="art-label" x="207" y="231" text-anchor="middle">ESP32 DEV BOARD</text>
-         <path class="capture-wire flow-dash" d="M359 144c58 0 56 26 104 26s41-30 68-30"/>
-         <circle class="sensor-pulse" cx="414" cy="154" r="5" fill="#dfa044"/>
-         <circle class="sensor-pulse" cx="480" cy="158" r="5" fill="#6979e6"/>
-         <rect x="524" y="43" width="190" height="158" rx="15" fill="#fdfdff" stroke="#d7d9e8" stroke-width="2"/>
-         <rect x="537" y="56" width="164" height="128" rx="9" fill="#f4f5fb"/>
-         <circle cx="551" cy="69" r="3" fill="#d8dced"/><circle cx="561" cy="69" r="3" fill="#d8dced"/>
-         <text x="574" y="74" class="art-label" font-size="10">CSI STREAM</text>
-         <path d="M550 91h138M550 111h138M550 131h138M550 151h138M550 171h138" stroke="#e1e3ee" stroke-width="1"/>
-         <path d="M551 91h83m-83 20h114m-114 20h69m-69 20h122m-122 20h96" stroke="#6474df" stroke-width="5" stroke-linecap="round"/>
-         <path d="m505 201 228 0-22 20H527Z" fill="#dce0eb" stroke="#c3c8d6" stroke-width="1.5"/>
-         <path d="M595 208h44" stroke="#aab1c2" stroke-width="2" stroke-linecap="round"/>
-         <text class="art-label" x="619" y="244" text-anchor="middle">LOCAL HOST</text>
-         <rect x="392" y="103" width="99" height="25" rx="12" fill="#fff" stroke="#dce0ed"/>
-         <text x="441" y="120" text-anchor="middle" fill="#6671c9" font-size="12" font-weight="800" letter-spacing="1">USB SERIAL</text>
-        </svg>
-       </div>
-       <div class="scene-foot"><span>SMALL SENSOR · LOCAL HOST</span><span>NO CLOUD REQUIRED FOR LOCAL USE</span></div>
-      </div>
+      <div class="art2 art2-capture" role="img" aria-label="Illustration of an ESP32 measuring Wi-Fi channel information and sending measurements over USB to a computer"><svg class="art2-svg" viewBox="0 0 760 340" aria-hidden="true"><g transform="translate(120 70) rotate(-5 125.0 100.0)"><rect width="250" height="200" rx="18" fill="#fff" filter="url(#sh)"/><rect x="18" y="26" width="214" height="148" rx="12" fill="#2a2338"/><rect x="34" y="16" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="34" y="172" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="51" y="16" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="51" y="172" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="68" y="16" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="68" y="172" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="85" y="16" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="85" y="172" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="102" y="16" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="102" y="172" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="119" y="16" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="119" y="172" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="136" y="16" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="136" y="172" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="153" y="16" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="153" y="172" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="170" y="16" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="170" y="172" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="187" y="16" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="187" y="172" width="7" height="12" rx="2" fill="#d8b46a"/><rect x="72" y="50" width="106" height="92" rx="8" fill="#d9d5e0"/><svg x="107" y="60" width="36" height="36" viewBox="0 0 256 256" fill="#4d4560"><path d="M140,204a12,12,0,1,1-12-12A12,12,0,0,1,140,204ZM237.08,87A172,172,0,0,0,18.92,87,8,8,0,0,0,29.08,99.37a156,156,0,0,1,197.84,0A8,8,0,0,0,237.08,87ZM205,122.77a124,124,0,0,0-153.94,0A8,8,0,0,0,61,135.31a108,108,0,0,1,134.06,0,8,8,0,0,0,11.24-1.3A8,8,0,0,0,205,122.77Zm-32.26,35.76a76.05,76.05,0,0,0-89.42,0,8,8,0,0,0,9.42,12.94,60,60,0,0,1,70.58,0,8,8,0,1,0,9.42-12.94Z"/></svg><text x="125" y="124" font-size="17" font-weight="700" fill="#211a2b" text-anchor="middle" >ESP32</text></g><g transform="translate(390 100) rotate(3 125.0 67.5)"><rect width="250" height="135" rx="18" fill="#1d1430" filter="url(#sh)"/><text x="22" y="34" font-size="13" font-weight="500" fill="#f7a8d0" text-anchor="start" font-family="ui-monospace,monospace" xml:space="preserve">CSI_DATA  seq 33313</text><text x="22" y="59" font-size="13" font-weight="500" fill="#e9ddf3" text-anchor="start" font-family="ui-monospace,monospace" xml:space="preserve">rssi      -56 dBm</text><text x="22" y="84" font-size="13" font-weight="500" fill="#b9a9ca" text-anchor="start" font-family="ui-monospace,monospace" xml:space="preserve">[-11, -3, -10, 0,</text><text x="22" y="109" font-size="13" font-weight="500" fill="#b9a9ca" text-anchor="start" font-family="ui-monospace,monospace" xml:space="preserve"> -9, 4, -9, 7, ...]</text></g><g transform="translate(300 265) rotate(0 82.5 20.0)"><rect width="165" height="40" rx="18" fill="#fff" filter="url(#sh)"/><circle cx="24" cy="20" r="5" fill="#d5267f"/><text x="94" y="25" font-size="13" font-weight="600" fill="#211a2b" text-anchor="middle" >~100 per second</text></g></svg></div>
       <div class="card-copy"><span class="card-kicker">02 / CAPTURE</span><h3>A small listener.</h3><p>An ESP32 measures channel changes and sends them to your computer.</p></div>
      </article>
 
      <article class="process-card" id="step-prepare" data-process-step="2">
-      <div class="scene scene-prepare" role="img" aria-label="Illustration of a changing signal being organized into overlapping three-second windows">
-       <div class="scene-meta"><span>THE SIGNAL PIPELINE</span><span>03 — 05</span></div>
-       <div class="scene-art">
-        <svg class="scene-icon" viewBox="0 0 200 140" aria-hidden="true">
-         <defs><linearGradient id="prepare-flow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffbf70"/><stop offset="1" stop-color="#f27ea9"/></linearGradient></defs>
-         <rect x="10" y="12" width="180" height="116" rx="26" fill="#ffffff38" stroke="#ffffff80"/>
-         <path d="M28 52h144m-144 19h144m-144 19h144" stroke="#fff7" stroke-width="1"/>
-         <path d="M29 76c10 0 10-15 20-15s10 30 20 30 10-28 20-28 10 20 20 20 10-14 20-14 10 7 20 7 10-8 21-8" fill="none" stroke="url(#prepare-flow)" stroke-width="3" stroke-linecap="round"/>
-         <rect x="56" y="42" width="58" height="56" rx="10" fill="#ffffff18" stroke="#fff" stroke-width="1.5"/>
-         <rect x="87" y="42" width="58" height="56" rx="10" fill="#ffffff18" stroke="#fff" stroke-width="1.5"/>
-         <circle cx="158" cy="43" r="5" fill="#fff"/>
-        </svg>
-        <svg viewBox="0 0 760 270" aria-hidden="true">
-         <rect class="art-bg" x="4" y="4" width="752" height="262" rx="23"/>
-         <rect class="art-device" x="20" y="49" width="216" height="167" rx="17"/>
-         <rect class="art-device" x="272" y="49" width="216" height="167" rx="17"/>
-         <rect class="art-device" x="524" y="49" width="216" height="167" rx="17"/>
-         <text class="art-label" x="40" y="77">01 / RAW</text>
-         <text class="art-heading" x="40" y="101">Noisy signal</text>
-         <path class="art-grid" d="M40 124h176m-176 30h176m-176 30h176"/>
-         <path class="chart-raw" d="M40 154c8-26 13 21 21-4s12-34 20-6 10 29 18 5 10-35 18-3 13 24 20-5 12-27 20 3 12 33 20 2 11-27 19 2 12 15 20-5"/>
-         <text class="art-small" x="40" y="202">53 channels · many fluctuations</text>
-         <text class="art-label" x="292" y="77">02 / CLEAN</text>
-         <text class="art-heading" x="292" y="101">Find the pattern</text>
-         <path class="art-grid" d="M292 124h176m-176 30h176m-176 30h176"/>
-         <path class="chart-clean" d="M292 154c12 0 12-17 24-17s12 34 24 34 12-34 24-34 12 34 24 34 12-34 24-34 12 34 24 34 12-17 32-17"/>
-         <text class="art-small" x="292" y="202">Filter · center · normalize</text>
-         <text class="art-label" x="544" y="77">03 / WINDOW</text>
-         <text class="art-heading" x="544" y="101">Compare in time</text>
-         <path class="art-grid" d="M544 124h176m-176 30h176m-176 30h176"/>
-         <path class="chart-clean" d="M544 151c12 0 12-14 24-14s12 28 24 28 12-28 24-28 12 28 24 28 12-28 24-28 12 28 24 28 12-14 32-14"/>
-         <rect class="chart-window" x="562" y="118" width="83" height="75" rx="6"/>
-         <rect class="chart-window overlap" x="612" y="118" width="83" height="75" rx="6"/>
-         <text class="art-small" x="544" y="211">3 sec · 50% overlap</text>
-         <path class="cnn-arrow" d="M241 133h22m-7-7 7 7-7 7m244-7h22m-7-7 7 7-7 7"/>
-         <circle cx="251" cy="111" r="3" fill="#dfa044"/><circle cx="503" cy="111" r="3" fill="#4963ce"/>
-        </svg>
-       </div>
-       <div class="scene-foot"><span>NO RAW VIDEO OR AUDIO</span><span>100 READINGS / SECOND</span></div>
-      </div>
+      <div class="art2 art2-prepare" role="img" aria-label="Illustration of a changing signal being organized into overlapping three-second windows"><svg class="art2-svg" viewBox="0 0 760 340" aria-hidden="true"><g transform="translate(48 85) rotate(-4 130.0 87.5)"><rect width="260" height="175" rx="18" fill="#fff" filter="url(#sh)"/><text x="20" y="30" font-size="15" font-weight="600" fill="#211a2b" text-anchor="start" >Raw</text><path d="M20 85l12-30 9 42 11-55 10 38 9-12 12 40 8-68 11 52 10-22 12 34 9-46 11 30 10-10 12 28 9-40 11 34 14-14" fill="none" stroke="#a99fb8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><text x="130" y="155" font-size="12" font-weight="500" fill="#8a8096" text-anchor="middle" >53 channels</text></g><svg x="326" y="152" width="40" height="40" viewBox="0 0 256 256" fill="#d5267f"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg><g transform="translate(390 65) rotate(3 161.0 107.5)"><rect width="322" height="215" rx="18" fill="#fff" filter="url(#sh)"/><text x="20" y="28" font-size="15" font-weight="600" fill="#211a2b" text-anchor="start" >Clean windows</text><rect x="26" y="44" width="120" height="86" rx="10" fill="#d5267f" fill-opacity=".09" stroke="#d5267f" stroke-opacity=".5"/><rect x="86" y="44" width="120" height="86" rx="10" fill="#d5267f" fill-opacity=".09" stroke="#d5267f" stroke-opacity=".5"/><rect x="146" y="44" width="120" height="86" rx="10" fill="#d5267f" fill-opacity=".09" stroke="#d5267f" stroke-opacity=".5"/><path d="M26 88c20-40 40-40 60 0s40 40 60 0 40-40 60 0 40 40 60 0" fill="none" stroke="#d5267f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><text x="161" y="175" font-size="12" font-weight="500" fill="#8a8096" text-anchor="middle" >3 s each, 50% overlap</text></g></svg></div>
       <div class="card-copy"><span class="card-kicker">03 / PREPARE</span><h3>Shape the data.</h3><p>The host cleans CSI and groups it into overlapping three-second windows.</p></div>
      </article>
 
      <article class="process-card" id="step-model" data-process-step="3">
-      <div class="scene scene-model" role="img" aria-label="Illustration of a one-dimensional convolutional neural network learning temporal signal patterns">
-       <div class="scene-meta"><span>THE MODEL</span><span>04 — 05</span></div>
-       <div class="scene-art">
-        <svg class="scene-icon" viewBox="0 0 200 140" aria-hidden="true">
-         <defs><linearGradient id="model-flow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b99aff"/><stop offset="1" stop-color="#63d9c2"/></linearGradient></defs>
-         <rect x="10" y="12" width="180" height="116" rx="26" fill="#ffffff16" stroke="#ffffff45"/>
-         <g stroke="url(#model-flow)" stroke-width="2" opacity=".8"><path d="M53 48 98 68m-45 0 45 0m-45 20 45-20m4 0 43-20m-43 20h43m-43 0 43 20"/></g>
-         <g fill="#fff" stroke="url(#model-flow)" stroke-width="2"><circle cx="51" cy="48" r="6"/><circle cx="51" cy="68" r="6"/><circle cx="51" cy="88" r="6"/><circle cx="100" cy="68" r="8"/><circle cx="147" cy="48" r="6"/><circle cx="147" cy="68" r="6"/><circle cx="147" cy="88" r="6"/></g>
-         <rect x="160" y="51" width="12" height="34" rx="5" fill="url(#model-flow)"/>
-        </svg>
-        <div class="network-panel">
-        <svg viewBox="0 0 760 270" aria-hidden="true">
-         <rect class="cnn-stage" x="12" y="34" width="172" height="202" rx="17"/>
-         <rect class="cnn-stage" x="211" y="34" width="310" height="202" rx="17"/>
-         <rect class="cnn-stage" x="548" y="34" width="200" height="202" rx="17"/>
-         <text class="cnn-label" x="31" y="62">SIGNAL WINDOW</text>
-         <path class="cnn-track" d="M31 143h134"/>
-         <path class="cnn-wave" d="M31 143c9 0 9-27 18-27s9 54 18 54 9-54 18-54 9 54 18 54 9-54 18-54 9 54 18 54 9-27 27-27"/>
-         <rect class="cnn-filter" x="68" y="91" width="50" height="103" rx="7"/>
-         <text class="cnn-small" x="31" y="211">53 CSI BINS · 3 SECONDS</text>
-         <path class="cnn-arrow" d="M188 132h18m-6-6 6 6-6 6"/>
-         <text class="cnn-label" x="230" y="62">1D CONVOLUTION</text>
-         <text class="cnn-small" x="230" y="83">A small filter scans across time</text>
-         <path class="cnn-track" d="M235 116h260"/>
-         <g>
-          <rect class="cnn-feature dim" x="239" y="103" width="13" height="27" rx="3"/><rect class="cnn-feature" x="257" y="95" width="13" height="43" rx="3"/><rect class="cnn-feature dim" x="275" y="106" width="13" height="23" rx="3"/><rect class="cnn-feature" x="293" y="88" width="13" height="57" rx="3"/><rect class="cnn-feature dim" x="311" y="100" width="13" height="34" rx="3"/><rect class="cnn-feature" x="329" y="92" width="13" height="48" rx="3"/><rect class="cnn-feature dim" x="347" y="105" width="13" height="25" rx="3"/><rect class="cnn-feature" x="365" y="86" width="13" height="62" rx="3"/><rect class="cnn-feature dim" x="383" y="101" width="13" height="32" rx="3"/><rect class="cnn-feature" x="401" y="95" width="13" height="42" rx="3"/><rect class="cnn-feature dim" x="419" y="108" width="13" height="20" rx="3"/><rect class="cnn-feature" x="437" y="90" width="13" height="52" rx="3"/><rect class="cnn-feature dim" x="455" y="102" width="13" height="30" rx="3"/><rect class="cnn-feature" x="473" y="97" width="13" height="39" rx="3"/>
-         </g>
-         <rect class="cnn-filter" x="286" y="84" width="76" height="70" rx="8"/>
-         <text class="cnn-small" x="230" y="178">FILTER → FEATURES → PATTERN</text>
-         <rect class="cnn-map" x="230" y="191" width="34" height="10" rx="4"/><rect class="cnn-map active" x="270" y="191" width="54" height="10" rx="4"/><rect class="cnn-map" x="330" y="191" width="39" height="10" rx="4"/><rect class="cnn-map active" x="375" y="191" width="72" height="10" rx="4"/><rect class="cnn-map" x="453" y="191" width="43" height="10" rx="4"/>
-         <path class="cnn-arrow" d="M525 132h18m-6-6 6 6-6 6"/>
-         <text class="cnn-label" x="567" y="62">PILOT LABELS</text>
-         <rect class="cnn-output" x="565" y="77" width="165" height="22" rx="7"/><text class="cnn-small" x="579" y="92">Quiet</text>
-         <rect class="cnn-output active" x="565" y="103" width="165" height="22" rx="7"/><text class="cnn-output-text" x="579" y="118">Walking</text>
-         <rect class="cnn-output" x="565" y="129" width="165" height="22" rx="7"/><text class="cnn-small" x="579" y="144">Clapping</text>
-         <rect class="cnn-output" x="565" y="155" width="165" height="22" rx="7"/><text class="cnn-small" x="579" y="170">Squatting</text>
-         <rect class="cnn-output" x="565" y="181" width="165" height="22" rx="7"/><text class="cnn-small" x="579" y="196">Jumping</text>
-         <text class="cnn-small" x="565" y="224">EXAMPLE CLASS DISPLAY</text>
-        </svg>
-       </div>
-       </div>
-       <div class="scene-foot"><span>SHARED 1D-CNN CHECKPOINT</span><span>EXPERIMENTAL MODEL</span></div>
-      </div>
+      <div class="art2 art2-model" role="img" aria-label="Illustration of a one-dimensional convolutional neural network learning temporal signal patterns"><svg class="art2-svg" viewBox="0 0 760 340" aria-hidden="true"><g transform="translate(36 110) rotate(0 75.0 60.0)"><rect width="150" height="120" rx="18" fill="#fff" filter="url(#sh)"/><path d="M16 62c10-35 20-35 30 0s20 35 30 0 20-35 30 0 20 30 28 0" fill="none" stroke="#d5267f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><text x="75" y="104" font-size="13" font-weight="600" fill="#8a8096" text-anchor="middle" >Window</text></g><rect x="235" y="95.0" width="34" height="150" rx="7" fill="url(#slab)" stroke="#fff" stroke-opacity=".35"/><rect x="248" y="86.0" width="34" height="150" rx="7" fill="url(#slab)" stroke="#fff" stroke-opacity=".35"/><rect x="261" y="77.0" width="34" height="150" rx="7" fill="url(#slab)" stroke="#fff" stroke-opacity=".35"/><rect x="274" y="68.0" width="34" height="150" rx="7" fill="url(#slab)" stroke="#fff" stroke-opacity=".35"/><text x="275" y="292" font-size="13" font-weight="500" fill="#d9cbea" text-anchor="middle" >64 filters</text><rect x="380" y="116.0" width="34" height="108" rx="7" fill="url(#slab)" stroke="#fff" stroke-opacity=".35"/><rect x="393" y="107.0" width="34" height="108" rx="7" fill="url(#slab)" stroke="#fff" stroke-opacity=".35"/><rect x="406" y="98.0" width="34" height="108" rx="7" fill="url(#slab)" stroke="#fff" stroke-opacity=".35"/><rect x="419" y="89.0" width="34" height="108" rx="7" fill="url(#slab)" stroke="#fff" stroke-opacity=".35"/><rect x="432" y="80.0" width="34" height="108" rx="7" fill="url(#slab)" stroke="#fff" stroke-opacity=".35"/><text x="420" y="292" font-size="13" font-weight="500" fill="#d9cbea" text-anchor="middle" >128 filters</text><path d="M196 170h24M320 170h42M482 170h52" fill="none" stroke="#f7a8d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flow" stroke-dasharray="3 7"/><g transform="translate(552 78) rotate(0 80.0 92.0)"><rect width="160" height="184" rx="18" fill="#fff" filter="url(#sh)"/><text x="26" y="33" font-size="14" font-weight="600" fill="#8a8096" text-anchor="start" >Quiet</text><rect x="12" y="48" width="136" height="28" rx="9" fill="#fde7f2"/><text x="26" y="67" font-size="14" font-weight="600" fill="#d5267f" text-anchor="start" >Walking</text><text x="26" y="101" font-size="14" font-weight="600" fill="#8a8096" text-anchor="start" >Clapping</text><text x="26" y="135" font-size="14" font-weight="600" fill="#8a8096" text-anchor="start" >Squatting</text><text x="26" y="169" font-size="14" font-weight="600" fill="#8a8096" text-anchor="start" >Jumping</text></g></svg></div>
       <div class="card-copy"><span class="card-kicker">04 / MODEL</span><h3>Recognize patterns.</h3><p>A compact 1D-CNN maps each signal window to one of five movement labels.</p></div>
      </article>
 
      <article class="process-card" id="step-result" data-process-step="4">
-      <div class="scene scene-result" role="img" aria-label="Illustration of a dashboard showing an example signal trace and movement categories">
-       <div class="scene-meta"><span>THE DASHBOARD</span><span>05 — 05</span></div>
-       <div class="scene-art">
-        <svg class="scene-icon" viewBox="0 0 200 140" aria-hidden="true">
-         <defs><linearGradient id="result-flow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4a1bb"/><stop offset="1" stop-color="#f6c46f"/></linearGradient></defs>
-         <rect x="10" y="12" width="180" height="116" rx="26" fill="#ffffff38" stroke="#ffffff80"/>
-         <rect class="icon-device" x="27" y="35" width="146" height="72" rx="13"/>
-         <path d="M40 68h10l6-14 9 31 9-22 8 13h8m7-8h8l6-15 8 29 8-20 8 12h10" fill="none" stroke="url(#result-flow)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-         <rect x="53" y="87" width="94" height="8" rx="4" fill="url(#result-flow)" opacity=".8"/>
-         <circle cx="160" cy="47" r="5" fill="#75d9b8"/>
-        </svg>
-        <svg viewBox="0 0 760 270" aria-hidden="true">
-         <rect class="art-bg" x="4" y="4" width="752" height="262" rx="23"/>
-         <rect class="dashboard-card" x="22" y="24" width="716" height="222" rx="19"/>
-         <circle cx="47" cy="50" r="7" fill="#dc2991"/><path d="M43 50h8m-4-4v8" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
-         <text class="dashboard-text" x="64" y="55">Aeris signal monitor</text>
-         <rect x="589" y="37" width="126" height="25" rx="12" fill="#f3f4fc"/>
-         <circle cx="604" cy="49" r="4" fill="#5fbd8b"/>
-         <text class="dashboard-muted" x="615" y="53">EXAMPLE ONLY</text>
-         <rect class="dashboard-card" x="40" y="78" width="422" height="145" rx="13"/>
-         <text class="dashboard-muted" x="58" y="101">CHANNEL STATE · SAMPLE TRACE</text>
-         <path d="M58 123h386m-386 30h386m-386 30h386m80-66v70m95-70v70m95-70v70m95-70v70" stroke="#ececf4" stroke-width="1"/>
-         <path class="dashboard-line" d="M58 158c17 0 16-25 32-25s15 47 31 47 16-39 32-39 15 31 31 31 16-52 32-52 15 56 31 56 16-30 32-30 15 18 31 18 16-39 32-39 16 42 32 42 14-22 32-22 15 16 32 16 15-3 31-3"/>
-         <circle class="dashboard-dot" cx="279" cy="140" r="6"/>
-         <text class="dashboard-muted" x="58" y="213">Illustrative waveform · not a live sensor reading</text>
-         <rect class="dashboard-card" x="481" y="78" width="235" height="145" rx="13"/>
-         <text class="dashboard-muted" x="500" y="101">MOVEMENT ESTIMATE</text>
-         <text x="500" y="137" fill="#26243c" font-size="27" font-weight="750" letter-spacing="-1">Walking</text>
-         <rect x="500" y="151" width="90" height="23" rx="11" fill="#f8e5f3"/>
-         <text x="545" y="166" fill="#a62b7a" text-anchor="middle" font-size="11" font-weight="800" letter-spacing=".8">EXAMPLE</text>
-         <text class="dashboard-muted" x="500" y="199">One of five pilot labels</text>
-        </svg>
-       </div>
-       <div class="scene-foot"><span>LIVE SIGNAL OR RECORDED EXAMPLE</span><span>YOU STAY IN CONTROL</span></div>
-      </div>
+      <div class="art2 art2-result" role="img" aria-label="Illustration of a dashboard showing an example signal trace and movement categories"><svg class="art2-svg" viewBox="0 0 760 340" aria-hidden="true"><g transform="translate(130 52) rotate(0 250.0 120.0)"><rect width="500" height="240" rx="18" fill="#fff" filter="url(#sh)"/><circle cx="24" cy="22" r="5" fill="#e6dfee"/><circle cx="40" cy="22" r="5" fill="#e6dfee"/><circle cx="56" cy="22" r="5" fill="#e6dfee"/><text x="478" y="27" font-size="12" font-weight="500" fill="#8a8096" text-anchor="end" >Example</text><rect x="24" y="48" width="120" height="120" rx="24" fill="#fde7f2"/><svg x="44" y="68" width="80" height="80" viewBox="0 0 256 256" fill="#d5267f"><path d="M152,80a32,32,0,1,0-32-32A32,32,0,0,0,152,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,32Zm64,112a8,8,0,0,1-8,8c-35.31,0-52.95-17.81-67.12-32.12-2.74-2.77-5.36-5.4-8-7.84l-13.43,30.88,37.2,26.57A8,8,0,0,1,160,176v56a8,8,0,0,1-16,0V180.12l-31.07-22.2L79.34,235.19A8,8,0,0,1,72,240a7.84,7.84,0,0,1-3.19-.67,8,8,0,0,1-4.15-10.52l54.08-124.37c-9.31-1.65-20.92,1.2-34.7,8.58a163.88,163.88,0,0,0-30.57,21.77,8,8,0,0,1-10.95-11.66c2.5-2.35,61.69-57.23,98.72-25.08,3.83,3.32,7.48,7,11,10.57C166.19,122.7,179.36,136,208,136A8,8,0,0,1,216,144Z"/></svg><text x="164" y="108" font-size="30" font-weight="700" fill="#211a2b" text-anchor="start" >Walking</text><text x="164" y="134" font-size="13" font-weight="500" fill="#8a8096" text-anchor="start" >estimate</text><rect x="310" y="130" width="12" height="20" rx="6" fill="#d5267f" fill-opacity="0.25"/><rect x="332" y="58" width="12" height="92" rx="6" fill="#d5267f" fill-opacity="1"/><rect x="354" y="116" width="12" height="34" rx="6" fill="#d5267f" fill-opacity="0.35"/><rect x="376" y="102" width="12" height="48" rx="6" fill="#d5267f" fill-opacity="0.45"/><rect x="398" y="124" width="12" height="26" rx="6" fill="#d5267f" fill-opacity="0.3"/><path d="M24 205c22-32 36 22 58-4s30-34 52 0 34 28 56-2 36-30 60 2 30 24 52-4 40-24 62 4 30 14 46 0 40-20 66 4" fill="none" stroke="#d5267f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g></svg></div>
       <div class="card-copy"><span class="card-kicker">05 / RESULT</span><h3>Read the result.</h3><p>Explore a saved preview or connect your ESP32 for live sensing.</p></div>
      </article>
     </div>
@@ -678,7 +505,7 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
   </section>
 
   <footer class="guide-footer">
-   <section class="closing-panel" aria-labelledby="closingTitle">
+   <section class="closing-panel" aria-labelledby="closingTitle"><p class="kicker">READY WHEN YOU ARE</p>
     <div class="closing-copy">
      <h2 id="closingTitle">Start with a signal.</h2>
      <p>Try the simulation or connect your ESP32.</p>
@@ -687,13 +514,7 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
       <a href="/real">Set up live sensing <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
      </div>
     </div>
-    <div class="signal-reel" aria-label="Explore a movement">
-     <a class="signal-tile signal-quiet" href="/simulation?motion=quiet"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M152,48a24,24,0,1,1-24-24A24,24,0,0,1,152,48Z" opacity="0.2"/><path d="M128,80A32,32,0,1,0,96,48,32,32,0,0,0,128,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,128,32ZM230.86,132.12a8,8,0,0,1-11,2.74c-.35-.21-35.11-20.59-83.88-22.67V149l62,69.73a8,8,0,1,1-12,10.62L128,164,70,229.31a8,8,0,1,1-12-10.62L120,149V112.18c-49,2.08-83.52,22.46-83.88,22.68a8,8,0,0,1-8.24-13.72C29.6,120.11,70.45,96,128,96s98.4,24.11,100.12,25.14A8,8,0,0,1,230.86,132.12Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 17 8 16 14 18 20 16 26 17 32 16 38 18 44 16 50 17 56 16 62 18 68 16 74 17 80 16 86 18 92 16 98 17 104 16 110 18 118 17"/><circle cx="62" cy="18" r="2.5"/></svg><strong>Quiet</strong><span>Steady baseline</span></a>
-     <a class="signal-tile signal-walk" href="/simulation?motion=walk"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M176,48a24,24,0,1,1-24-24A24,24,0,0,1,176,48Z" opacity="0.2"/><path d="M152,80a32,32,0,1,0-32-32A32,32,0,0,0,152,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,32Zm64,112a8,8,0,0,1-8,8c-35.31,0-52.95-17.81-67.12-32.12-2.74-2.77-5.36-5.4-8-7.84l-13.43,30.88,37.2,26.57A8,8,0,0,1,160,176v56a8,8,0,0,1-16,0V180.12l-31.07-22.2L79.34,235.19A8,8,0,0,1,72,240a7.84,7.84,0,0,1-3.19-.67,8,8,0,0,1-4.15-10.52l54.08-124.37c-9.31-1.65-20.92,1.2-34.7,8.58a163.88,163.88,0,0,0-30.57,21.77,8,8,0,0,1-10.95-11.66c2.5-2.35,61.69-57.22,98.72-25.08,3.83,3.32,7.48,7,11,10.58C166.19,122.7,179.36,136,208,136A8,8,0,0,1,216,144Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 18c6 0 6-11 12-11s6 22 12 22 6-22 12-22 6 22 12 22 6-22 12-22 6 22 12 22 6-22 12-22 6 22 12 22 6-11 12-11"/><circle cx="50" cy="7" r="2.5"/></svg><strong>Walking</strong><span>Even cycles</span></a>
-     <a class="signal-tile signal-clap" href="/simulation?motion=clap"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M199,187.76h0A71.67,71.67,0,0,0,190.34,140l-20.2-35a18,18,0,0,0-31.55,17.26L114.71,81A18,18,0,1,0,83.54,99L77.81,89,65.1,67A18,18,0,1,1,96.28,49L102,59a18,18,0,1,1,31.17-18l24.23,42a18,18,0,0,1,31.2-18l21.11,36.57A72,72,0,0,1,199,187.76Z" opacity="0.2"/><path d="M160.22,24V8a8,8,0,0,1,16,0V24a8,8,0,0,1-16,0ZM196.1,41a7.91,7.91,0,0,0,4.17,1.17,8,8,0,0,0,6.84-3.83l8-13.11a8,8,0,0,0-13.68-8.33l-8,13.1A8,8,0,0,0,196.1,41Zm47.51,12.59a8,8,0,0,0-10.08-5.16l-15.06,4.85a8,8,0,0,0,2.46,15.62,8.15,8.15,0,0,0,2.46-.39l15.05-4.85A8,8,0,0,0,243.61,53.55ZM217,97.58a80.22,80.22,0,0,1-10.22,94c-.34,1.73-.72,3.46-1.19,5.18A80.17,80.17,0,0,1,58.77,216L23.5,155a26,26,0,0,1,19.24-38.79l-3-5.2a26,26,0,0,1,19.2-38.78L58.24,71A26,26,0,0,1,95.47,36.53,26.06,26.06,0,0,1,140.3,37l12.26,21.2A26.07,26.07,0,0,1,195.81,61ZM109.07,55l0,0h0l25,43.17a26,26,0,0,1,17.33-10L126.42,45a10,10,0,1,0-17.35,10ZM72.12,63l6.46,11.17a26.05,26.05,0,0,1,17.32-10L89.45,53A10,10,0,1,0,72.12,63Zm111.54,81-20.22-35a10,10,0,0,0-17.74,9.25L158.3,140a8,8,0,0,1-13.87,8l-36.5-63A10,10,0,1,0,90.58,95l26.05,45a8,8,0,0,1-13.87,8L71,93h0l0,0a10,10,0,0,0-17.33,10l35.22,61A8,8,0,0,1,75,172L54.72,137a10,10,0,0,0-17.34,10l35.27,61a64.12,64.12,0,0,0,117.42-15.44A63.52,63.52,0,0,0,183.66,144Zm19.41-38.42L181.93,69A10,10,0,0,0,164.55,79l33,57.05A80.2,80.2,0,0,1,207,161.51,64.23,64.23,0,0,0,203.07,105.58Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 18h17l4-2 5 4 7-16 7 23 7-12 6 3h12l4-1 5 3 7-19 7 24 7-12 6 2h13"/><circle cx="35" cy="4" r="2.5"/><circle cx="76" cy="3" r="2.5"/></svg><strong>Clapping</strong><span>Sharp bursts</span></a>
-     <a class="signal-tile signal-squat" href="/simulation?motion=squat"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M152,48a24,24,0,1,1-24-24A24,24,0,0,1,152,48Z" opacity="0.2"/><path d="M128,80A32,32,0,1,0,96,48,32,32,0,0,0,128,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,128,32Zm96,72a8,8,0,0,1-8,8H136v26.72l51.15,21.93A8,8,0,0,1,192,168v48a8,8,0,0,1-16,0V173.28l-46.45-19.91L53.35,222a8,8,0,1,1-10.7-11.9L120,140.44V112H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,104Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 17c10 0 12 0 19 5s9 8 18 8 11-2 18-10 11-8 20-8 10 0 18 4 7 4 15 4h8"/><circle cx="62" cy="18" r="2.5"/></svg><strong>Squatting</strong><span>Slow rise and fall</span></a>
-     <a class="signal-tile signal-jump" href="/simulation?motion=jump"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M176,56a24,24,0,1,1-24-24A24,24,0,0,1,176,56Z" opacity="0.2"/><path d="M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.59,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.34,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 18h15l5-2 5 5 7-20 8 27 6-11h13l6 1 6-18 8 26 6-11h17l13 0"/><circle cx="34" cy="3" r="2.5"/><circle cx="72" cy="3" r="2.5"/></svg><strong>Jumping</strong><span>High-impact peaks</span></a>
-    </div>
+    <div class="signal-reel" aria-label="Explore a movement"><div class="reel-track"><a class="signal-tile signal-quiet" href="/simulation?motion=quiet"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M152,48a24,24,0,1,1-24-24A24,24,0,0,1,152,48Z" opacity="0.2"/><path d="M128,80A32,32,0,1,0,96,48,32,32,0,0,0,128,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,128,32ZM230.86,132.12a8,8,0,0,1-11,2.74c-.35-.21-35.11-20.59-83.88-22.67V149l62,69.73a8,8,0,1,1-12,10.62L128,164,70,229.31a8,8,0,1,1-12-10.62L120,149V112.18c-49,2.08-83.52,22.46-83.88,22.68a8,8,0,0,1-8.24-13.72C29.6,120.11,70.45,96,128,96s98.4,24.11,100.12,25.14A8,8,0,0,1,230.86,132.12Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 17 8 16 14 18 20 16 26 17 32 16 38 18 44 16 50 17 56 16 62 18 68 16 74 17 80 16 86 18 92 16 98 17 104 16 110 18 118 17"/><circle cx="62" cy="18" r="2.5"/></svg><strong>Quiet</strong><span>Steady baseline</span></a><a class="signal-tile signal-walk" href="/simulation?motion=walk"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M176,48a24,24,0,1,1-24-24A24,24,0,0,1,176,48Z" opacity="0.2"/><path d="M152,80a32,32,0,1,0-32-32A32,32,0,0,0,152,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,32Zm64,112a8,8,0,0,1-8,8c-35.31,0-52.95-17.81-67.12-32.12-2.74-2.77-5.36-5.4-8-7.84l-13.43,30.88,37.2,26.57A8,8,0,0,1,160,176v56a8,8,0,0,1-16,0V180.12l-31.07-22.2L79.34,235.19A8,8,0,0,1,72,240a7.84,7.84,0,0,1-3.19-.67,8,8,0,0,1-4.15-10.52l54.08-124.37c-9.31-1.65-20.92,1.2-34.7,8.58a163.88,163.88,0,0,0-30.57,21.77,8,8,0,0,1-10.95-11.66c2.5-2.35,61.69-57.22,98.72-25.08,3.83,3.32,7.48,7,11,10.58C166.19,122.7,179.36,136,208,136A8,8,0,0,1,216,144Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 18c6 0 6-11 12-11s6 22 12 22 6-22 12-22 6 22 12 22 6-22 12-22 6 22 12 22 6-22 12-22 6 22 12 22 6-11 12-11"/><circle cx="50" cy="7" r="2.5"/></svg><strong>Walking</strong><span>Even cycles</span></a><a class="signal-tile signal-clap" href="/simulation?motion=clap"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M199,187.76h0A71.67,71.67,0,0,0,190.34,140l-20.2-35a18,18,0,0,0-31.55,17.26L114.71,81A18,18,0,1,0,83.54,99L77.81,89,65.1,67A18,18,0,1,1,96.28,49L102,59a18,18,0,1,1,31.17-18l24.23,42a18,18,0,0,1,31.2-18l21.11,36.57A72,72,0,0,1,199,187.76Z" opacity="0.2"/><path d="M160.22,24V8a8,8,0,0,1,16,0V24a8,8,0,0,1-16,0ZM196.1,41a7.91,7.91,0,0,0,4.17,1.17,8,8,0,0,0,6.84-3.83l8-13.11a8,8,0,0,0-13.68-8.33l-8,13.1A8,8,0,0,0,196.1,41Zm47.51,12.59a8,8,0,0,0-10.08-5.16l-15.06,4.85a8,8,0,0,0,2.46,15.62,8.15,8.15,0,0,0,2.46-.39l15.05-4.85A8,8,0,0,0,243.61,53.55ZM217,97.58a80.22,80.22,0,0,1-10.22,94c-.34,1.73-.72,3.46-1.19,5.18A80.17,80.17,0,0,1,58.77,216L23.5,155a26,26,0,0,1,19.24-38.79l-3-5.2a26,26,0,0,1,19.2-38.78L58.24,71A26,26,0,0,1,95.47,36.53,26.06,26.06,0,0,1,140.3,37l12.26,21.2A26.07,26.07,0,0,1,195.81,61ZM109.07,55l0,0h0l25,43.17a26,26,0,0,1,17.33-10L126.42,45a10,10,0,1,0-17.35,10ZM72.12,63l6.46,11.17a26.05,26.05,0,0,1,17.32-10L89.45,53A10,10,0,1,0,72.12,63Zm111.54,81-20.22-35a10,10,0,0,0-17.74,9.25L158.3,140a8,8,0,0,1-13.87,8l-36.5-63A10,10,0,1,0,90.58,95l26.05,45a8,8,0,0,1-13.87,8L71,93h0l0,0a10,10,0,0,0-17.33,10l35.22,61A8,8,0,0,1,75,172L54.72,137a10,10,0,0,0-17.34,10l35.27,61a64.12,64.12,0,0,0,117.42-15.44A63.52,63.52,0,0,0,183.66,144Zm19.41-38.42L181.93,69A10,10,0,0,0,164.55,79l33,57.05A80.2,80.2,0,0,1,207,161.51,64.23,64.23,0,0,0,203.07,105.58Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 18h17l4-2 5 4 7-16 7 23 7-12 6 3h12l4-1 5 3 7-19 7 24 7-12 6 2h13"/><circle cx="35" cy="4" r="2.5"/><circle cx="76" cy="3" r="2.5"/></svg><strong>Clapping</strong><span>Sharp bursts</span></a><a class="signal-tile signal-squat" href="/simulation?motion=squat"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M152,48a24,24,0,1,1-24-24A24,24,0,0,1,152,48Z" opacity="0.2"/><path d="M128,80A32,32,0,1,0,96,48,32,32,0,0,0,128,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,128,32Zm96,72a8,8,0,0,1-8,8H136v26.72l51.15,21.93A8,8,0,0,1,192,168v48a8,8,0,0,1-16,0V173.28l-46.45-19.91L53.35,222a8,8,0,1,1-10.7-11.9L120,140.44V112H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,104Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 17c10 0 12 0 19 5s9 8 18 8 11-2 18-10 11-8 20-8 10 0 18 4 7 4 15 4h8"/><circle cx="62" cy="18" r="2.5"/></svg><strong>Squatting</strong><span>Slow rise and fall</span></a><a class="signal-tile signal-jump" href="/simulation?motion=jump"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M176,56a24,24,0,1,1-24-24A24,24,0,0,1,176,56Z" opacity="0.2"/><path d="M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.59,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.34,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 18h15l5-2 5 5 7-20 8 27 6-11h13l6 1 6-18 8 26 6-11h17l13 0"/><circle cx="34" cy="3" r="2.5"/><circle cx="72" cy="3" r="2.5"/></svg><strong>Jumping</strong><span>High-impact peaks</span></a><a tabindex="-1" aria-hidden="true" class="signal-tile signal-quiet" href="/simulation?motion=quiet"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M152,48a24,24,0,1,1-24-24A24,24,0,0,1,152,48Z" opacity="0.2"/><path d="M128,80A32,32,0,1,0,96,48,32,32,0,0,0,128,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,128,32ZM230.86,132.12a8,8,0,0,1-11,2.74c-.35-.21-35.11-20.59-83.88-22.67V149l62,69.73a8,8,0,1,1-12,10.62L128,164,70,229.31a8,8,0,1,1-12-10.62L120,149V112.18c-49,2.08-83.52,22.46-83.88,22.68a8,8,0,0,1-8.24-13.72C29.6,120.11,70.45,96,128,96s98.4,24.11,100.12,25.14A8,8,0,0,1,230.86,132.12Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 17 8 16 14 18 20 16 26 17 32 16 38 18 44 16 50 17 56 16 62 18 68 16 74 17 80 16 86 18 92 16 98 17 104 16 110 18 118 17"/><circle cx="62" cy="18" r="2.5"/></svg><strong>Quiet</strong><span>Steady baseline</span></a><a tabindex="-1" aria-hidden="true" class="signal-tile signal-walk" href="/simulation?motion=walk"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M176,48a24,24,0,1,1-24-24A24,24,0,0,1,176,48Z" opacity="0.2"/><path d="M152,80a32,32,0,1,0-32-32A32,32,0,0,0,152,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,32Zm64,112a8,8,0,0,1-8,8c-35.31,0-52.95-17.81-67.12-32.12-2.74-2.77-5.36-5.4-8-7.84l-13.43,30.88,37.2,26.57A8,8,0,0,1,160,176v56a8,8,0,0,1-16,0V180.12l-31.07-22.2L79.34,235.19A8,8,0,0,1,72,240a7.84,7.84,0,0,1-3.19-.67,8,8,0,0,1-4.15-10.52l54.08-124.37c-9.31-1.65-20.92,1.2-34.7,8.58a163.88,163.88,0,0,0-30.57,21.77,8,8,0,0,1-10.95-11.66c2.5-2.35,61.69-57.22,98.72-25.08,3.83,3.32,7.48,7,11,10.58C166.19,122.7,179.36,136,208,136A8,8,0,0,1,216,144Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 18c6 0 6-11 12-11s6 22 12 22 6-22 12-22 6 22 12 22 6-22 12-22 6 22 12 22 6-22 12-22 6 22 12 22 6-11 12-11"/><circle cx="50" cy="7" r="2.5"/></svg><strong>Walking</strong><span>Even cycles</span></a><a tabindex="-1" aria-hidden="true" class="signal-tile signal-clap" href="/simulation?motion=clap"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M199,187.76h0A71.67,71.67,0,0,0,190.34,140l-20.2-35a18,18,0,0,0-31.55,17.26L114.71,81A18,18,0,1,0,83.54,99L77.81,89,65.1,67A18,18,0,1,1,96.28,49L102,59a18,18,0,1,1,31.17-18l24.23,42a18,18,0,0,1,31.2-18l21.11,36.57A72,72,0,0,1,199,187.76Z" opacity="0.2"/><path d="M160.22,24V8a8,8,0,0,1,16,0V24a8,8,0,0,1-16,0ZM196.1,41a7.91,7.91,0,0,0,4.17,1.17,8,8,0,0,0,6.84-3.83l8-13.11a8,8,0,0,0-13.68-8.33l-8,13.1A8,8,0,0,0,196.1,41Zm47.51,12.59a8,8,0,0,0-10.08-5.16l-15.06,4.85a8,8,0,0,0,2.46,15.62,8.15,8.15,0,0,0,2.46-.39l15.05-4.85A8,8,0,0,0,243.61,53.55ZM217,97.58a80.22,80.22,0,0,1-10.22,94c-.34,1.73-.72,3.46-1.19,5.18A80.17,80.17,0,0,1,58.77,216L23.5,155a26,26,0,0,1,19.24-38.79l-3-5.2a26,26,0,0,1,19.2-38.78L58.24,71A26,26,0,0,1,95.47,36.53,26.06,26.06,0,0,1,140.3,37l12.26,21.2A26.07,26.07,0,0,1,195.81,61ZM109.07,55l0,0h0l25,43.17a26,26,0,0,1,17.33-10L126.42,45a10,10,0,1,0-17.35,10ZM72.12,63l6.46,11.17a26.05,26.05,0,0,1,17.32-10L89.45,53A10,10,0,1,0,72.12,63Zm111.54,81-20.22-35a10,10,0,0,0-17.74,9.25L158.3,140a8,8,0,0,1-13.87,8l-36.5-63A10,10,0,1,0,90.58,95l26.05,45a8,8,0,0,1-13.87,8L71,93h0l0,0a10,10,0,0,0-17.33,10l35.22,61A8,8,0,0,1,75,172L54.72,137a10,10,0,0,0-17.34,10l35.27,61a64.12,64.12,0,0,0,117.42-15.44A63.52,63.52,0,0,0,183.66,144Zm19.41-38.42L181.93,69A10,10,0,0,0,164.55,79l33,57.05A80.2,80.2,0,0,1,207,161.51,64.23,64.23,0,0,0,203.07,105.58Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 18h17l4-2 5 4 7-16 7 23 7-12 6 3h12l4-1 5 3 7-19 7 24 7-12 6 2h13"/><circle cx="35" cy="4" r="2.5"/><circle cx="76" cy="3" r="2.5"/></svg><strong>Clapping</strong><span>Sharp bursts</span></a><a tabindex="-1" aria-hidden="true" class="signal-tile signal-squat" href="/simulation?motion=squat"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M152,48a24,24,0,1,1-24-24A24,24,0,0,1,152,48Z" opacity="0.2"/><path d="M128,80A32,32,0,1,0,96,48,32,32,0,0,0,128,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,128,32Zm96,72a8,8,0,0,1-8,8H136v26.72l51.15,21.93A8,8,0,0,1,192,168v48a8,8,0,0,1-16,0V173.28l-46.45-19.91L53.35,222a8,8,0,1,1-10.7-11.9L120,140.44V112H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,104Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 17c10 0 12 0 19 5s9 8 18 8 11-2 18-10 11-8 20-8 10 0 18 4 7 4 15 4h8"/><circle cx="62" cy="18" r="2.5"/></svg><strong>Squatting</strong><span>Slow rise and fall</span></a><a tabindex="-1" aria-hidden="true" class="signal-tile signal-jump" href="/simulation?motion=jump"><svg class="move-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M176,56a24,24,0,1,1-24-24A24,24,0,0,1,176,56Z" opacity="0.2"/><path d="M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.59,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.34,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z"/></svg><svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 18h15l5-2 5 5 7-20 8 27 6-11h13l6 1 6-18 8 26 6-11h17l13 0"/><circle cx="34" cy="3" r="2.5"/><circle cx="72" cy="3" r="2.5"/></svg><strong>Jumping</strong><span>High-impact peaks</span></a></div></div>
    </section>
    <div class="site-footer">
     <div class="footer-top">
@@ -702,7 +523,26 @@ main.guide-main{width:100%;margin:0;padding:clamp(52px,9vh,100px) 0 84px}
      </nav>
     </div>
     <a class="footer-brand" href="/" aria-label="Aeris home">
-     <img src="/favicon.svg" alt=""><strong>Aeris</strong>
+     <span class="logo-box"><svg class="logo" aria-hidden="true" width="100%" height="100%" viewBox="0 0 46 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#l2clip0_467_2627)">
+<g clip-path="url(#l2clip1_467_2627)">
+<g filter="url(#l2filter0_i_467_2627)">
+<rect x="1" y="0.858398" width="44" height="44" rx="9.5" fill="#DC2991"/>
+<rect x="1.91667" y="1.77507" width="42.1667" height="42.1667" rx="8.58333" stroke="url(#l2paint0_linear_467_2627)" stroke-width="1.83333"/>
+<path opacity="0.4" fill-rule="evenodd" clip-rule="evenodd" d="M19.2053 13.936H16.6495V16.4742H14.1113V19.0135H16.6671V16.4749H19.2053V13.936ZM29.3535 16.4749H26.8476V13.9361H29.4033V16.4742H31.9092V19.0135H29.3535V16.4749ZM26.8467 19.0138H24.291V21.5526H26.8467V19.0138ZM24.291 24.0909H26.8467V26.6297H24.291V24.0909ZM21.7354 19.0138H19.1796V21.5526H21.7354V19.0138ZM19.1796 24.0909H21.7354V26.6297H19.1796V24.0909ZM14.0938 29.2417H16.6495V26.7023H14.0938V29.2417ZM29.3349 29.2417H31.8906V26.7023H29.3349V29.2417ZM19.1855 34.3194H21.7413V31.7804H19.1855V34.3194ZM24.2734 34.3194H26.8291V31.7804H24.2734V34.3194Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M21.76 8.8584H16.6486V11.3972H21.76V8.8584ZM11.5742 11.3973H16.6473V16.4737H11.5742V11.3973ZM34.4766 11.3973H29.4034V16.4737H34.4766V11.3973ZM29.3511 21.5746H31.8877V24.1139H29.3511V21.5746ZM16.6865 21.5534H14.1308V24.1622H16.6865V21.5534ZM11.5753 16.4743H9.01953V19.0136H11.5753V16.4743ZM37 16.4743H34.4443V19.0136H37V16.4743ZM14.1292 19.0139H9.03125V21.5527H14.1292V19.0139ZM36.9863 19.0139H31.8884V21.5527H36.9863V19.0139ZM21.7589 11.3973H19.2031V13.9362H21.7589V11.3973ZM26.8477 11.3973H24.2919V13.9361H21.7597V16.475H24.3154V13.9362H26.8477V11.3973ZM24.2891 21.552H21.7333V24.0909H24.2891V21.552ZM29.4023 8.8584H24.2909V11.3972H29.4023V8.8584ZM16.6288 34.3195H11.5557V29.2428H16.6288V34.3195ZM29.334 34.3195H34.457V29.2428H29.334V29.2424H26.7783V31.7807H29.3328V34.3195H24.2736V36.8585H29.334V34.3195ZM19.1846 31.7807H16.6289V29.2417H19.1846V31.7807ZM9 29.2418H11.5557V26.7024H9V29.2418ZM34.4247 29.2418H36.9805V26.7024H34.4247V29.2418ZM9.01367 26.7022H14.1116V24.1632H9.01367V26.7022ZM31.8896 26.7022H36.9688V24.1146H31.8896V26.7022ZM21.7392 31.7807H24.2949V29.2417H21.7392V31.7807ZM21.7404 36.8585V34.3195H16.6289V36.8585H21.7404Z" fill="white"/>
+</g>
+</g>
+<rect x="0.93125" y="0.789648" width="44.1375" height="44.1375" rx="9.56875" stroke="white" stroke-opacity="0.3" stroke-width="0.1375"/>
+</g>
+<rect x="0.93125" y="0.789648" width="44.1375" height="44.1375" rx="9.56875" stroke="black" stroke-opacity="0.6" stroke-width="0.1375"/>
+<defs>
+<filter id="l2filter0_i_467_2627" x="1" y="-11.5166" width="49.5" height="56.375" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset dx="5.5" dy="-12.375"/><feGaussianBlur stdDeviation="11"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 0.862745 0 0 0 0 0.160784 0 0 0 0 0.568627 0 0 0 0.15 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_467_2627"/></filter>
+<linearGradient id="l2paint0_linear_467_2627" x1="23" y1="0.858398" x2="23" y2="44.8584" gradientUnits="userSpaceOnUse"><stop stop-color="#EC39A1"/><stop offset="1" stop-color="#CC1981"/></linearGradient>
+<clipPath id="l2clip0_467_2627"><rect x="1" y="0.858398" width="44" height="44" rx="9.5" fill="white"/></clipPath>
+<clipPath id="l2clip1_467_2627"><rect x="1" y="0.858398" width="44" height="44" rx="9.5" fill="white"/></clipPath>
+</defs>
+</svg></span><strong>Aeris</strong>
     </a>
    </div>
   </footer>

@@ -1,268 +1,232 @@
-<p align="center">
-  <img src="dashboard/favicon.svg" alt="Aeris logo" width="92">
-</p>
+<div align="center">
 
-<h1 align="center">Aeris</h1>
+<img src="dashboard/favicon.svg" alt="Aeris logo" width="96">
 
-<p align="center">
-  <strong>Movement, translated from Wi-Fi.</strong><br>
-  A camera- and microphone-free research prototype for activity recognition using Wi-Fi Channel State Information (CSI).
-</p>
+# Aeris
 
-<p align="center">
-  <a href="https://github.com/i-anasop/aeris/actions/workflows/ci.yml"><img src="https://github.com/i-anasop/aeris/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/PyTorch-1D--CNN-ee4c2c" alt="PyTorch 1D-CNN">
-  <img src="https://img.shields.io/badge/hardware-ESP32-333333" alt="ESP32">
-</p>
+**Movement sensing from Wi-Fi, with no camera and no microphone**
 
-<p align="center">
-  <a href="https://getaeris.vercel.app">Live demo</a> ·
-  <a href="https://getaeris.vercel.app/how-it-works">How it works</a>
-</p>
+An ESP32 reads how a 2.4 GHz signal changes as a person moves, and a neural network names the movement.
 
----
+[**Live demo**](https://getaeris.vercel.app) &nbsp;|&nbsp; [**How it works**](https://getaeris.vercel.app/how-it-works) &nbsp;|&nbsp; [**Simulation**](https://getaeris.vercel.app/simulation) &nbsp;|&nbsp; [Run it yourself](#run-it-yourself)
+
+[![CI](https://github.com/i-anasop/aeris/actions/workflows/ci.yml/badge.svg)](https://github.com/i-anasop/aeris/actions/workflows/ci.yml)
+![License](https://img.shields.io/badge/license-MIT-02A84B)
+![Model](https://img.shields.io/badge/model-PyTorch%201D--CNN-ee4c2c)
+![Hardware](https://img.shields.io/badge/hardware-ESP32-333333)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
+
+<img src="docs/screenshots/landing.jpg" alt="Aeris landing page" width="860">
+
+</div>
 
 ## Overview
 
-Aeris explores whether changes in a 2.4 GHz Wi-Fi signal can reveal broad movement patterns. An ESP32 captures Channel State Information (CSI), and a local Python application processes the signal and classifies it with a shared one-dimensional convolutional neural network (1D-CNN).
+Cameras and wearables are the usual ways to recognize movement. Cameras record images, and wearables have to be worn. Aeris asks a narrower question: **can ordinary Wi-Fi tell broad movements apart?**
 
-The current model supports five labels: **Quiet, Walking, Clapping, Squatting, and Jumping**. Aeris is an experimental prototype, not a production activity-monitoring or safety system.
+Wi-Fi reaches a receiver along many paths. A moving body changes those paths, and the change shows up in **Channel State Information (CSI)**, the per-subcarrier description of the radio channel. Aeris captures CSI with an ESP32 and classifies 3-second windows as **Quiet, Walking, Clapping, Squatting or Jumping**.
 
-> **Important:** The public Simulation page is an illustrative preview with saved model results. Its animation is not a live measurement of the visitor. Recordings, model training, and private USB sensing are available through the local host.
+It is a university project for Artificial Neural Networks and Deep Learning, and a small research prototype. It is not a safety, security or medical system.
 
-## Screenshots
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/simulation.jpg" alt="Simulation page"></td>
+<td width="50%"><img src="docs/screenshots/closing.jpg" alt="The five movements"></td>
+</tr>
+</table>
 
-| Landing | Simulation |
+<table>
+<tr>
+<td width="33%"><img src="docs/screenshots/mobile-landing.jpg" alt="Mobile landing page"></td>
+<td width="33%"><img src="docs/screenshots/mobile-guide.jpg" alt="Mobile guide"></td>
+<td width="33%"><img src="docs/screenshots/mobile-simulation.jpg" alt="Mobile simulation"></td>
+</tr>
+</table>
+
+## What you can do
+
+| | |
 | --- | --- |
-| ![Landing page](docs/screenshots/landing.jpg) | ![Simulation page](docs/screenshots/simulation.jpg) |
-| ![How it works, first step](docs/screenshots/how-it-works.jpg) | ![Movement signal cards](docs/screenshots/movements.jpg) |
+| **Sense live** | Connect an ESP32 by USB, learn the empty room, and watch predictions in the browser. |
+| **Try it without hardware** | The Simulation page is an illustrated preview. It does not read anything from the visitor. |
+| **Look inside the model** | Inspect the network layers and evaluation results. |
+| **Record your own data** | A guided collector saves labelled takes and requires consent. |
+| **Train locally** | Retrain the CNN on your own recordings. |
 
-## Architecture
+## How it works
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/step-signal.jpg" alt="Step 1: a moving person changes the signal between router and ESP32"></td>
+<td width="50%"><img src="docs/screenshots/step-capture.jpg" alt="Step 2: the ESP32 captures CSI"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/step-prepare.jpg" alt="Step 3: raw signal cleaned and windowed"></td>
+<td><img src="docs/screenshots/step-model.jpg" alt="Step 4: the 1D-CNN scores each window"></td>
+</tr>
+</table>
+
+<div align="center">
+<img src="docs/screenshots/step-result.jpg" alt="Step 5: the dashboard shows the estimate" width="430">
+</div>
 
 ```mermaid
 flowchart LR
-  R[2.4 GHz router] <-->|ping traffic| E[ESP32<br>CSI capture]
+  R[2.4 GHz router] <--> E[ESP32<br>CSI capture]
   E -->|USB serial| H[Python host]
-  H --> P[Select 53 bins<br>Hampel filter<br>3 s windows]
+  H --> P[53 subcarriers<br>Hampel filter<br>3 s windows]
   P --> N[1D-CNN]
   N --> D[Browser dashboard]
 ```
 
-This is the local pipeline. The public deployment serves the dashboard from Vercel and runs the Python service on Render.
+1. **Capture.** The ESP32 exchanges packets with the router and reports 64 CSI amplitudes, about 100 times a second.
+2. **Calibrate.** A short quiet-room recording sets the noise floor for that room.
+3. **Clean.** The host keeps 53 useful subcarriers, removes spikes with a Hampel filter and normalizes the signal.
+4. **Window.** The stream is cut into 3-second windows (300 readings) with 50% overlap.
+5. **Classify.** The CNN scores each window against the five labels.
 
-## Pilot results
+## The model
 
-| Metric (held-out takes) | Value |
+| | |
 | --- | --- |
-| Window accuracy | 60.7% |
-| Macro-F1 | 60.5% |
-| Test set | 6 whole takes, 112 overlapping windows |
-| Data | 31 takes, 1 participant, 1 room |
+| **Input** | 3-second window, 53 channels |
+| **Network** | Two Conv1D blocks (64 and 128 filters), global average pooling, classifier head |
+| **Size** | 59,141 trainable parameters |
+| **Training** | 50 epochs, AdamW, weighted cross-entropy, data augmentation |
+| **Output** | Five classes |
 
-Uniform random guessing across five classes would average about 20%. These are preliminary results and do not show that the model works for other people or rooms. See [Deployed CNN and evaluation](#deployed-cnn-and-evaluation).
+The code also contains a NumPy MLP written from scratch (with its own backpropagation and gradient check), a CNN-LSTM and a transformer.
 
-## Features
+## Results
 
-- **Real-time sensing:** Stream CSI from an ESP32 over USB and view model predictions in the browser.
-- **Local data collection:** Record labeled CSI takes locally; the collector requires explicit consent.
-- **Simulation Lab:** Explore the public model preview, or use the local dataset to train, evaluate, and inspect model activity.
-- **Evaluation details:** Review held-out scores alongside separate training and validation accuracy curves.
-- **Shared model:** The Simulation Lab and real-time host use the same deployable 1D-CNN checkpoint.
-- **Camera- and microphone-free:** The sensing pipeline uses Wi-Fi signal measurements rather than image or audio capture.
+The deployed model was evaluated on whole recordings it never trained on.
 
-## How it works
+| Split | Takes | Windows |
+| --- | --- | --- |
+| Training | 19 | 631 (augmented to 1,893) |
+| Validation | 6 | 232 |
+| Held-out test | 6 | 112 |
 
-1. The ESP32 listens to packets exchanged with a 2.4 GHz Wi-Fi access point and emits CSI measurements.
-2. The host receives the measurements over USB serial and extracts the selected CSI channels.
-3. Signal windows are normalized and scored against the model's supported activity classes.
-4. The dashboard displays the signal and classification output.
+| Held-out metric | Value |
+| --- | --- |
+| Window accuracy | **60.7%** |
+| Macro-F1 | **60.5%** |
 
-## Try it with Docker
+Uniform random guessing would average about 20%.
 
-No hardware needed. This runs demo mode with a synthetic signal and no trained model:
+**Read these numbers with care**
+
+- The data is 31 recordings from **one person in one room**.
+- Six test recordings are very few, and overlapping windows are not independent.
+- Results may not carry over to other people, rooms, router positions or boards.
+- Confidence scores are not calibrated probabilities.
+- The deployed checkpoint was trained before the code started keeping the best validation epoch.
+
+## Public dataset
+
+To go beyond our own recordings, we have collected a public ESP32 dataset for future pretraining: the [Environment 1 subset](https://github.com/i-anasop/dataset) (1,600 trials, 10 activities, 8 volunteers) of the dataset by Zhe Yu Lim and Lee-Yeng Ong, [Mendeley Data](https://doi.org/10.17632/x4x5xttvwt.1), licensed CC BY 4.0.
+
+It is **not used** by the deployed model or in the results above.
+
+## Run it yourself
+
+### Docker, no hardware
+
+Demo mode with a synthetic signal and no trained model:
 
 ```shell
 docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/i-anasop/aeris:latest
 ```
 
-## Requirements
+Then open `http://localhost:8000`.
 
-### Hardware
+### With an ESP32
 
-- A classic ESP32 development board (the firmware targets PlatformIO `esp32dev`).
-- A USB **data** cable and a computer that can access the board's serial port.
-- A 2.4 GHz Wi-Fi router or access point. The ESP32 does not connect to 5 GHz Wi-Fi.
-
-### Software
-
-- Windows, macOS, or Linux.
-- Python 3.10 or later.
-- VS Code with the PlatformIO extension to build and flash the firmware.
-- Python packages listed in [`host/requirements.txt`](host/requirements.txt), including NumPy, pyserial, and PyTorch.
-
-## Quick start
-
-### 1. Clone the repository and install Python dependencies
+You need a classic ESP32 board (`esp32dev`), a USB **data** cable, a 2.4 GHz Wi-Fi network, Python 3.10+ and VS Code with PlatformIO.
 
 ```shell
 git clone https://github.com/i-anasop/aeris.git
 cd aeris
 python -m venv .venv
+.venv\Scripts\activate        # macOS or Linux: source .venv/bin/activate
+pip install -r host/requirements.txt
 ```
 
-Activate the virtual environment:
+1. Open `firmware/` in VS Code, then build and upload with PlatformIO.
+2. Run `cd host` and `python live.py`.
+3. Open `http://localhost:8000/real` and follow the setup steps. Learn the room while nobody is in it.
 
-```powershell
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-```
+A fresh clone has **no recordings and no trained checkpoint**, so it shows the signal but makes no predictions until you train one.
+
+### Record and train
+
+From `host/`:
 
 ```shell
-# macOS or Linux
-source .venv/bin/activate
-```
-
-Then install the host dependencies:
-
-```shell
-python -m pip install --upgrade pip
-python -m pip install -r host/requirements.txt
-```
-
-### 2. Flash the ESP32
-
-Open the `firmware/` directory in VS Code, select the `esp32dev` PlatformIO environment, and build and upload the firmware. Connect the ESP32 to the computer with the USB data cable.
-
-### 3. Start the local host
-
-From the repository root:
-
-```shell
-cd host
-python live.py
-```
-
-Open [http://localhost:8000](http://localhost:8000) in a browser. Use the dashboard setup checklist to connect the board and configure its Wi-Fi.
-
-> **Clean-clone note:** Participant recordings and trained model checkpoints are local-only and are not included in Git. Without a local checkpoint, the host can display incoming signal data but cannot make trained movement predictions. Collect consented data and train a model using the local workflow below before relying on local classification. The public demo uses a separately configured checkpoint.
-
-## Collect data and train locally
-
-The repository does not include participant recordings. To collect the starter dataset, connect an ESP32 and run the guided collector from `host/`:
-
-```shell
-python record_pilot.py --port COM5 --consent
-```
-
-Replace `COM5` with the ESP32's serial port on your computer. The pilot collector prompts for each take and records three separate takes for each of the five starter labels by default. Do not record anyone without their consent.
-
-The collector writes CSV files to the repository's `data/` directory. Training expects files named in the form:
-
-```text
-<participant>_<room>_<label>_<take>.csv
-```
-
-With the starter recordings in place, train and evaluate the CNN:
-
-```shell
+python record_pilot.py --port COM5 --consent     # use your own serial port
 python -m aeris.train --data ../data --model cnn1d
 ```
 
-Run this command from the `host/` directory. This is a separate cross-validation experiment; it does **not** create or report the checkpoint currently used by the public live demo. The training workflow requires at least three distinct takes per selected class. Local recordings, room profiles, and generated model files are excluded from Git.
-
-### Deployed CNN and evaluation
-
-The public real-time pipeline uses one **PyTorch 1D-CNN** (`shared_cnn1d.pt`), not the scripted animation on the Simulation page. It processes 3-second windows of 53 CSI bins (100 readings/second, 50% overlap) and predicts **Quiet, Walking, Clapping, Squatting, or Jumping**. The network has two Conv1D blocks (64 and 128 filters), global average pooling, and 59,141 trainable parameters.
-
-The deployed checkpoint was trained for 50 epochs on recorded CSI using AdamW and weighted cross-entropy. Its seeded split keeps whole recordings together: **19 training takes (631 windows, augmented to 1,893), 6 validation takes (232 windows), and 6 held-out test takes (112 windows)**. The held-out result is **60.7% window accuracy** and **60.5% macro-F1**. The recordings are from one participant in one room; these metrics describe this small pilot, not performance on unseen people or environments. Test windows overlap and should not be treated as independent participants or calibrated probabilities.
-
-To run the same local Lab training path, start the host from `host/`:
-
-```shell
-python live.py
-```
-
-In a second Windows PowerShell window, start the 50-epoch training run against the local `data/` recordings:
+The second command is a cross-validation experiment. To train the shared checkpoint the live host loads, start `python live.py` and run this in a second PowerShell window:
 
 ```powershell
 Invoke-RestMethod -Uri http://localhost:8000/api/lab/train -Method Post -ContentType 'application/json' -Body '{"epochs":50,"learning_rate":0.001}'
 ```
 
-The training API saves the resulting shared checkpoint under `host/models/`; restart the host to load that checkpoint for inference. The public demo's reported score above is for its deployed checkpoint, not a result from a newly run local experiment.
+Restart the host afterwards to load it.
 
-## Verify the project
-
-Run the Python unit tests from the `host/` directory:
+### Tests
 
 ```shell
-python -m unittest discover -s tests -v
+cd host && python -m unittest discover -s tests -v    # Python tests
+pio run -d firmware                                   # firmware build, from the repo root
 ```
 
-Build the ESP32 firmware from the repository root (with PlatformIO installed):
+## Deployment
 
-```shell
-pio run -d firmware
-```
+| Part | Where |
+| --- | --- |
+| Frontend and sign-in broker | Vercel (`vercel.json`, `api/`) |
+| Python service | Render (`render.yaml`) |
 
-## Troubleshooting
+Set `AERIS_BACKEND_URL` and `AERIS_DASHBOARD_TOKEN` on Vercel, and `AERIS_DASHBOARD_TOKEN` and `AERIS_INGEST_TOKEN` on Render. For direct ESP32 upload, copy `firmware/src/cloud_config.example.h` to `cloud_config.h` and keep it private.
 
-See the [troubleshooting guide](docs/TROUBLESHOOTING.md) for server, USB, Wi-Fi, calibration, recording and model problems.
-
-## Public deployment
-
-The public site is available at [getaeris.vercel.app](https://getaeris.vercel.app).
-
-- **Vercel** serves the frontend and the server-side dashboard sign-in broker.
-- **Render** runs the Python cloud service used by the hosted demo.
-- Visitors can use the dashboard without entering a private dashboard key. The dashboard token is stored in deployment environment variables and is not sent to browser code.
-
-The hosted Render service is a **shared demo**, not a private or per-user workspace. Its live state is shared, and cloud ingestion is restricted to provisioned firmware or an authenticated dashboard session. CSI is processed live and is not retained as a personal dataset on the free host.
-
-The Real page guides setup in two steps: connect the ESP32 over USB, then select its Wi-Fi and learn a quiet-room baseline. Your computer may use Wi-Fi or Ethernet; the ESP32 itself requires 2.4 GHz Wi-Fi (5 GHz-only networks are unsupported). Open Wi-Fi networks can leave the password blank; the ESP32 serial protocol does not support commas in network names. With the local host, keep the computer and ESP32 on the same router. On the public site, use current Chrome or Edge, grant USB access, and keep the tab open while it securely relays CSI to the shared cloud service. Close other serial-monitor apps before connecting. Browsers without Web Serial can use the local host at `http://localhost:8000/real`.
-
-For deployment, configure secrets in the hosting providers rather than committing them:
-
-- Vercel: `AERIS_BACKEND_URL` and `AERIS_DASHBOARD_TOKEN`.
-- Render: `AERIS_DASHBOARD_TOKEN` and `AERIS_INGEST_TOKEN`.
-- ESP32 cloud ingestion: local `firmware/src/cloud_config.h`, based on [`firmware/src/cloud_config.example.h`](firmware/src/cloud_config.example.h).
-
-Never commit secret values, private CSI recordings, or locally generated model artifacts. Render's free service may sleep while idle and uses temporary storage; a restart can clear cloud state.
+The hosted backend is a **shared demo** without per-user storage. It may sleep when idle, and a restart can clear its state.
 
 ## Privacy and limitations
 
-- The firmware records CSI measurements, not camera images or microphone audio. CSI is still sensor data and can reveal movement patterns.
-- Obtain informed consent before collecting data. Use anonymous participant identifiers; do not put real names in filenames.
-- The current dataset and five-class model are a small research pilot. Results may change across people, rooms, router placement, and hardware.
-- The Real page's Dataset bookmark publishes summary metrics and recording filenames only; it does not show or offer downloads of CSV contents. Filenames can still reveal activity labels, pseudonymous participant/room codes, and recording times.
-- The deployed checkpoint was evaluated on only six held-out takes (112 overlapping windows) from one participant and one room; the 60.7% accuracy is preliminary and does not establish generalization.
-- Its saved evaluation metadata contains aggregate scores and training history, but no per-class scores or confusion matrix; the dashboard identifies those figures as unavailable rather than estimating them.
-- The model reports one of five broad classes. Its scores are not calibrated probabilities, and a 3-second window can blur short actions.
-- Aeris does not identify individuals or estimate exact positions, and it should not be used for safety-critical decisions.
-- The Simulation page is illustrative and does not run visitor CSI through the CNN. The hosted backend is shared and does not provide isolated accounts or private per-user storage.
+- No images or audio are captured. CSI is still sensor data and can reveal movement, so record people only with consent.
+- Keep real names out of filenames. The published dataset summary shows filenames, which include labels and times.
+- Aeris does not identify people or estimate their position.
+- Do not expose the local host (port 8000) to the internet.
 
-## Repository layout
+## Repository structure
 
-| Path | Purpose |
-| --- | --- |
-| `api/` | Vercel server-side functions |
-| `dashboard/` | Public landing page, simulation, real-time UI, and project overview |
-| `firmware/` | ESP32 firmware and PlatformIO configuration |
-| `host/` | Python server, CSI collection, signal processing, training, inference, and tests |
-| `data/` | Local participant recordings; intentionally not committed |
-| `docs/` | Research notes and data-collection guidance |
-| `render.yaml` | Render service configuration |
-| `vercel.json` | Vercel static-site routing configuration |
+```text
+aeris/
+├── api/          Server-side sign-in functions
+├── dashboard/    Landing page, guide, simulation and live UI
+├── firmware/     ESP32 firmware (PlatformIO)
+├── host/         Server, signal processing, training and tests
+├── docs/         Research notes, troubleshooting, screenshots
+├── Dockerfile    Demo container
+└── render.yaml   Render service
+```
 
-## Contributing
-
-Issues and pull requests are welcome. For a useful bug report, include your operating system, Python version, ESP32 board, steps to reproduce, and sanitized logs. For model changes, describe the dataset split and held-out evaluation method.
-
-Please do not attach private CSI recordings, credentials, Wi-Fi passwords, or local cloud configuration files to issues or pull requests.
+Help with problems is in the [troubleshooting guide](docs/TROUBLESHOOTING.md).
 
 ## Team
 
-Built by [Muhammad Anas](https://github.com/i-anasop) (lead), [Inshal Raza Rabbani](https://github.com/Inshal-Rabbani), [Rehan Malik](https://github.com/i-rehanop) and [Ismail Shah](https://github.com/i-ismailop).
+| Member | GitHub |
+| --- | --- |
+| Muhammad Anas (lead) | [@i-anasop](https://github.com/i-anasop) |
+| Inshal Raza Rabbani | [@Inshal-Rabbani](https://github.com/Inshal-Rabbani) |
+| Rehan Malik | [@i-rehanop](https://github.com/i-rehanop) |
+| Ismail Shah | [@i-ismailop](https://github.com/i-ismailop) |
+
+## Contributing
+
+Issues and pull requests are welcome. Do not attach private recordings, passwords or local configuration files.
 
 ## License
 
