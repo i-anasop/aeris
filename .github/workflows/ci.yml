@@ -31,3 +31,7 @@ jobs:
           python-version: "3.11"
       - run: pip install platformio
       - run: pio run -d firmware
+      - name: Build with cloud upload enabled
+        run: |
+          cp firmware/src/cloud_config.example.h firmware/src/cloud_config.h
+          pio run -d firmware

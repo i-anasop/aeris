@@ -311,6 +311,7 @@ class NeuralLab:
     def _run(self, generation, epochs, learning_rate):
         try:
             items = load(self.data_dir, classes=BASELINE_CLASSES)
+            items = [item for item in items if not item[4]]  # recorded CSI only, never synthetic
             if not items:
                 raise ValueError("No compatible CSI takes were found in the data folder.")
             train_items, validation_items, test_items, floors = _take_split(items)
@@ -373,6 +374,7 @@ class NeuralLab:
         loss_function = nn.CrossEntropyLoss(weight=class_weights)
         optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=1e-3)
         history = []
+        best_loss, best_state, best_epoch = float("inf"), None, 0
         initial_weights = _weights_and_gradients(model, {})
         original_weights = initial_weights["weights"]
         self._update(generation, weights={**self.status_data["weights"], name: original_weights},
@@ -437,6 +439,9 @@ class NeuralLab:
                 "validation_accuracy": validation_accuracy,
             }
             history.append(row)
+            if validation_loss < best_loss:
+                best_loss, best_epoch = validation_loss, epoch
+                best_state = copy.deepcopy(model.state_dict())
             weight_data = _weights_and_gradients(model, gradient_norms)
             current_weights = weight_data["weights"]
             deltas = {
@@ -484,6 +489,8 @@ class NeuralLab:
             if not self._still_current(generation):
                 return
 
+        if best_state is not None:
+            model.load_state_dict(best_state)  # chosen on validation only; test takes stay unseen
         model.eval()
         with torch.no_grad():
             test_logits = model(test_x)
@@ -491,6 +498,7 @@ class NeuralLab:
         predicted = probabilities.argmax(axis=1)
         result = metrics(y_test, predicted, list(BASELINE_CLASSES))
         result["test_windows"] = len(y_test)
+        result["best_epoch"] = best_epoch
         self.models[name] = model
         current_metrics = copy.deepcopy(self.status_data["metrics"])
         current_metrics[name] = result

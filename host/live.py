@@ -513,8 +513,8 @@ def pipeline(clf, room):
             dev = x - base; row = np.interp(np.linspace(0, len(dev) - 1, 48), np.arange(len(dev)), np.abs(dev) / (6 * nf))
             moving = last[0] != "Quiet" if clf else float(np.std(np.mean(buf[-FS:], 1))) > .5 * nf if len(buf) > FS else False
             publish(dict(row=np.clip(row, 0, 1.15).round(3).tolist(), sig=float(np.clip(dev.mean() / (6 * nf), -1.2, 1.2)),
-                         label=last[0] if clf else None, conf=last[1] if clf else 0.0, moving=bool(moving), untrained=clf is None))
-        if clf and len(buf) == WIN and n % (FS // 2) == 0:
+                         label=last[0] if clf and S["calibrated"] else None, conf=last[1] if clf and S["calibrated"] else 0.0, moving=bool(moving), untrained=clf is None))
+        if clf and S["calibrated"] and len(buf) == WIN and n % (FS // 2) == 0:
             p = clf.proba(hampel(np.array(buf)) / nf); probs = (probs + [p])[-SMOOTH:]
             m = np.mean(probs, 0)
             raw_k, display_k, confidence, _accepted = confidence_decision(m, labels, MIN_CONFIDENCE)

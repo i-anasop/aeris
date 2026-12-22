@@ -71,6 +71,14 @@ Uniform random guessing across five classes would average about 20%. These are p
 3. Signal windows are normalized and scored against the model's supported activity classes.
 4. The dashboard displays the signal and classification output.
 
+## Try it with Docker
+
+No hardware needed. This runs demo mode with a synthetic signal and no trained model:
+
+```shell
+docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/i-anasop/aeris:latest
+```
+
 ## Requirements
 
 ### Hardware
@@ -245,6 +253,10 @@ Issues and pull requests are welcome. For a useful bug report, include your oper
 
 Please do not attach private CSI recordings, credentials, Wi-Fi passwords, or local cloud configuration files to issues or pull requests.
 
+## Team
+
+Built by [Muhammad Anas](https://github.com/i-anasop) (lead), [Inshal Raza Rabbani](https://github.com/Inshal-Rabbani), [Rehan Malik](https://github.com/i-rehanop) and [Ismail Shah](https://github.com/i-ismailop).
+
 ## License
 
-No license has been specified in this repository yet. Until the owner adds one, assume that standard copyright applies and that reuse, modification, and redistribution are not granted.
+Released under the [MIT License](LICENSE).

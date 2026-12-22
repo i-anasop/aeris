@@ -1,0 +1,8 @@
+.git
+data
+host/models
+host/data
+firmware
+**/__pycache__
+.env*
+.aeris-cloud.env

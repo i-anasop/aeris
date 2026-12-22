@@ -38,7 +38,9 @@ char commandLine[160] = {};
 size_t commandLen = 0;
 volatile uint32_t droppedFrames = 0;
 bool wifiJoined = false;
-uint32_t nextCloudAttempt = 0;
+#if AERIS_CLOUD_ENABLED
+QueueHandle_t cloudQueue;
+#endif
 
 uint8_t amplitudeAt(const CsiItem &item, size_t index) {
   const float imag = item.iq[index * 2];
@@ -74,9 +76,11 @@ bool uploadCsiBatch(const CsiItem *items, size_t count) {
   }
   if (!appendFormat(payload, sizeof(payload), length, "]}")) return false;
 
-  WiFiClientSecure client;
+  // Static so the TLS connection is reused between batches.
+  static WiFiClientSecure client;
+  static HTTPClient http;
   client.setCACert(AERIS_ISRG_ROOT_X1);
-  HTTPClient http;
+  http.setReuse(true);
   http.setConnectTimeout(2000);
   http.setTimeout(2500);
   if (!http.begin(client, AERIS_CLOUD_URL)) return false;
@@ -91,6 +95,26 @@ bool uploadCsiBatch(const CsiItem *items, size_t count) {
   return true;
 #endif
 }
+
+#if AERIS_CLOUD_ENABLED
+// Runs apart from loop() so a slow upload never stalls CSI capture or USB output.
+void cloudTask(void *) {
+  static CsiItem batch[CLOUD_BATCH_SIZE];
+  for (;;) {
+    size_t count = 0;
+    if (xQueueReceive(cloudQueue, &batch[count], portMAX_DELAY) != pdTRUE) continue;
+    ++count;
+    const uint32_t started = millis();
+    while (count < CLOUD_BATCH_SIZE && millis() - started < 500)
+      if (xQueueReceive(cloudQueue, &batch[count], pdMS_TO_TICKS(20)) == pdTRUE) ++count;
+    if (!uploadCsiBatch(batch, count)) {
+      Serial.println("# CLOUD_FAIL upload failed; retrying");
+      vTaskDelay(pdMS_TO_TICKS(2000));
+      xQueueReset(cloudQueue); // drop stale frames
+    }
+  }
+}
+#endif
 
 void stopPing() {
   if (!pingHandle) return;
@@ -276,6 +300,10 @@ void setup() {
   Serial.setTimeout(20);
   delay(300);
   csiQueue = xQueueCreate(64, sizeof(CsiItem));
+#if AERIS_CLOUD_ENABLED
+  cloudQueue = xQueueCreate(100, sizeof(CsiItem));
+  xTaskCreatePinnedToCore(cloudTask, "cloud", 12288, nullptr, 1, nullptr, 0);
+#endif
   WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);
@@ -291,32 +319,15 @@ void setup() {
 
 void loop() {
   readCommands();
-  static CsiItem cloudBatch[CLOUD_BATCH_SIZE];
-  static size_t cloudBatchCount = 0;
-  static uint32_t cloudBatchStarted = 0;
   CsiItem item;
   while (xQueueReceive(csiQueue, &item, 0) == pdTRUE) {
     printCsi(item);
 #if AERIS_CLOUD_ENABLED
-    if (wifiJoined && cloudBatchCount < CLOUD_BATCH_SIZE) {
-      if (!cloudBatchCount) cloudBatchStarted = millis();
-      cloudBatch[cloudBatchCount++] = item;
-    }
+    if (wifiJoined) xQueueSend(cloudQueue, &item, 0);
 #endif
   }
-#if AERIS_CLOUD_ENABLED
-  if (cloudBatchCount && (cloudBatchCount == CLOUD_BATCH_SIZE ||
-      (uint32_t)(millis() - cloudBatchStarted) >= 500) &&
-      (int32_t)(millis() - nextCloudAttempt) >= 0) {
-    const bool uploaded = uploadCsiBatch(cloudBatch, cloudBatchCount);
-    cloudBatchCount = 0;
-    nextCloudAttempt = millis() + (uploaded ? 0 : 2000);
-    if (!uploaded) Serial.println("# CLOUD_FAIL upload failed; retrying");
-  }
-#endif
   if (wifiJoined && WiFi.status() != WL_CONNECTED) {
     wifiJoined = false;
-    cloudBatchCount = 0;
     esp_wifi_set_csi(false);
     stopPing();
     Serial.println("# Aeris: Wi-Fi disconnected; retrying saved network");
