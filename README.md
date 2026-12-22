@@ -31,6 +31,13 @@ The current model supports five labels: **Quiet, Walking, Clapping, Squatting, a
 
 > **Important:** The public Simulation page is an illustrative preview with saved model results. Its animation is not a live measurement of the visitor. Recordings, model training, and private USB sensing are available through the local host.
 
+## Screenshots
+
+| Landing | Simulation |
+| --- | --- |
+| ![Landing page](docs/screenshots/landing.jpg) | ![Simulation page](docs/screenshots/simulation.jpg) |
+| ![How it works, first step](docs/screenshots/how-it-works.jpg) | ![Movement signal cards](docs/screenshots/movements.jpg) |
+
 ## Architecture
 
 ```mermaid

@@ -291,7 +291,9 @@ header{gap:11px}header .lg{width:38px;height:38px;object-fit:contain;border-radi
  <button id="pre" aria-label="Setup checklist" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5V3h6v1.5M9 13l2.2 2.2L15.5 11"/></svg></button>
  <button id="pw" aria-label="Power on or off" aria-pressed="false" disabled><svg viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></button>
  <button id="inf" aria-label="Movement model details" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2.2"/><path d="M6.8 7l3.6 3.9M6.8 17l3.6-3.9M14 12h2.8"/></svg></button>
- <button id="th" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" id="thi"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+ <button id="evalOpen" aria-label="Open model evaluation" title="Evaluation" onclick="location.assign('/neural-view.html?view=eval&from=real')"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15v-3m4 3V7m4 8V9m4 6V5"/></svg></button>
+<button id="netOpen" aria-label="Open neural network" title="Neural network" onclick="location.assign('/neural-view.html?view=net&from=real')"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></button>
+<button id="th" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" id="thi"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
 </nav>
 <div id="overlay" hidden aria-hidden="true"></div>
 <div class="sheet" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdlTitle"><div class="sh"><div><b id="mdlTitle">Movement model</b><span class="tag">Real CSI · 5-class pilot</span></div><button id="mx" class="close-panel" aria-label="Close movement model"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="tabs" id="tabs"><button data-t="o" aria-pressed="true">Overview</button><button data-t="c" aria-pressed="false">Movement types</button><button data-t="r" aria-pressed="false">Results</button></div><div id="mb"></div></div>
@@ -647,7 +649,7 @@ function scheduleHostedSerialFlush(delay=250){if(browserSerialFlushTimer||browse
 async function flushHostedSerialFrames(){
  if(browserSerialFlushInFlight||!browserSerialFrames.length||browserSerialCloudUpload||!browserSerialPort)return;
  if(browserSerialFlushTimer){clearTimeout(browserSerialFlushTimer);browserSerialFlushTimer=null}
- browserSerialFlushInFlight=true;const frames=browserSerialFrames.splice(0,40);
+ browserSerialFlushInFlight=true;const frames=browserSerialFrames.splice(0,100);
  try{await api('/api/usb/ingest',{frames},8000);showSetupError('')}
  catch(error){browserSerialFrames.unshift(...frames);if(browserSerialFrames.length>400){const dropped=browserSerialFrames.length-400;browserSerialFrames.splice(0,dropped);showSetupError(`Aeris upload is unavailable; ${dropped} buffered CSI frames were discarded. Check your internet connection.`)}else showSetupError(`USB is connected, but Aeris could not receive CSI: ${error.message}`)}
  finally{browserSerialFlushInFlight=false;scheduleHostedSerialFlush(browserSerialFrames.length>=40?0:500)}

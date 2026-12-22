@@ -1,35 +1,87 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aeris: movement read from Wi-Fi</title><meta name="description" content="A camera-free research prototype that reads movement from Wi-Fi signals."><link rel="icon" href="/favicon.svg">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<style>*{box-sizing:border-box}:root{color-scheme:light;--bg:#fbf8fa;--ink:#1c151b;--mute:#7b6b76;--card:#fff;--line:#eadfe6;--pink:#c91f7f}
-:root[data-theme=plum]{color-scheme:dark;--bg:#151118;--ink:#f5eef3;--mute:#b4a5b0;--card:#201a23;--line:#342b37;--pink:#f055aa}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Outfit,system-ui,sans-serif;text-align:center}
-a{color:inherit;text-decoration:none}svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-header,main,footer{max-width:880px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center}
-.brand{display:flex;gap:10px;align-items:center;font-weight:600}.brand img{width:32px}nav{display:flex;gap:8px}
-button,.btn{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 18px;display:inline-flex;gap:9px;align-items:center;cursor:pointer}
-button:hover,.btn:hover{border-color:var(--pink)}:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
-.main{background:var(--pink);border-color:var(--pink);color:var(--bg)}
-h1{font-size:clamp(36px,7vw,66px);font-weight:500;letter-spacing:-.04em;line-height:1.05;margin:36px 0 12px}p{color:var(--mute);margin:8px auto;max-width:46ch}
-.row{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:22px 0}
-.tile{flex-direction:column;border-radius:20px;width:104px;padding:14px 6px;font-size:13px}.tile svg{width:30px;height:30px}
-.tile[aria-selected=true],.tile[aria-pressed=true]{color:var(--pink);border-color:var(--pink)}
-footer{color:var(--mute);font-size:14px;display:flex;justify-content:center;gap:20px;flex-wrap:wrap}.wave{display:flex;align-items:center;gap:14px;color:var(--mute);margin-top:30px}canvas{flex:1;min-width:0;height:150px}</style></head><body>
-<header><a class="brand" href="/"><img src="/favicon.svg" alt="">Aeris</a><nav><a class="btn" href="/how-it-works">How it works</a><button id="theme" aria-label="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/></svg></button></nav></header>
-<main><h1>Movement, read from Wi-Fi.</h1><p>No camera. No microphone. Pick a movement to see the idea.</p>
-<div class="wave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a14 14 0 0118 0M6 13a9 9 0 0112 0M9.5 16.5a4 4 0 015 0"/><circle cx="12" cy="20" r="1"/></svg><canvas id="c" role="img" aria-label="Illustrative signal trace"></canvas><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></div>
-<div class="row"><button class="tile" aria-pressed="false" data-m="Quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg>Quiet</button><button class="tile" aria-pressed="true" data-m="Walking"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M12 8l-2 6 4 3 1 5M10 14l-3 7M12 8l3 4 3 1M12 8l-4 2-1 3"/></svg>Walking</button><button class="tile" aria-pressed="false" data-m="Clapping"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21l-3-5 2-2 2 2V7l3 3 3-3v9l2-2 2 2-3 5M12 2v3M7 3l1 2M17 3l-1 2"/></svg>Clapping</button><button class="tile" aria-pressed="false" data-m="Squatting"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="5" r="2"/><path d="M10 9l-2 6h8v6M8 15l-2 6M10 11h8"/></svg>Squatting</button><button class="tile" aria-pressed="false" data-m="Jumping"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M12 8v6l-4 4M12 14l4 4M5 5l7 5 7-5M7 22h10"/></svg>Jumping</button></div><p><small>Illustration only, not a live reading.</small></p>
-<div class="row"><a class="btn main" href="/simulation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Try the simulation</a><a class="btn" href="/real"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>Connect an ESP32</a></div></main>
-<footer><a href="/simulation">Simulation</a><a href="/real">Live sensing</a><a href="https://github.com/i-anasop/aeris">GitHub</a><span>Research prototype, not for safety use</span></footer>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6fa">
+<title>Aeris — Wi-Fi Sensing</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--page:#fbf6fa;--ink:#1c151b;--muted:#82727e;--accent:#dc2991;--line:rgba(76,38,64,.13);--surface:rgba(255,255,255,.84);--nav:#151116;--dot:rgba(91,44,74,.1);--dots-mask:linear-gradient(180deg,#000 0%,#000b 58%,transparent 100%);--cta-primary:#dc2991;--cta-primary-hover:#cc1981;--cta-secondary:#fff9fc;--cta-secondary-border:rgba(220,41,145,.28);--shadow:0 18px 48px rgba(70,35,59,.11)}
+:root[data-theme=latte]{color-scheme:light;--page:#fbf6fa;--ink:#1c151b;--muted:#82727e;--accent:#dc2991;--line:rgba(76,38,64,.13);--surface:rgba(255,255,255,.84);--dot:rgba(91,44,74,.1);--dots-mask:linear-gradient(180deg,#000 0%,#000b 58%,transparent 100%);--cta-primary:#dc2991;--cta-primary-hover:#cc1981;--cta-secondary:#fff9fc;--cta-secondary-border:rgba(220,41,145,.28);--shadow:0 18px 48px rgba(70,35,59,.11)}
+:root[data-theme=plum]{color-scheme:dark;--page:#141116;--ink:#f4edf2;--muted:#b3a5b0;--accent:#dc2991;--line:rgba(246,227,240,.18);--surface:rgba(31,25,32,.94);--nav:#17121a;--dot:rgba(255,255,255,.12);--dots-mask:linear-gradient(180deg,#000 0%,#000b 58%,transparent 100%);--cta-primary:#dc2991;--cta-primary-hover:#ec39a1;--cta-secondary:#302436;--cta-secondary-border:rgba(220,41,145,.45);--shadow:0 20px 60px #0007}
+html,body{height:100%;margin:0;overflow:hidden;scrollbar-width:none}
+body{min-height:100vh;overflow-x:hidden;background:var(--page);color:var(--ink);font:15px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+body::-webkit-scrollbar{display:none}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle,var(--dot) 1px,transparent 1.35px);background-size:12px 12px;mask-image:var(--dots-mask)}
+.signal-backdrop{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;mask-image:var(--dots-mask);-webkit-mask-image:var(--dots-mask)}
+.wrap{position:relative;z-index:1;height:100svh;min-height:0;display:flex;flex-direction:column;padding:14px clamp(16px,4vw,50px) 16px}
+.top-nav{width:min(780px,100%);height:58px;flex:0 0 auto;margin:0 auto;padding:7px 9px 7px 14px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,.08);border-radius:999px;background:var(--nav);color:#f7faf8;box-shadow:0 10px 32px rgba(70,35,59,.2)}
+.nav-brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
+.nav-brand img{width:36px;height:36px;border-radius:10px;filter:drop-shadow(0 3px 8px rgba(220,41,145,.24))}
+.nav-brand span{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.nav-actions{display:flex;align-items:center;gap:9px}
+.nav-link{width:145px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:999px;background:#fff;color:#1c151b;font-size:15px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px #0002;transition:background .18s,color .18s}
+.nav-link:hover{background:#f8e6f0;color:#1c151b}
+.nav-link svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle{width:40px;height:40px;margin:0;display:grid;place-items:center;border:1px solid #ffffff1c;border-radius:50%;background:#ffffff0b;color:#f7faf8;box-shadow:none;cursor:pointer;transition:background .18s,transform .18s}
+.theme-toggle:hover{transform:rotate(-8deg);border-color:#ffffff30;background:#ffffff16}
+.theme-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{width:min(1080px,100%);min-height:0;flex:1 1 auto;margin:0 auto;display:grid;place-items:center;padding:25px 0;text-align:center}
+.hero{position:relative;isolation:isolate;width:100%;padding:20px 8px 16px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.22em;text-transform:uppercase}
+.eyebrow i,.privacy i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 38%,transparent)}
+h1{max-width:1000px;margin:19px auto 14px;color:var(--ink);font-size:clamp(43px,7vw,82px);font-weight:680;line-height:.98;letter-spacing:-.075em;text-wrap:balance}
+.highlight{color:var(--accent);white-space:nowrap}
+.lead{max-width:570px;margin:0 auto;color:var(--muted);font-size:clamp(15px,1.5vw,17px);line-height:1.75}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:13px;margin:36px auto 0}
+.cta{min-height:60px;min-width:242px;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;gap:11px;border:1px solid transparent;border-radius:999px;font-size:15px;font-weight:700;text-decoration:none;transition:transform .18s,background .18s,border-color .18s,box-shadow .18s}
+.cta:hover{transform:translateY(-2px)}
+.cta:focus-visible,.nav-link:focus-visible,.theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.cta svg{width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cta .cta-arrow{width:15px;height:15px;margin-left:4px;transition:transform .18s}
+.cta:hover .cta-arrow{transform:translateX(3px)}
+.cta.primary{background:var(--cta-primary);color:#fff8fc;box-shadow:0 10px 24px rgba(70,35,59,.16)}
+.cta.primary:hover{background:var(--cta-primary-hover);box-shadow:0 14px 30px rgba(70,35,59,.2)}
+.cta.secondary{border-color:var(--cta-secondary-border);background:var(--cta-secondary);color:var(--ink);box-shadow:0 7px 20px rgba(70,35,59,.06);backdrop-filter:blur(12px)}
+.cta.secondary:hover{border-color:color-mix(in srgb,var(--accent) 38%,var(--line));background:var(--surface)}
+.privacy{display:inline-flex;align-items:center;gap:8px;margin:32px 0 0;color:var(--muted);font-size:11px}
+.privacy i{width:6px;height:6px;flex-basis:6px}
+.privacy span{color:color-mix(in srgb,var(--muted) 55%,transparent)}
+@media(max-width:640px){.wrap{padding:10px 14px 12px}.top-nav{height:54px;padding:6px 7px 6px 11px}.nav-brand img{width:32px;height:32px}.nav-actions{gap:4px}.nav-link{width:133px;padding:8px 11px;font-size:14px}.theme-toggle{width:38px;height:38px}main{padding:20px 0}.hero{padding:14px 0}.eyebrow{font-size:9px;letter-spacing:.17em}h1{margin:16px auto 13px;font-size:clamp(42px,11vw,60px);letter-spacing:-.07em}.lead{max-width:400px;padding:0 7px;font-size:14px;line-height:1.7}.actions{width:min(380px,100%);flex-direction:column;gap:10px;margin-top:28px}.cta{width:100%;min-height:58px;font-size:15px}.privacy{margin-top:27px;font-size:10px}}
+@media(max-height:700px){.wrap{padding-top:9px;padding-bottom:10px}.top-nav{height:52px}.hero{padding:8px}h1{margin:12px auto;font-size:clamp(40px,6.2vw,68px)}.actions{margin-top:24px}.privacy{margin-top:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas class="signal-backdrop" id="signalBackdrop" aria-hidden="true"></canvas>
+<div class="wrap">
+ <nav class="top-nav" aria-label="Main navigation">
+  <a class="nav-brand" href="/" aria-label="Aeris home"><img src="/favicon.svg" alt=""><span>Aeris</span></a>
+  <div class="nav-actions"><a class="nav-link" href="/how-it-works">How it works<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch theme"><svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true"></svg></button></div>
+ </nav>
+ <main id="overview">
+  <section class="hero">
+   <div class="eyebrow"><i></i> Wi-Fi movement sensing</div>
+   <h1>See movement<br>in the <span class="highlight">Wi-Fi signal.</span></h1>
+   <p class="lead">Explore recorded CSI with real neural networks, or sense live with your ESP32.</p>
+   <div class="actions" id="modes">
+    <a class="cta primary" href="/simulation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="12" r="2"/><circle cx="11" cy="6" r="2"/><circle cx="11" cy="18" r="2"/><circle cx="20" cy="12" r="2"/><path d="m6 11 3-4m0 10-3-4m7-7 5 5m-5 5 5-5"/></svg><span>Start simulation</span><svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <a class="cta secondary" href="/real"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="9" height="14" rx="2"/><path d="M6 8h3m-3 3h3m-3 3h3M16 8a4 4 0 0 1 0 8m2-11a8 8 0 0 1 0 14"/></svg><span>Use real-time sensing</span><svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+   </div>
+   <p class="privacy"><i></i> Runs locally <span>·</span> No camera or audio</p>
+  </section>
+ </main>
+</div>
 <script>
-const root=document.documentElement,theme=v=>root.dataset.theme=v;
-try{theme(localStorage.getItem('aeris.heat')||'latte')}catch{}
-document.getElementById('theme').onclick=()=>{const v=root.dataset.theme==='plum'?'latte':'plum';theme(v);try{localStorage.setItem('aeris.heat',v)}catch{}};
-let m='Walking',t=0;const c=document.getElementById('c'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const f={Quiet:u=>.04*Math.sin(u*9),Walking:u=>.6*Math.sin(u*3),Clapping:u=>Math.pow(Math.max(0,Math.sin(u*2.5)),12)*Math.sin(u*20),Squatting:u=>.7*Math.sin(u),Jumping:u=>-Math.pow(Math.max(0,Math.sin(u*2)),4)+.15*Math.sin(u*11)};
-function draw(){const w=c.width=c.clientWidth*2,h=c.height=c.clientHeight*2;x.strokeStyle=getComputedStyle(root).getPropertyValue('--pink');x.lineWidth=3;
-for(let k=0;k<5;k++){x.globalAlpha=1-k*.2;x.beginPath();for(let i=0;i<=w;i+=4){const u=i/w*14+t+k*.25;x.lineTo(i,h/2+f[m](u)*h*.38*Math.sin(Math.PI*i/w)+(k-2)*7)}x.stroke()}
-if(!still){t+=.03;requestAnimationFrame(draw)}}
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;document.querySelectorAll('[data-m]').forEach(o=>o.setAttribute('aria-pressed',o===b));if(still)draw()});draw();
-</script></body></html>
+const themeStore={get(){try{return localStorage.getItem('aeris.heat')}catch{return null}},set(value){try{localStorage.setItem('aeris.heat',value)}catch{}}};
+const signalCanvas=document.querySelector('#signalBackdrop'),signalContext=signalCanvas.getContext('2d'),reduceSignalMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const smoothstep=(a,b,value)=>{const t=Math.max(0,Math.min(1,(value-a)/(b-a)));return t*t*(3-2*t)};
+const gaussian=(value,center,width)=>Math.exp(-(((value-center)/width)**2));
+function drawSignalBackdrop(now=0){const dpr=Math.min(devicePixelRatio||1,2),width=innerWidth,height=innerHeight;if(signalCanvas.width!==Math.round(width*dpr)||signalCanvas.height!==Math.round(height*dpr)){signalCanvas.width=Math.round(width*dpr);signalCanvas.height=Math.round(height*dpr)}signalContext.setTransform(dpr,0,0,dpr,0,0);signalContext.clearRect(0,0,width,height);const spacing=18,time=reduceSignalMotion?0:now*.00035,accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#dc2991',personX=width*(.23+.025*Math.sin(time*.42));for(let y=spacing/2;y<height;y+=spacing){const fade=1-smoothstep(.34,.98,y/height);if(fade<=.01)continue;for(let x=spacing/2;x<width;x+=spacing){const nx=x/width,head=gaussian(x,personX,18)*gaussian(y,height*.34,21),torso=gaussian(x,personX,31)*gaussian(y,height*.49,62),arms=Math.max(gaussian(x,personX-37,25),gaussian(x,personX+37,25))*gaussian(y,height*.49,48),legs=Math.max(gaussian(x,personX-16,16),gaussian(x,personX+16,16))*gaussian(y,height*.68,44),silhouette=Math.min(1,Math.max(head,torso,arms,legs)*1.5),radius=Math.hypot((x-personX)*.72,y-height*.51),ripple=Math.sin(radius*.027-time*1.7),carrier=Math.sin(x*.013-time*1.2+Math.sin(y*.014+time*.45)*.7)+.42*ripple,wavefront=Math.pow(Math.max(0,Math.sin(x*.012-y*.018-time*2.1)),6),displacement=carrier*(2+silhouette*12),focus=.3+.7*Math.min(1,Math.abs(nx-.5)*3);signalContext.globalAlpha=Math.min(.62,fade*focus*(.06+.18*(carrier+1)/2+silhouette*.28+wavefront*.4));signalContext.fillStyle=wavefront>.72?'#ec39a1':accent;signalContext.beginPath();signalContext.arc(x,y+displacement,.85+Math.max(0,carrier)*.24+silhouette*.65+wavefront*.25,0,Math.PI*2);signalContext.fill()}}signalContext.globalAlpha=1;if(!reduceSignalMotion)requestAnimationFrame(drawSignalBackdrop)}
+function setTheme(theme){document.documentElement.dataset.theme=theme;const light=theme==='latte';document.querySelector('#themeIcon').innerHTML=light?'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>';document.querySelector('#themeToggle').setAttribute('aria-label',`Switch to ${light?'dark':'light'} theme`);document.querySelector('meta[name=theme-color]').setAttribute('content',light?'#f5faf7':'#111412');themeStore.set(theme)}
+setTheme(themeStore.get()||'latte');drawSignalBackdrop(performance.now());window.addEventListener('resize',()=>{if(reduceSignalMotion)drawSignalBackdrop(0)});document.querySelector('#themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='plum'?'latte':'plum'));
+</script>
+</body>
+</html>

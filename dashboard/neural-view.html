@@ -40,7 +40,7 @@ const selectedTheme=(params.get('theme')||storedTheme)==='latte'?'light':'dark';
 let animationActive=true,animationLoopScheduled=false,appWindow=null;
 if(embedded)document.documentElement.classList.add('embedded');
 document.documentElement.dataset.theme=selectedTheme;
-function closeView(){if(embedded)parent.postMessage({type:'aeris-neural-view-close'},location.origin);else location.assign('/simulation')}
+function closeView(){if(embedded)parent.postMessage({type:'aeris-neural-view-close'},location.origin);else location.assign(new URLSearchParams(location.search).get('from')==='real'?'/real':'/simulation')}
 function announceReady(){frame.classList.add('ready');if(embedded)parent.postMessage({type:'aeris-neural-view-ready',view,request},location.origin)}
 window.addEventListener('message',event=>{
  if(!embedded||event.source!==parent||event.origin!==location.origin||String(event.data?.request)!==String(request))return;
