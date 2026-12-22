@@ -124,7 +124,7 @@ Uniform random guessing would average about 20%.
 
 ## Public dataset
 
-To go beyond our own recordings, we have collected a public ESP32 dataset for future pretraining: the [Environment 1 subset](https://github.com/i-anasop/dataset) (1,600 trials, 10 activities, 8 volunteers) of the dataset by Zhe Yu Lim and Lee-Yeng Ong, [Mendeley Data](https://doi.org/10.17632/x4x5xttvwt.1), licensed CC BY 4.0.
+To go beyond our own recordings, we plan to pretrain on a public ESP32 dataset recorded by other researchers. We use the [Environment 1 subset](https://github.com/i-anasop/dataset) (1,600 trials, 10 activities, 8 volunteers) of the dataset by Zhe Yu Lim and Lee-Yeng Ong. Source: [Mendeley Data](https://doi.org/10.17632/x4x5xttvwt.1), licensed CC BY 4.0.
 
 It is **not used** by the deployed model or in the results above.
 
