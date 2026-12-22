@@ -10,6 +10,13 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/i-anasop/aeris/actions/workflows/ci.yml"><img src="https://github.com/i-anasop/aeris/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/PyTorch-1D--CNN-ee4c2c" alt="PyTorch 1D-CNN">
+  <img src="https://img.shields.io/badge/hardware-ESP32-333333" alt="ESP32">
+</p>
+
+<p align="center">
   <a href="https://getaeris.vercel.app">Live demo</a> ·
   <a href="https://getaeris.vercel.app/how-it-works">How it works</a>
 </p>
@@ -23,6 +30,30 @@ Aeris explores whether changes in a 2.4 GHz Wi-Fi signal can reveal broad moveme
 The current model supports five labels: **Quiet, Walking, Clapping, Squatting, and Jumping**. Aeris is an experimental prototype, not a production activity-monitoring or safety system.
 
 > **Important:** The public Simulation page is an illustrative preview with saved model results. Its animation is not a live measurement of the visitor. Recordings, model training, and private USB sensing are available through the local host.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  R[2.4 GHz router] <-->|ping traffic| E[ESP32<br>CSI capture]
+  E -->|USB serial| H[Python host]
+  H --> P[Select 53 bins<br>Hampel filter<br>3 s windows]
+  P --> N[1D-CNN]
+  N --> D[Browser dashboard]
+```
+
+This is the local pipeline. The public deployment serves the dashboard from Vercel and runs the Python service on Render.
+
+## Pilot results
+
+| Metric (held-out takes) | Value |
+| --- | --- |
+| Window accuracy | 60.7% |
+| Macro-F1 | 60.5% |
+| Test set | 6 whole takes, 112 overlapping windows |
+| Data | 31 takes, 1 participant, 1 room |
+
+Uniform random guessing across five classes would average about 20%. These are preliminary results and do not show that the model works for other people or rooms. See [Deployed CNN and evaluation](#deployed-cnn-and-evaluation).
 
 ## Features
 
@@ -161,65 +192,7 @@ pio run -d firmware
 
 ## Troubleshooting
 
-### Local server
-
-- `python live.py` listens on port 8000 by default; open `http://localhost:8000` after starting it from `host/`.
-
-- If port 8000 is already in use, start the host with `python live.py --http 8001` and open `http://localhost:8001`.
-
-- Use `python live.py --demo` to check the dashboard without an ESP32; it generates synthetic signal data and is not a real CSI or model evaluation.
-
-- Run `live.py` and the `python -m aeris.train` command from `host/`; the package and default data paths assume that working directory.
-
-- The local HTTP server binds to all network interfaces. Keep port 8000 on a trusted network, use your firewall, and do not port-forward it to the public internet.
-
-- For local inference, `python live.py --model <path>` selects a model file; without `--model`, the host uses the first available model in `host/models/`.
-
-### USB and browser
-
-- Replace `COM5` in collection commands with the ESP32 port shown on your computer; `COM5` is only an example.
-
-- The hosted USB flow needs a Web Serial-capable browser such as current Chrome or Edge and a secure page context; use the HTTPS site or `localhost`.
-
-- If Aeris cannot open the board, close Arduino Serial Monitor, PlatformIO Monitor, and other apps using that port, then reconnect from the dashboard.
-
-- A charge-only cable cannot carry serial CSI data; use a USB data cable and reconnect the board before selecting its port.
-
-- If local port scanning reports that pyserial is missing, activate the project virtual environment, run `python -m pip install -r host/requirements.txt`, and restart the host.
-
-- If the serial port opens but Aeris never receives the ready message, flash the repository firmware to the board and restart it before retrying.
-
-### Wi-Fi and calibration
-
-- The ESP32 scans and joins 2.4 GHz Wi-Fi only; a 5 GHz-only access point will not appear as a usable network.
-
-- For local sensing, connect the computer running Aeris and the ESP32 to the same router or access point.
-
-- The ESP32 serial command format does not support commas in the Wi-Fi network name; network names and passwords must also contain no line breaks.
-
-- SSID names may be up to 32 UTF-8 bytes. Passwords may be blank for open networks, 8-63 bytes, or a 64-digit hexadecimal key.
-
-- A scan waits up to 15 seconds. If it times out, confirm the access point is on 2.4 GHz; if repeated scans fail, restart the ESP32 and flash the current firmware.
-
-- Room learning collects a quiet baseline for about 20 seconds and times out after 45 seconds; keep the room empty and avoid movement during the measurement.
-
-### Recording and training
-
-- The collectors refuse to record without `--consent`; obtain the participant's informed agreement before starting any take.
-
-- Takes shorter than 10 seconds are discarded. Use at least 10 seconds per recording; the guided pilot defaults to 30 seconds.
-
-- The small-data training split requires at least three separate source recordings for every selected class; multiple windows from one take do not replace separate takes.
-
-- The default pilot records 3 takes for each of 5 labels at 30 seconds per take: 7 minutes 30 seconds of recording, plus prompts and setup.
-
-- Each CSV filename follows `<participant>_<room>_<label>_<take>.csv`; use anonymous, consistent participant and room IDs rather than real names.
-
-- The collector writes participant CSVs under the repository `data/` directory. Those recordings are intentionally excluded from Git; back up consented data separately if needed.
-
-### Model and deployment
-
-- The Lab training API saves its checkpoint under `host/models/`; restart the local host after training so inference loads the new checkpoint.
+See the [troubleshooting guide](docs/TROUBLESHOOTING.md) for server, USB, Wi-Fi, calibration, recording and model problems.
 
 ## Public deployment
 
