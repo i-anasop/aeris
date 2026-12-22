@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://getaeris.vercel.app">Live demo</a> ·
-  <a href="https://getaeris.vercel.app/how-it-works">How it works</a> ·
+  <a href="https://getaeris.vercel.app/how-it-works">How it works</a>
 </p>
 
 ---
@@ -99,6 +99,8 @@ python live.py
 
 Open [http://localhost:8000](http://localhost:8000) in a browser. Use the dashboard setup checklist to connect the board and configure its Wi-Fi.
 
+> **Clean-clone note:** Participant recordings and trained model checkpoints are local-only and are not included in Git. Without a local checkpoint, the host can display incoming signal data but cannot make trained movement predictions. Collect consented data and train a model using the local workflow below before relying on local classification. The public demo uses a separately configured checkpoint.
+
 ## Collect data and train locally
 
 The repository does not include participant recordings. To collect the starter dataset, connect an ESP32 and run the guided collector from `host/`:
@@ -142,6 +144,20 @@ Invoke-RestMethod -Uri http://localhost:8000/api/lab/train -Method Post -Content
 ```
 
 The training API saves the resulting shared checkpoint under `host/models/`; restart the host to load that checkpoint for inference. The public demo's reported score above is for its deployed checkpoint, not a result from a newly run local experiment.
+
+## Verify the project
+
+Run the Python unit tests from the `host/` directory:
+
+```shell
+python -m unittest discover -s tests -v
+```
+
+Build the ESP32 firmware from the repository root (with PlatformIO installed):
+
+```shell
+pio run -d firmware
+```
 
 ## Troubleshooting
 
