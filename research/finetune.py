@@ -59,6 +59,12 @@ def score(truth, guess, whole):
     return dict(window=float((truth == guess).mean()), macro_f1=float(np.mean(f1)), take=float(np.mean(whole)),
                 windows=len(truth), takes=len(whole))
 
+def per_class(truth, guess):
+    truth, guess = np.array(truth), np.array(guess)
+    return [dict(name=n, precision=float(((truth == c) & (guess == c)).sum() / max((guess == c).sum(), 1)),
+                 recall=float(((truth == c) & (guess == c)).sum() / max((truth == c).sum(), 1)))
+            for c, n in enumerate(LABELS)]
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--public", required=True); ap.add_argument("--mine", required=True)
@@ -87,6 +93,7 @@ def main():
                 fit(model, X, y, np.flatnonzero(np.isin(take, train_takes)), None, 12, rate)
                 t, g, w = evaluate(model, X, y, take, test_takes); truth += t; guess += g; whole += w
             results[f"{name}:{method}"] = score(truth, guess, whole)
+            results[f"{name}:{method}"]["per_class"] = per_class(truth, guess)
             print(name, method, results[f"{name}:{method}"], flush=True)
     print("public_only", results["public_only"])
     json.dump(results, open(os.path.join(HERE, "finetune_results.json"), "w"), indent=1)
@@ -94,7 +101,7 @@ def main():
     torch.manual_seed(0); np.random.seed(0)
     final = fit(Net(), X, y, np.arange(len(y)), None, 12, 3e-3)
     held = results["across_sessions:mine_only"]
-    meta = dict(model="cnn1d", input_version=2, classes=list(STARTER_CLASSES), accuracy=held["window"], macro_f1=held["macro_f1"],
+    meta = dict(model="cnn1d", input_version=2, classes=list(STARTER_CLASSES), accuracy=held["window"], macro_f1=held["macro_f1"], per_class=held["per_class"],
                 evaluated_takes=held["takes"], evaluated_windows=held["windows"], final_epochs=12,
                 history=[], trained_on_synthetic_only=False,
                 evaluation="trained on one recording session, tested on the other; one person, one room")

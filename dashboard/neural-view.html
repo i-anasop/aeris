@@ -131,6 +131,10 @@ function updateEvaluation(app,info){
  });
  doc.querySelector('#evalbox .eyebrow').textContent='EVALUATION · HELD-OUT CSI';
  if(!info.history?.length)doc.getElementById('ac').closest('.card').style.display='none';
+ if(info.per_class&&!doc.getElementById('aePer')){const c=doc.createElement('div');c.className='card';c.id='aePer';c.style.cssText='grid-column:1/-1';
+ const bar=(v,k)=>`<span style="display:flex;align-items:center;gap:8px"><i style="flex:1;height:8px;border-radius:8px;background:rgba(128,128,128,.18);overflow:hidden"><b style="display:block;height:100%;width:${v*100}%;background:${k}"></b></i><b style="width:36px;font:700 12px system-ui">${Math.round(v*100)}%</b></span>`;
+ c.innerHTML='<div style="display:grid;grid-template-columns:90px 1fr 1fr;gap:12px 20px;align-items:center;font:600 13px system-ui"><small style="opacity:.6">MOVEMENT</small><small style="opacity:.6">PRECISION</small><small style="opacity:.6">RECALL</small>'+info.per_class.map(r=>`<span>${r.name}</span>${bar(r.precision,'#8b5cf6')}${bar(r.recall,'#ec4899')}`).join('')+'</div>';
+ const ref=doc.getElementById('ac').closest('.card');ref.parentNode.insertBefore(c,ref)}
  doc.querySelector('#evalbox .foot').textContent='Measured on held-out recordings. This visualization does not predict live visitors.';
  const accuracyChart=doc.getElementById('ac');
  accuracyChart.closest('.card').querySelector('.ct').textContent='TRAINING & VALIDATION ACCURACY BY EPOCH';
