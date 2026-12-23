@@ -1,0 +1,37 @@
+{
+ "public_only": {
+  "window": 0.25375170532060026,
+  "macro_f1": 0.22380199224299427,
+  "take": 0.25806451612903225,
+  "windows": 733,
+  "takes": 31
+ },
+ "five_fold:mine_only": {
+  "window": 0.7025920873124147,
+  "macro_f1": 0.6968064858243015,
+  "take": 0.6451612903225806,
+  "windows": 733,
+  "takes": 31
+ },
+ "five_fold:pretrained_then_mine": {
+  "window": 0.6575716234652115,
+  "macro_f1": 0.6564041271785414,
+  "take": 0.6451612903225806,
+  "windows": 733,
+  "takes": 31
+ },
+ "across_sessions:mine_only": {
+  "window": 0.5375170532060027,
+  "macro_f1": 0.49191077398023547,
+  "take": 0.5483870967741935,
+  "windows": 733,
+  "takes": 31
+ },
+ "across_sessions:pretrained_then_mine": {
+  "window": 0.3956343792633015,
+  "macro_f1": 0.32646438793428045,
+  "take": 0.41935483870967744,
+  "windows": 733,
+  "takes": 31
+ }
+}

@@ -2,7 +2,7 @@
     python research/train_public.py --data ../dataset
 Protocols: same people (random trial split), new people (7 and 8 held out), new room
 (Environment 3 held out), and new people after adapting with a few of their own trials."""
-import argparse, copy, glob, json, os, re, sys
+import argparse, copy, csv, glob, json, os, re, sys
 import numpy as np, torch, torch.nn as nn
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "host"))
 from aeris.preprocess import hampel

@@ -426,6 +426,20 @@ class DemoEsp:
 
 
 # ---------------------------------------------------------------- model
+# The v2 model reads about 6 s of the 52 signal-carrying subcarriers at 33 Hz and needs no room calibration.
+V2_BINS = list(range(1, 27)) + list(range(38, 64))
+V2_FRAMES = 576                                   # 192 readings, every third frame of a 100 Hz stream
+V2_PATH = os.path.join(HERE, "pretrained", "aeris_v2.pt")
+
+
+def v2_input(frames):
+    """frames: [576, 52] raw amplitudes -> [1, 192, 52], normalised like research/finetune.py."""
+    x = hampel(np.asarray(frames, np.float32)[::3]).astype(np.float32)
+    x = x / (x.mean(1, keepdims=True) + 1e-6)
+    x = x - x.mean(0, keepdims=True)
+    return (x / (x.std(0, keepdims=True).mean() + 1e-6))[None].astype(np.float32)
+
+
 class Classifier:
     def __init__(s, meta_path):
         s.checkpoint_path = None
@@ -463,7 +477,8 @@ class Classifier:
         else:
             metadata = s.meta
             state_dict = checkpoint
-        model = s.make(s.name, len(USE), len(metadata["classes"]))
+        v2 = s.name == "cnn1d_v2"
+        model = s.make("cnn1d" if v2 else s.name, len(V2_BINS) if v2 else len(USE), len(metadata["classes"]))
         model.load_state_dict(state_dict)
         model.eval()
         s.net, s.meta = model, metadata
@@ -472,6 +487,9 @@ class Classifier:
     def proba(s, w):                                             # w: [WIN,53], already divided by the room noise floor
         if s.name == "ensemble":
             return vote_probabilities([component.proba(w) for component in s.components])
+        if s.name == "cnn1d_v2":                               # w: [576,52] raw amplitudes
+            with s.torch.no_grad():
+                return s.torch.softmax(s.net(s.torch.from_numpy(v2_input(w))), 1)[0].numpy()
         w = w[None]
         if s.name == "mlp":
             h = (features(w) - s.z["mu"]) / s.z["sd"]
@@ -488,6 +506,7 @@ class Classifier:
 def pipeline(clf, room):
     buf, base, probs, last, n, cal, calibration_start = [], None, [], ("Quiet", 0.0), 0, [], 0.0
     labels = clf.meta["classes"] if clf else CLASSES
+    v2, long_buf = bool(clf) and clf.name == "cnn1d_v2", []
     while True:
         try: amps, truth, captured_at = FQ.get(timeout=.5)
         except queue.Empty:
@@ -496,6 +515,8 @@ def pipeline(clf, room):
                 cal = []; calibration_start = 0.0
             continue
         x = amps[USE]; n += 1; buf = (buf + [x])[-WIN:]
+        if v2: long_buf = (long_buf + [amps[V2_BINS]])[-V2_FRAMES:]
+        ready = v2 or S["calibrated"]                       # older models need the room's noise floor first
         if S["calib_run"]:
             if calibration_start != CALIBRATION_START:
                 cal = []; calibration_start = CALIBRATION_START
@@ -513,9 +534,10 @@ def pipeline(clf, room):
             dev = x - base; row = np.interp(np.linspace(0, len(dev) - 1, 48), np.arange(len(dev)), np.abs(dev) / (6 * nf))
             moving = last[0] != "Quiet" if clf else float(np.std(np.mean(buf[-FS:], 1))) > .5 * nf if len(buf) > FS else False
             publish(dict(row=np.clip(row, 0, 1.15).round(3).tolist(), sig=float(np.clip(dev.mean() / (6 * nf), -1.2, 1.2)),
-                         label=last[0] if clf and S["calibrated"] else None, conf=last[1] if clf and S["calibrated"] else 0.0, moving=bool(moving), untrained=clf is None))
-        if clf and S["calibrated"] and len(buf) == WIN and n % (FS // 2) == 0:
-            p = clf.proba(hampel(np.array(buf)) / nf); probs = (probs + [p])[-SMOOTH:]
+                         label=last[0] if clf and ready and (not v2 or probs) else None, conf=last[1] if clf and ready else 0.0, moving=bool(moving), untrained=clf is None))
+        full = len(long_buf) == V2_FRAMES if v2 else len(buf) == WIN
+        if clf and ready and full and n % (FS // 2) == 0:
+            p = clf.proba(np.array(long_buf) if v2 else hampel(np.array(buf)) / nf); probs = (probs + [p])[-SMOOTH:]
             m = np.mean(probs, 0)
             raw_k, display_k, confidence, _accepted = confidence_decision(m, labels, MIN_CONFIDENCE)
             last = (labels[display_k], confidence)
@@ -814,7 +836,8 @@ def main():
         preferred_path = os.path.join(HERE, "models", "cnn1d.json")
     fallback_cnn_path = os.path.join(HERE, "models", "ensemble_cnn1d.json")
     ensemble_path = os.path.join(HERE, "models", "ensemble.json")
-    mp = configured_model or (preferred_path if os.path.exists(preferred_path)
+    mp = configured_model or (V2_PATH if os.path.exists(V2_PATH)
+                     else preferred_path if os.path.exists(preferred_path)
                      else fallback_cnn_path if os.path.exists(fallback_cnn_path)
                      else ensemble_path if os.path.exists(ensemble_path)
                      else models[0] if models else None)

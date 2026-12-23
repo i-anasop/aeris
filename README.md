@@ -24,7 +24,7 @@ An ESP32 reads how a 2.4 GHz signal changes as a person moves, and a neural netw
 
 Cameras and wearables are the usual ways to recognize movement. Cameras record images, and wearables have to be worn. Aeris asks a narrower question: **can ordinary Wi-Fi tell broad movements apart?**
 
-Wi-Fi reaches a receiver along many paths. A moving body changes those paths, and the change shows up in **Channel State Information (CSI)**, the per-subcarrier description of the radio channel. Aeris captures CSI with an ESP32 and classifies 3-second windows as **Quiet, Walking, Clapping, Squatting or Jumping**.
+Wi-Fi reaches a receiver along many paths. A moving body changes those paths, and the change shows up in **Channel State Information (CSI)**, the per-subcarrier description of the radio channel. Aeris captures CSI with an ESP32 and classifies windows of about 6 seconds as **Quiet, Walking, Clapping, Squatting or Jumping**.
 
 It is a university project for Artificial Neural Networks and Deep Learning, and a small research prototype. It is not a safety, security or medical system.
 
@@ -74,53 +74,48 @@ It is a university project for Artificial Neural Networks and Deep Learning, and
 flowchart LR
   R[2.4 GHz router] <--> E[ESP32<br>CSI capture]
   E -->|USB serial| H[Python host]
-  H --> P[53 subcarriers<br>Hampel filter<br>3 s windows]
+  H --> P[52 subcarriers<br>Hampel filter<br>6 s windows]
   P --> N[1D-CNN]
   N --> D[Browser dashboard]
 ```
 
 1. **Capture.** The ESP32 exchanges packets with the router and reports 64 CSI amplitudes, about 100 times a second.
-2. **Calibrate.** A short quiet-room recording sets the noise floor for that room.
-3. **Clean.** The host keeps 53 useful subcarriers, removes spikes with a Hampel filter and normalizes the signal.
-4. **Window.** The stream is cut into 3-second windows (300 readings) with 50% overlap.
+2. **Calibrate.** A short quiet-room recording sets the scale for the live view.
+3. **Clean.** The host keeps the 52 subcarriers that carry signal, removes spikes with a Hampel filter and normalizes the signal.
+4. **Window.** The stream is read as windows of about 6 seconds, with a new estimate twice a second.
 5. **Classify.** The CNN scores each window against the five labels.
 
 ## The model
 
 | | |
 | --- | --- |
-| **Input** | 3-second window, 53 channels |
+| **Input** | About 6 seconds of 52 subcarriers, sampled at 33 Hz (192 steps) |
+| **Normalisation** | Per window, so no room calibration is needed for prediction |
 | **Network** | Two Conv1D blocks (64 and 128 filters), global average pooling, classifier head |
-| **Size** | 59,141 trainable parameters |
-| **Training** | 50 epochs, AdamW, weighted cross-entropy, data augmentation |
-| **Output** | Five classes |
+| **Size** | 58,821 trainable parameters |
+| **Training** | 12 epochs, AdamW, one-cycle schedule, shift and gain augmentation |
+| **Weights** | [`host/pretrained/aeris_v2.pt`](host/pretrained/aeris_v2.pt), used by default |
 
-The code also contains a NumPy MLP written from scratch (with its own backpropagation and gradient check), a CNN-LSTM and a transformer.
+The code also contains a NumPy MLP written from scratch, a CNN-LSTM and a transformer.
 
 ## Results
 
-The deployed model was evaluated on whole recordings it never trained on.
+Scored on 31 recordings from **one person in one room**. Every number comes from recordings the model did not train on.
 
-| Split | Takes | Windows |
+| Window accuracy | Mixed sessions (5-fold) | New session |
 | --- | --- | --- |
-| Training | 19 | 631 (augmented to 1,893) |
-| Validation | 6 | 232 |
-| Held-out test | 6 | 112 |
+| Previous design (3 s windows, noise-floor scaling) | 67% | 33% |
+| **Current design, trained on our recordings** | **70%** | **54%** |
+| Current design, pretrained on the public dataset first | 66% | 40% |
 
-| Held-out metric | Value |
-| --- | --- |
-| Window accuracy | **60.7%** |
-| Macro-F1 | **60.5%** |
+"New session" means training on one recording session and testing on another, which is closest to real use. Chance is 20%.
 
-Uniform random guessing would average about 20%.
+- 54% is still modest. Expect mistakes, and do not use this for anything that matters.
+- Nothing shows that the model works for another person or room.
+- The deployed file is trained on all 31 recordings; the table estimates how that method performs.
+- These designs were compared on the same small set of recordings, so the best number is likely a little optimistic.
 
-**Read these numbers with care**
-
-- The data is 31 recordings from **one person in one room**.
-- Six test recordings are very few, and overlapping windows are not independent.
-- Results may not carry over to other people, rooms, router positions or boards.
-- Confidence scores are not calibrated probabilities.
-- The deployed checkpoint was trained before the code started keeping the best validation epoch.
+Reproduce with `research/finetune.py` and `research/baseline_current.py`.
 
 ## Experiments on a public dataset
 
@@ -139,7 +134,7 @@ To test how far the approach can go with more data, we trained a separate CNN on
 
 Chance is 20% for five classes. **The model does not carry over to new people or rooms by itself; a short recording of the user recovers most of the accuracy.** These are single-seed results from one dataset. The preprocessing was chosen on a validation person, after an earlier variant had already been scored on the test people.
 
-This research model is **not** the one deployed on the website. Reproduce it with:
+These research models are **not** deployed. Pretraining on this data lowered accuracy on our recordings, so the deployed model uses our data only. Reproduce it with:
 
 ```shell
 python research/train_public.py --data path/to/dataset
@@ -149,7 +144,7 @@ python research/train_public.py --data path/to/dataset
 
 ### Docker, no hardware
 
-Demo mode with a synthetic signal and no trained model:
+Demo mode with a synthetic signal:
 
 ```shell
 docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/i-anasop/aeris:latest
@@ -173,7 +168,7 @@ pip install -r host/requirements.txt
 2. Run `cd host` and `python live.py`.
 3. Open `http://localhost:8000/real` and follow the setup steps. Learn the room while nobody is in it.
 
-A fresh clone has **no recordings and no trained checkpoint**, so it shows the signal but makes no predictions until you train one.
+A fresh clone includes the trained model in `host/pretrained/`, but no recordings.
 
 ### Record and train
 
@@ -184,13 +179,7 @@ python record_pilot.py --port COM5 --consent     # use your own serial port
 python -m aeris.train --data ../data --model cnn1d
 ```
 
-The second command is a cross-validation experiment. To train the shared checkpoint the live host loads, start `python live.py` and run this in a second PowerShell window:
-
-```powershell
-Invoke-RestMethod -Uri http://localhost:8000/api/lab/train -Method Post -ContentType 'application/json' -Body '{"epochs":50,"learning_rate":0.001}'
-```
-
-Restart the host afterwards to load it.
+These train the older experimental models. To rebuild the default model from your own recordings, run `research/finetune.py`. To run a different checkpoint, start the host with `python live.py --model path/to/model.pt`.
 
 ### Tests
 

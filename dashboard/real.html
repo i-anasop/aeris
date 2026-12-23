@@ -282,6 +282,22 @@ header .brand-home{padding:7px 14px 7px 8px;border-radius:999px;background:var(-
 .ae-hint{margin:0 22px 12px;font:500 12px/1.5 Inter,system-ui,sans-serif;color:var(--muted,var(--m))}
 @media(max-width:640px){.ae-top{right:10px}.ae-seg a,.ae-th{padding:7px 10px;font-size:11px}header .brand-home span{display:none}#dock button{min-width:48px;font-size:9px!important}}
 </style>
+<style>
+:root{--purple:#c026d3!important}
+header .brand-home{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+#dock button{min-width:56px!important;width:56px!important;height:52px!important;padding:0!important;justify-content:center}
+#dock button svg{width:25px!important;height:25px!important}
+.movement-option{min-height:50px!important;padding:6px 10px!important;transform:none!important}
+.movement-option[aria-pressed=true]{background:color-mix(in srgb,#c026d3 13%,var(--pill))!important;border:1.5px solid #c026d3!important;color:var(--ink)!important;box-shadow:none!important}
+.movement-option[aria-pressed=true] *{color:inherit}
+.movement-option[aria-pressed=true] .option-icon{background:linear-gradient(135deg,#7c3aed,#db2777)!important;color:#fff!important;border-color:transparent!important}
+.movement-option[aria-pressed=true] .option-check{color:#c026d3!important}
+.movement-menu{scrollbar-width:thin!important}
+.ae-view{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.ae-view.open{opacity:1;visibility:visible}
+@view-transition{navigation:auto}
+</style>
+<style>.movement-option[aria-pressed=true] .option-copy,.movement-option[aria-pressed=true] .option-copy *{color:var(--ink)!important}</style>
 </head>
 <body>
 <header><a class="brand-home" href="/" aria-label="Aeris home"><img class="lg" src="/favicon.svg" alt=""><span>Aeris</span></a><a class="mode-launch" href="/" aria-label="Return to mode selection" title="Mode selection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Modes</span></a></header>
@@ -315,8 +331,8 @@ header .brand-home{padding:7px 14px 7px 8px;border-radius:999px;background:var(-
  <button id="pre" aria-label="Setup checklist" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5V3h6v1.5M9 13l2.2 2.2L15.5 11"/></svg></button>
  <button id="pw" aria-label="Power on or off" aria-pressed="false" disabled><svg viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></button>
  <button id="inf" aria-label="Movement model details" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2.2"/><path d="M6.8 7l3.6 3.9M6.8 17l3.6-3.9M14 12h2.8"/></svg></button>
- <button id="evalOpen" aria-label="Open model evaluation" title="Evaluation" onclick="location.assign('/neural-view.html?view=eval&from=real')"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15v-3m4 3V7m4 8V9m4 6V5"/></svg></button>
-<button id="netOpen" aria-label="Open neural network" title="Neural network" onclick="location.assign('/neural-view.html?view=net&from=real')"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></button>
+ <button id="evalOpen" aria-label="Open model evaluation" title="Evaluation" onclick="aeView('eval')"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15v-3m4 3V7m4 8V9m4 6V5"/></svg></button>
+<button id="netOpen" aria-label="Open neural network" title="Neural network" onclick="aeView('net')"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></button>
 <button id="th" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" id="thi"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
 </nav>
 <div id="overlay" hidden aria-hidden="true"></div>
@@ -507,14 +523,14 @@ const P={o:()=>{
  const cnn=INFO?.model==='cnn1d';
  const cnnlstm=INFO?.model==='cnnlstm';
  const modelName=ensemble?'MLP + 1D-CNN + CNN-LSTM':cnn?'Aeris CSI 1D-CNN':cnnlstm?'CNN-LSTM (PyTorch)':'MLP · ANN';
- const modelDescription=ensemble?'Each 3-second CSI window gets one vote from each model. The majority class wins; averaged probabilities break a three-way tie.':cnn?'A 1D convolutional neural network learns temporal patterns from each 3-second CSI window.':cnnlstm?'A CNN-LSTM learns local CSI patterns and how they unfold over each 3-second window.':'A small neural network learns from features extracted from each 3-second CSI window.';
- const pilotEvidence=isPublishedCnnPilot(INFO)?`<h4>Deployed checkpoint evidence</h4><div class="cards evidence-cards"><div class="card"><b>Recorded-CSI training</b><p>31 takes from one participant and one room: 19 train / 6 validation / 6 held out. The 631 training windows were augmented to 1,893; 50 epochs with weighted cross-entropy and AdamW.</p></div><div class="card"><b>Network and input</b><p>Two Conv1D blocks (64 and 128 filters), global average pooling, and five outputs; 59,141 trainable parameters. Input: 53 CSI bins over 3-second windows at 100 Hz, downsampled to 150 time steps.</p></div><div class="card"><b>Held-out test</b><p>${INFO.evaluated_takes} complete takes · ${INFO.evaluated_windows} windows. Accuracy ${Math.round(INFO.accuracy*1000)/10}% · macro-F1 ${Math.round(INFO.macro_f1*1000)/10}%. The test takes were excluded from training.</p></div><div class="card"><b>Scope</b><p>Quiet, Walking, Clapping, Squatting, and Jumping only. Recorded CSI, not synthetic data; this is a small single-person, single-room pilot.</p></div></div>`:'';
+ const modelDescription=ensemble?'Each 6-second CSI window gets one vote from each model. The majority class wins; averaged probabilities break a three-way tie.':cnn?'A 1D convolutional neural network learns temporal patterns from each 6-second CSI window.':cnnlstm?'A CNN-LSTM learns local CSI patterns and how they unfold over each 6-second window.':'A small neural network learns from features extracted from each 6-second CSI window.';
+ const pilotEvidence=isPublishedCnnPilot(INFO)?`<h4>Deployed checkpoint evidence</h4><div class="cards evidence-cards"><div class="card"><b>Recorded-CSI training</b><p>31 takes from one participant and one room: 19 train / 6 validation / 6 held out. The 631 training windows were augmented to 1,893; 50 epochs with weighted cross-entropy and AdamW.</p></div><div class="card"><b>Network and input</b><p>Two Conv1D blocks (64 and 128 filters), global average pooling, and five outputs; 58,821 trainable parameters. Input: 52 CSI bins over 6-second windows sampled at about 33 Hz, 192 time steps.</p></div><div class="card"><b>Held-out test</b><p>${INFO.evaluated_takes} complete takes · ${INFO.evaluated_windows} windows. Accuracy ${Math.round(INFO.accuracy*1000)/10}% · macro-F1 ${Math.round(INFO.macro_f1*1000)/10}%. The test takes were excluded from training.</p></div><div class="card"><b>Scope</b><p>Quiet, Walking, Clapping, Squatting, and Jumping only. Recorded CSI, not synthetic data; this is a small single-person, single-room pilot.</p></div></div>`:'';
  return `<div class="hero"><small>${cnn&&INFO?.trained_on_synthetic_only===false?'Deployed model · real recorded CSI':'Trained model'}</small><b>${modelName}</b><p>${modelDescription} See Results for scores and the learning curve.</p></div>
 <div class="flow"><span>CSI from router</span><u>›</u><span>Clean</span><u>›</u><span>3 s window</span><u>›</u><span>Model</span><u>›</u><span>Confidence gate</span><u>›</u><span>Movement type</span></div>
-<div class="tiles">${tile('53','Active CSI bins')+tile('~100/s','Signal readings')+tile('3 s','Window')+tile('50%','Overlap')+tile(INFO?.temporal_smoothing_windows??2,'Recent predictions smoothed')+tile(INFO?.confidence_gate_enabled===false?'Off':Math.round((INFO?.minimum_confidence??.9)*100)+'%','Confidence gate')}</div>
+<div class="tiles">${tile('52','Active CSI bins')+tile('~100/s','Signal readings')+tile('3 s','Window')+tile('50%','Overlap')+tile(INFO?.temporal_smoothing_windows??2,'Recent predictions smoothed')+tile(INFO?.confidence_gate_enabled===false?'Off':Math.round((INFO?.minimum_confidence??.9)*100)+'%','Confidence gate')}</div>
 ${pilotEvidence}
 <div class="cards" style="margin-top:12px"><div class="card"><b>Goes in</b><p>Wi-Fi channel data (CSI) between the ESP32 and the router.</p></div><div class="card"><b>Comes out</b><p>A movement type and how sure the model is.</p></div></div>
-<p class="note">${INFO?.confidence_gate_enabled===false?'Every window displays the model’s top class; the score is not a calibrated probability, so false labels are possible.':ensemble?'Movement is shown only when the recent outputs meet the configured vote threshold; otherwise the display stays Quiet.':cnnlstm?'The CNN-LSTM was selected for the Quiet, Walking and Clapping pilot based on held-out-take results.':'The live 1D-CNN is used for this pilot.'} The 3-second window can blur short-action timing. Results are preliminary and should not be used for safety decisions.</p>`
+<p class="note">${INFO?.confidence_gate_enabled===false?'Every window displays the model’s top class; the score is not a calibrated probability, so false labels are possible.':ensemble?'Movement is shown only when the recent outputs meet the configured vote threshold; otherwise the display stays Quiet.':cnnlstm?'The CNN-LSTM was selected for the Quiet, Walking and Clapping pilot based on held-out-take results.':'The live 1D-CNN is used for this pilot.'} The 6-second window can blur short-action timing. Results are preliminary and should not be used for safety decisions.</p>`
 },
 c:()=>{
  const classes=Array.isArray(INFO?.classes)&&INFO.classes.length?INFO.classes:['Quiet','Person walking','Person clapping','Person squatting','Person jumping'];
@@ -944,9 +960,6 @@ let last=performance.now();(function loop(n){logic(Math.min(.05,(n-last)/1000));
 top.innerHTML='<nav class="ae-seg" aria-label="Mode"><a href="/simulation">Simulation</a><a href="/real">Live</a></nav><button class="ae-th" type="button" aria-label="Switch theme">◐</button>';
 top.querySelectorAll('a')[live?1:0].setAttribute('aria-current','page');document.body.append(top);
 top.querySelector('button').onclick=()=>document.getElementById(live?'th':'themeToggle')?.click();
-document.querySelectorAll('#dock button').forEach(b=>{const n=(b.getAttribute('aria-label')||b.title||'').toLowerCase();
-const t=/neural|network/.test(n)&&!/model/.test(n)?'Network':/eval|result/.test(n)?'Results':/setup|check/.test(n)?'Setup':/power|sensing|start|stop/.test(n)?'Power':/model|detail/.test(n)?'Model':'';
-if(t){const s=document.createElement('span');s.textContent=t;b.append(s)}});
 if(!live)return;const usb=document.getElementById('usbStep');if(!usb)return;
 const list=document.createElement('ol');list.className='ae-steps';list.innerHTML='<li>1 · Plug in USB</li><li>2 · Join Wi-Fi</li><li>3 · Learn empty room</li>';
 const hint=document.createElement('p');hint.className='ae-hint';usb.before(list,hint);
@@ -954,5 +967,14 @@ const H=['Use Chrome or Edge on a computer and a USB data cable. Click connect, 
 const shown=id=>{const e=document.getElementById(id);return !!e&&e.getClientRects().length>0};let last=-1;
 const update=()=>{const n=shown('wifiRoomPane')?2:shown('wifiStep')?1:0;if(n===last)return;last=n;[...list.children].forEach((li,i)=>li.className=i<n?'done':i===n?'now':'');hint.textContent=H[n]};
 new MutationObserver(update).observe(document.getElementById('overlay'),{subtree:true,attributes:true});update()})();</script>
+<script>(()=>{const frames={};const theme=()=>{const t=document.documentElement.dataset.theme;return t==='plum'?'plum':t==='latte'||true?'latte':'plum'};
+function frame(view){const key=view+theme();if(!frames[key]){const f=document.createElement('iframe');f.className='ae-view';f.title=view==='eval'?'Evaluation':'Neural network';
+f.dataset.view=view;f.src=`/neural-view.html?view=${view}&embedded=1&request=${key}&theme=${theme()}`;document.body.append(f);frames[key]=f}return frames[key]}
+window.aePreload=frame;window.aeView=view=>{const f=frame(view);f.classList.add('open');f.focus()};
+const close=()=>document.querySelectorAll('.ae-view.open').forEach(f=>f.classList.remove('open'));
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='aeris-neural-view-close')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.querySelectorAll('#dock button').forEach(b=>{const v=b.dataset.open?(b.dataset.open==='results'?'eval':'net'):b.id==='evalOpen'?'eval':b.id==='netOpen'?'net':null;if(v)b.addEventListener('pointerenter',()=>frame(v),{once:true})});
+const l=document.createElement('link');l.rel='prefetch';l.href=true?'/simulation':'/real';document.head.append(l)})();</script>
 </body>
 </html>

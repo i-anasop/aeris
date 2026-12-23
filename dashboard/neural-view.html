@@ -130,6 +130,7 @@ function updateEvaluation(app,info){
   gauge.querySelector('.gl span').textContent=detail;
  });
  doc.querySelector('#evalbox .eyebrow').textContent='EVALUATION · HELD-OUT CSI';
+ if(!info.history?.length)doc.getElementById('ac').closest('.card').style.display='none';
  doc.querySelector('#evalbox .foot').textContent='Measured on held-out recordings. This visualization does not predict live visitors.';
  const accuracyChart=doc.getElementById('ac');
  accuracyChart.closest('.card').querySelector('.ct').textContent='TRAINING & VALIDATION ACCURACY BY EPOCH';
@@ -242,7 +243,7 @@ frame.addEventListener('load',async()=>{
     status.hidden=true;
     app.runEval();
    }catch(error){
-    status.querySelector('span').textContent='Live evaluation is not available here. Published held-out result: 60.7% window accuracy, 60.5% macro-F1 (6 takes, 112 windows, one person, one room).';
+    status.querySelector('span').textContent='Live evaluation is not available here. Published held-out result: 54% window accuracy on a recording session the model did not train on (31 takes, one person, one room).';
     retry.hidden=false;
    }finally{
     retry.disabled=false;

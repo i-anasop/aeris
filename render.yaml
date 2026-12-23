@@ -4,14 +4,13 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple 'numpy>=1.22' 'pyserial>=3.5' 'torch==2.9.1+cpu'
-    startCommand: >-
-      cd host && python -c "import base64,pathlib;pathlib.Path('/tmp/shared_cnn1d.pt').write_bytes(base64.b64decode(pathlib.Path('/etc/secrets/shared_cnn1d.pt.b64').read_text())); import live; live.main()"
+    startCommand: cd host && python -c "import live; live.main()"
     healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
       - key: AERIS_MODEL_PATH
-        value: /tmp/shared_cnn1d.pt
+        value: pretrained/aeris_v2.pt
       - key: AERIS_CLOUD_MODE
         value: "true"
       - key: AERIS_CORS_ORIGINS

@@ -158,7 +158,7 @@ header span{font-size:20px;font-weight:650;letter-spacing:.01em}
 .movement-trigger:hover,.movement-trigger[aria-expanded=true]{transform:translateY(-1px);border-color:color-mix(in srgb,var(--purple) 50%,transparent);background:var(--btn)}
 .movement-trigger svg{width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .movement-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
-.movement-menu{position:fixed;top:calc(150px + env(safe-area-inset-top,0px));left:50%;z-index:4;width:min(310px,calc(100vw - 32px));max-height:min(280px,calc(100dvh - 170px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;transform:translateX(-50%);display:grid;gap:5px;padding:8px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:18px;background:var(--pill);box-shadow:0 20px 56px #0006;backdrop-filter:blur(20px)}
+.movement-menu{position:fixed;top:calc(150px + env(safe-area-inset-top,0px));left:50%;z-index:4;width:min(310px,calc(100vw - 32px));max-height:min(460px,calc(100dvh - 170px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;transform:translateX(-50%);display:grid;gap:5px;padding:8px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:18px;background:var(--pill);box-shadow:0 20px 56px #0006;backdrop-filter:blur(20px)}
 .movement-menu[hidden]{display:none}
 .movement-option{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:6px 9px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 .movement-option:hover{background:var(--btn)}
@@ -583,6 +583,22 @@ header .brand-home{padding:7px 14px 7px 8px;border-radius:999px;background:var(-
 .ae-hint{margin:0 22px 12px;font:500 12px/1.5 Inter,system-ui,sans-serif;color:var(--muted,var(--m))}
 @media(max-width:640px){.ae-top{right:10px}.ae-seg a,.ae-th{padding:7px 10px;font-size:11px}header .brand-home span{display:none}#dock button{min-width:48px;font-size:9px!important}}
 </style>
+<style>
+:root{--purple:#c026d3!important}
+header .brand-home{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+#dock button{min-width:56px!important;width:56px!important;height:52px!important;padding:0!important;justify-content:center}
+#dock button svg{width:25px!important;height:25px!important}
+.movement-option{min-height:50px!important;padding:6px 10px!important;transform:none!important}
+.movement-option[aria-pressed=true]{background:color-mix(in srgb,#c026d3 13%,var(--pill))!important;border:1.5px solid #c026d3!important;color:var(--ink)!important;box-shadow:none!important}
+.movement-option[aria-pressed=true] *{color:inherit}
+.movement-option[aria-pressed=true] .option-icon{background:linear-gradient(135deg,#7c3aed,#db2777)!important;color:#fff!important;border-color:transparent!important}
+.movement-option[aria-pressed=true] .option-check{color:#c026d3!important}
+.movement-menu{scrollbar-width:thin!important}
+.ae-view{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.ae-view.open{opacity:1;visibility:visible}
+@view-transition{navigation:auto}
+</style>
+<style>.movement-option[aria-pressed=true] .option-copy,.movement-option[aria-pressed=true] .option-copy *{color:var(--ink)!important}</style>
 </head>
 <body>
 <header><a class="brand-home" href="/" aria-label="Aeris home"><img src="/favicon.svg" alt=""><span>Aeris</span></a></header>
@@ -949,7 +965,7 @@ try{setTheme(localStorage.getItem('aeris.heat')||'plum')}catch{setTheme('plum')}
 $('#themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='plum'?'latte':'plum'));
 const movementTrigger=$('#movementTrigger'),movementMenu=$('#movementMenu');
 function closeMovementMenu(restoreFocus=false){movementMenu.hidden=true;movementTrigger.setAttribute('aria-expanded','false');if(restoreFocus)movementTrigger.focus()}
-function positionMovementMenu(){const rect=movementTrigger.getBoundingClientRect(),gap=9,safe=12,below=innerHeight-rect.bottom-gap-safe,above=rect.top-gap-safe,openAbove=below<Math.min(movementMenu.scrollHeight,280)&&above>below,maxHeight=Math.max(0,Math.min(280,openAbove?above:below));movementMenu.style.maxHeight=`${maxHeight}px`;movementMenu.style.top=`${Math.max(safe,openAbove?rect.top-gap-maxHeight:rect.bottom+gap)}px`}
+function positionMovementMenu(){const rect=movementTrigger.getBoundingClientRect(),gap=9,safe=12,below=innerHeight-rect.bottom-gap-safe,above=rect.top-gap-safe,openAbove=below<Math.min(movementMenu.scrollHeight,460)&&above>below,maxHeight=Math.max(0,Math.min(460,openAbove?above:below));movementMenu.style.maxHeight=`${maxHeight}px`;movementMenu.style.top=`${Math.max(safe,openAbove?rect.top-gap-maxHeight:rect.bottom+gap)}px`}
 function selectMotion(kind,restoreFocus=true){const index=motions.findIndex(motion=>motion.kind===kind);if(index<0)return;motionIndex=index;motionElapsed=0;drift=0;energy=0;signalBuffer.fill(0);const motion=motions[index];document.body.classList.toggle('quiet-mode',motion.kind==='quiet');if(motion.kind!=='quiet')fk=motion.kind;ev={age:0};$('#mty').textContent=motion.label;$('#lab').textContent=`${publicPreviewLoaded?'Public preview':'Simulation'} · ${motion.label}`;$('#sub').textContent=publicPreviewLoaded?`${motion.label} illustrative CSI animation`:`${motion.label} CSI pattern`;$('#bd').style.background=motion.kind==='quiet'?'var(--muted)':'var(--purple)';$('#bd').style.boxShadow=motion.kind==='quiet'?'none':'0 0 0 5px color-mix(in srgb,var(--purple) 22%,transparent)';$$('[data-motion]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.motion===kind)));closeMovementMenu(restoreFocus)}
 movementTrigger.addEventListener('click',()=>{if(!movementMenu.hidden){closeMovementMenu();return}movementMenu.hidden=false;positionMovementMenu();movementTrigger.setAttribute('aria-expanded','true');const selected=movementMenu.querySelector('[aria-pressed="true"]'),menuRect=movementMenu.getBoundingClientRect(),optionRect=selected.getBoundingClientRect();if(optionRect.bottom>menuRect.bottom)movementMenu.scrollTop+=optionRect.bottom-menuRect.bottom;else if(optionRect.top<menuRect.top)movementMenu.scrollTop-=menuRect.top-optionRect.top;selected.focus({preventScroll:true})});
 $$('[data-motion]').forEach(button=>button.addEventListener('click',()=>selectMotion(button.dataset.motion)));
@@ -965,7 +981,7 @@ async function api(path){let response=await fetch(path,{cache:'no-store'});if(re
 function selectedSample(){return state.server?.validation_samples?.cnn1d||null}
 function openDialog(name,trigger){if(state.activeDialog===name){closeDialog();return}closeDialog(false);const dialog=$(`[data-dialog="${name}"]`);if(!dialog)return;state.activeDialog=name;state.selectedLayerIndex=null;state.returnFocus=trigger||document.activeElement;document.body.classList.add('dialog-open');$('#overlay').hidden=false;dialog.hidden=false;$('#networkDetail').hidden=true;$$('#dock button').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.open===name)));(trigger||$$('#dock button').find(button=>button.dataset.open===name))?.focus({preventScroll:true});if(name==='network'){document.body.classList.remove('network-revealed');if(reduceMotion)document.body.classList.add('network-revealed');else requestAnimationFrame(()=>setTimeout(()=>{if(state.activeDialog==='network')document.body.classList.add('network-revealed')},180))}renderDialog()}
 function closeDialog(restoreFocus=true){if(state.activeDialog){const dialog=$(`[data-dialog="${state.activeDialog}"]`);if(dialog)dialog.hidden=true}state.activeDialog=null;state.selectedLayerIndex=null;document.body.classList.remove('dialog-open','network-revealed');$$('#dock button').forEach(button=>button.setAttribute('aria-expanded','false'));$('#networkDetail').hidden=true;$('#overlay').hidden=true;if(restoreFocus&&state.returnFocus?.isConnected)state.returnFocus.focus({preventScroll:true});state.returnFocus=null}
-$$('#dock button').forEach(button=>button.addEventListener('click',()=>{const view=button.dataset.open==='results'?'eval':'net';location.assign(`/neural-view.html?view=${view}`)}));
+$$('#dock button').forEach(button=>button.addEventListener('click',()=>{const view=button.dataset.open==='results'?'eval':'net';aeView(view)}));
 $$('.close:not(#closeLayerDetail)').forEach(button=>button.addEventListener('click',()=>closeDialog()));
 $('#overlay').addEventListener('click',event=>{if(event.target===$('#overlay'))closeDialog()});
 addEventListener('keydown',event=>{if(event.key==='Escape')closeDialog()});
@@ -976,7 +992,7 @@ $('#closeLayerDetail').addEventListener('click',()=>{$('#networkDetail').hidden=
 function renderState(next){if(!next)return;state.server=next;renderDialog()}
 function renderDialog(){if(state.activeDialog==='network')renderNetwork(state.server);if(state.activeDialog==='results'){renderResults(state.server);drawAccuracyChart(state.server);const cards=$('.evaluation-cards');if(cards)requestAnimationFrame(()=>cards.classList.add('ready'))}}
 function architecture(current=state.server){const classCount=current?.classes?.length||labels.length;return[
- {title:'CSI input',count:53,activation:'Input · 53 CSI channels',weight:null,shape:'53 × 150',kernel:'—',activationName:'—',parameters:0,steps:['Filter and scale','Center','Downsample ×2'],note:'A three-second recorded CSI window is reduced to 150 time steps across 53 usable subcarriers.'},
+ {title:'CSI input',count:52,activation:'Input · 52 CSI channels',weight:null,shape:'52 × 192',kernel:'—',activationName:'—',parameters:0,steps:['Filter and scale','Center','Downsample ×2'],note:'About six seconds of CSI are reduced to 192 time steps across 52 usable subcarriers.'},
  {title:'Conv 1',count:64,activation:'Conv 1 · 64 filters',weight:'Conv1 filters',shape:'64 × 75',kernel:'5 · stride 1 · pad 2',activationName:'ReLU',parameters:17152,steps:['Conv1d','BatchNorm','ReLU','MaxPool 2'],note:'64 temporal filters detect local signal patterns; max pooling reduces the sequence from 150 to 75 steps.'},
  {title:'Conv 2',count:128,activation:'Conv 2 · 128 filters',weight:'Conv2 filters',shape:'128 × 75',kernel:'5 · stride 1 · pad 2',activationName:'ReLU',parameters:41344,steps:['Conv1d','BatchNorm','ReLU'],note:'128 filters combine the first-layer features into higher-level motion patterns.'},
  {title:'Global average pool',count:128,activation:'Conv 2 · 128 filters',weight:null,shape:'128',kernel:'—',activationName:'Average',parameters:0,steps:['AdaptiveAvgPool1d','Dropout 0.3 (training only)'],note:'Averages each feature over time. Dropout is used only while training.'},
@@ -1019,7 +1035,7 @@ function renderLayerDetail(index){const current=state.server,layers=architecture
 function renderArchitectureStats(current){const layers=architecture(current),parts=layers.filter(layer=>layer.parameters>0),total=parts.reduce((sum,layer)=>sum+layer.parameters,0),circumference=100;let offset=0;
  const segments=parts.map((layer,index)=>{const share=layer.parameters/total*circumference,markup=`<circle class="parameter-segment" pathLength="100" cx="50" cy="50" r="40" style="stroke:${['#dc70b0','#b49ace','#f0a1c8'][index]||'#dc70b0'};--dash:${share};--offset:-${offset}"/>`;offset+=share;return markup}).join('');
  const legend=parts.map(layer=>`<div><i></i><span>${escapeText(layer.title)}</span><b>${layer.parameters.toLocaleString()}</b></div>`).join('');
- const stages=[['Input',150*53,'150 × 53'],['Conv 1',64*150,'64 × 150'],['Pool',64*75,'64 × 75'],['Conv 2',128*75,'128 × 75'],['Avg',128,'128'],['Output',current?.classes?.length||labels.length,String(current?.classes?.length||labels.length)]],max=Math.max(...stages.map(stage=>stage[1])),points=stages.map((stage,index)=>({x:34+index*72,y:86-(Math.log10(stage[1])/Math.log10(max))*54}));
+ const stages=[['Input',192*52,'192 × 52'],['Conv 1',64*150,'64 × 150'],['Pool',64*75,'64 × 75'],['Conv 2',128*75,'128 × 75'],['Avg',128,'128'],['Output',current?.classes?.length||labels.length,String(current?.classes?.length||labels.length)]],max=Math.max(...stages.map(stage=>stage[1])),points=stages.map((stage,index)=>({x:34+index*72,y:86-(Math.log10(stage[1])/Math.log10(max))*54}));
  const line=points.map(point=>`${point.x},${point.y}`).join(' '),flow=`<svg class="dataflow-chart" viewBox="0 0 440 118" role="img" aria-label="Tensor sizes through the 1D convolutional network"><line class="flow-guide" x1="20" y1="86" x2="420" y2="86"/> <polyline class="flow-line" points="${line}"/>${points.map((point,index)=>`<circle class="flow-node" cx="${point.x}" cy="${point.y}" r="4"/><text x="${point.x}" y="104">${stages[index][0]}</text><text x="${point.x}" y="${point.y-9}">${stages[index][2]}</text>`).join('')}</svg>`;
  const weights=current?.weights?.cnn1d||{},ranges=[['Conv 1','Conv1 filters'],['Conv 2','Conv2 filters'],['Output','128 → classes']].map(([label,key])=>{const values=Array.isArray(weights[key])?weights[key].flat().map(Number).filter(Number.isFinite):[];if(!values.length)return null;const min=Math.min(...values),maxValue=Math.max(...values),mean=values.reduce((sum,value)=>sum+value,0)/values.length,extent=Math.max(Math.abs(min),Math.abs(maxValue),1e-8),left=(min+extent)/(2*extent)*100,width=(maxValue-min)/(2*extent)*100,tick=(mean+extent)/(2*extent)*100;return`<div class="weight-range"><span>${label}</span><div class="weight-range-track"><b style="position:absolute;left:${left}%;width:${width}%;top:0;height:100%;border-radius:99px;background:rgba(255,255,255,.2)"></b><i style="left:${tick}%"></i></div><span class="weight-range-value">${min.toFixed(3)} … ${maxValue.toFixed(3)}</span></div>`}).filter(Boolean).join('');
  const rangeMarkup=ranges?`<h3>Trained weight range</h3><p>Convolution values are averaged across the kernel; output weights are direct.</p><div class="weight-ranges">${ranges}</div>`:'<div class="eval-note">Trained weights are not exposed in the public preview.</div>';
@@ -1119,9 +1135,6 @@ setInterval(poll,5000);poll();requestAnimationFrame(renderFrame);
 top.innerHTML='<nav class="ae-seg" aria-label="Mode"><a href="/simulation">Simulation</a><a href="/real">Live</a></nav><button class="ae-th" type="button" aria-label="Switch theme">◐</button>';
 top.querySelectorAll('a')[live?1:0].setAttribute('aria-current','page');document.body.append(top);
 top.querySelector('button').onclick=()=>document.getElementById(live?'th':'themeToggle')?.click();
-document.querySelectorAll('#dock button').forEach(b=>{const n=(b.getAttribute('aria-label')||b.title||'').toLowerCase();
-const t=/neural|network/.test(n)&&!/model/.test(n)?'Network':/eval|result/.test(n)?'Results':/setup|check/.test(n)?'Setup':/power|sensing|start|stop/.test(n)?'Power':/model|detail/.test(n)?'Model':'';
-if(t){const s=document.createElement('span');s.textContent=t;b.append(s)}});
 if(!live)return;const usb=document.getElementById('usbStep');if(!usb)return;
 const list=document.createElement('ol');list.className='ae-steps';list.innerHTML='<li>1 · Plug in USB</li><li>2 · Join Wi-Fi</li><li>3 · Learn empty room</li>';
 const hint=document.createElement('p');hint.className='ae-hint';usb.before(list,hint);
@@ -1129,5 +1142,14 @@ const H=['Use Chrome or Edge on a computer and a USB data cable. Click connect, 
 const shown=id=>{const e=document.getElementById(id);return !!e&&e.getClientRects().length>0};let last=-1;
 const update=()=>{const n=shown('wifiRoomPane')?2:shown('wifiStep')?1:0;if(n===last)return;last=n;[...list.children].forEach((li,i)=>li.className=i<n?'done':i===n?'now':'');hint.textContent=H[n]};
 new MutationObserver(update).observe(document.getElementById('overlay'),{subtree:true,attributes:true});update()})();</script>
+<script>(()=>{const frames={};const theme=()=>{const t=document.documentElement.dataset.theme;return t==='plum'?'plum':t==='latte'||false?'latte':'plum'};
+function frame(view){const key=view+theme();if(!frames[key]){const f=document.createElement('iframe');f.className='ae-view';f.title=view==='eval'?'Evaluation':'Neural network';
+f.dataset.view=view;f.src=`/neural-view.html?view=${view}&embedded=1&request=${key}&theme=${theme()}`;document.body.append(f);frames[key]=f}return frames[key]}
+window.aePreload=frame;window.aeView=view=>{const f=frame(view);f.classList.add('open');f.focus()};
+const close=()=>document.querySelectorAll('.ae-view.open').forEach(f=>f.classList.remove('open'));
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='aeris-neural-view-close')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.querySelectorAll('#dock button').forEach(b=>{const v=b.dataset.open?(b.dataset.open==='results'?'eval':'net'):b.id==='evalOpen'?'eval':b.id==='netOpen'?'net':null;if(v)b.addEventListener('pointerenter',()=>frame(v),{once:true})});
+const l=document.createElement('link');l.rel='prefetch';l.href=false?'/simulation':'/real';document.head.append(l)})();</script>
 </body>
 </html>
