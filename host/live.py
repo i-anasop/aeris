@@ -433,7 +433,7 @@ V2_PATH = os.path.join(HERE, "pretrained", "aeris_v2.pt")
 
 
 def v2_input(frames):
-    """frames: [576, 52] raw amplitudes -> [1, 192, 52], normalised like research/finetune.py."""
+    """frames: [576, 52] raw amplitudes -> [1, 192, 52], normalised like research/pipeline.py."""
     x = hampel(np.asarray(frames, np.float32)[::3]).astype(np.float32)
     x = x / (x.mean(1, keepdims=True) + 1e-6)
     x = x - x.mean(0, keepdims=True)
