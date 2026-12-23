@@ -43,6 +43,15 @@ It is a university project for Artificial Neural Networks and Deep Learning, and
 </tr>
 </table>
 
+## At a glance
+
+| Question | Answer |
+| --- | --- |
+| What goes in? | Wi-Fi signal measurements from an ESP32 (no images, no audio) |
+| What comes out? | One of five movements, with a score for each |
+| What does the model? | A small 1D convolutional neural network in PyTorch |
+| How good is it? | 54% on a new recording session, one person, one room (chance is 20%) |
+
 ## What you can do
 
 | | |
@@ -110,6 +119,18 @@ Scored on 31 recordings from **one person in one room**. Every number comes from
 
 "New session" means training on one recording session and testing on another, which is closest to real use. Chance is 20%.
 
+**Per movement, new session**
+
+| Movement | Precision | Recall |
+| --- | --- | --- |
+| Quiet | 90% | 77% |
+| Walking | 32% | 56% |
+| Clapping | 60% | 66% |
+| Squatting | 5% | 1% |
+| Jumping | 57% | 58% |
+
+Squatting is mostly mistaken for walking.
+
 - 54% is still modest. Expect mistakes, and do not use this for anything that matters.
 - Nothing shows that the model works for another person or room.
 - The deployed file is trained on all 31 recordings; the table estimates how that method performs.
@@ -142,16 +163,6 @@ python research/train_public.py --data path/to/dataset
 
 ## Run it yourself
 
-### Docker, no hardware
-
-Demo mode with a synthetic signal:
-
-```shell
-docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/i-anasop/aeris:latest
-```
-
-Then open `http://localhost:8000`.
-
 ### With an ESP32
 
 You need a classic ESP32 board (`esp32dev`), a USB **data** cable, a 2.4 GHz Wi-Fi network, Python 3.10+ and VS Code with PlatformIO.
@@ -169,6 +180,17 @@ pip install -r host/requirements.txt
 3. Open `http://localhost:8000/real` and follow the setup steps. Learn the room while nobody is in it.
 
 A fresh clone includes the trained model in `host/pretrained/`, but no recordings.
+
+### Train it for your own room
+
+Accuracy depends heavily on the room and setup. From `host/`, record and train where you will use it:
+
+```shell
+python record_pilot.py --port COM5 --consent --repeats 5
+python train_room.py --data ../data
+```
+
+It prints precision and recall on takes left out of training and replaces the live model.
 
 ### Record and train
 
