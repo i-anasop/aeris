@@ -298,6 +298,24 @@ header .brand-home{background:none!important;box-shadow:none!important;border:0!
 @view-transition{navigation:auto}
 </style>
 <style>.movement-option[aria-pressed=true] .option-copy,.movement-option[aria-pressed=true] .option-copy *{color:var(--ink)!important}</style>
+<style>.ae-back{position:fixed;inset:0;z-index:99;background:rgba(12,7,20,.55);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:.25s}
+.ae-back.open{opacity:1;visibility:visible}
+.ae-view{inset:auto!important;left:4vw!important;top:5vh!important;width:92vw!important;height:90vh!important;height:90dvh!important;border-radius:26px;box-shadow:0 40px 100px rgba(0,0,0,.45);transform:translateY(18px) scale(.96);transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1),visibility .25s!important}
+.ae-view.open{transform:none}.ae-th{width:56px!important;min-width:56px!important;height:30px!important;padding:0!important;position:relative;border-radius:999px!important;border:0!important;background:linear-gradient(120deg,#ffe2ad,#ffc3de)!important;cursor:pointer;overflow:hidden;font-size:0!important;align-self:center}
+.ae-th>*{display:none!important}
+.ae-th::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#ffb020 0 6px,#fff 7px);box-shadow:0 2px 6px #0003;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+:root[data-theme=plum] .ae-th{background:linear-gradient(120deg,#231b47,#54276f)!important}
+:root[data-theme=plum] .ae-th::after{transform:translateX(26px);background:transparent;box-shadow:inset -7px -5px 0 0 #f4edff}</style>
+<style>.ae-scores{position:fixed;left:18px;bottom:54px;z-index:5;width:190px;padding:14px 16px;border-radius:18px;background:var(--pill);box-shadow:var(--sh);font:600 12px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+.ae-scores div{display:grid;grid-template-columns:70px 1fr 30px;align-items:center;gap:8px;margin-top:8px;color:var(--m)}.ae-scores i{height:6px;border-radius:6px;background:var(--btn);overflow:hidden}.ae-scores i b{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#ec4899);transition:width .3s}.ae-scores div.top{color:var(--ink)}
+@media(max-width:900px){.ae-scores{display:none}}
+.ae-card{position:fixed;left:50%;top:50%;z-index:101;width:min(560px,92vw);max-height:90dvh;overflow:auto;transform:translate(-50%,-46%);opacity:0;visibility:hidden;transition:.25s;padding:26px;border-radius:26px;background:var(--pill);color:var(--ink);box-shadow:0 40px 100px rgba(0,0,0,.4);font-family:Inter,system-ui,sans-serif}
+.ae-card.open{opacity:1;visibility:visible;transform:translate(-50%,-50%)}
+.ae-card h2{margin:0;font-size:21px;letter-spacing:-.03em}.ae-card .x{position:absolute;right:18px;top:18px;width:34px;height:34px;border-radius:50%;border:0;background:var(--btn);color:var(--ink);font-size:18px;cursor:pointer}
+.ae-flow,.ae-stats,.ae-chips{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.ae-flow{align-items:center;justify-content:space-between;flex-wrap:nowrap}
+.ae-flow span{flex:1;text-align:center;padding:14px 4px;border-radius:16px;background:var(--btn);font-size:12px;font-weight:700}.ae-flow em{color:var(--m);font-style:normal}
+.ae-stats div{flex:1;min-width:105px;padding:14px;border-radius:16px;border:1px solid rgba(192,38,211,.22)}.ae-stats b{display:block;font-size:23px;letter-spacing:-.03em}.ae-stats small{color:var(--m);font-size:11px}
+.ae-chips span{padding:7px 13px;border-radius:999px;background:var(--btn);font-size:12px;font-weight:600}.ae-card p{margin:18px 0 0;color:var(--m);font-size:12px}</style>
 </head>
 <body>
 <header><a class="brand-home" href="/" aria-label="Aeris home"><img class="lg" src="/favicon.svg" alt=""><span>Aeris</span></a><a class="mode-launch" href="/" aria-label="Return to mode selection" title="Mode selection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Modes</span></a></header>
@@ -437,9 +455,9 @@ function logic(dt){if(REAL){T+=dt;realStep(dt);return}acc+=dt;while(acc>1/30){ac
 const hc=h=>{const S=[[0,[47,191,113]],[.35,[200,217,58]],[.65,[255,154,43]],[1,[255,77,61]]];h=Math.max(0,Math.min(1,h));for(let k=1;k<4;k++)if(h<=S[k][0]){const a=S[k-1],b=S[k],t=(h-a[0])/(b[0]-a[0]);return`rgb(${a[1].map((v,i)=>Math.round(v+(b[1][i]-v)*t)).join(',')})`}return'rgb(255,77,61)'};
 function realStep(dt){if(ev)ev.age+=dt;const rec=sg.slice(-24),m=rec.reduce((a,b)=>a+b)/24;lev=on?Math.min(1,Math.sqrt(rec.reduce((a,b)=>a+(b-m)*(b-m),0)/24)*2.6):0;const sh=on&&pred.k&&pred.c>.5;if(sh)fk=pred.k;fo+=((sh?1:0)-fo)*Math.min(1,dt*3.5)}
 function ui(){const m=on&&pred.k&&pred.c>.45,an=on&&ev&&!m,bd=$('#bd'),c=m||an?heat(Math.max(lev,.35)):'';
- $('#lab').textContent=!ready?'Setup needed':!on?'Off':m||an?'Movement':'Quiet';bd.style.background=c||'var(--m)';bd.style.boxShadow=c?`0 0 0 5px ${c}33`:'none';
+ $('#lab').textContent=!ready?'Setup needed':!on?'Off':m||an?'Movement':window.aeWait?'Listening':'Quiet';bd.style.background=c||'var(--m)';bd.style.boxShadow=c?`0 0 0 5px ${c}33`:'none';
  $('#sub').textContent=!ready?'Open the checklist below':!on?'Press power to start':m?`${NM[pred.k]} · ${Math.round(pred.c*100)}% ${INFO?.model==='ensemble'?'model votes':'model score'}`:an?(UNT?'Movement detected. Train a model to name it.':'Analyzing movement…'):'Nothing between the two';
- $('#mty').textContent=!ready?'Setup needed':!on?'Powered off':m?NM[pred.k]:an?(UNT?'Movement detected. Train a model to name it.':'Analyzing movement…'):'No movement';$('#mty').style.color=m||an?'':'var(--m)';$('#mac').textContent=m?Math.round(pred.c*100)+'% '+(INFO?.model==='ensemble'?'model votes':'score'):'';$('#mac').style.display=m?'inline-block':'none'}
+ $('#mty').textContent=!ready?'Setup needed':!on?'Powered off':m?NM[pred.k]:an?(UNT?'Movement detected. Train a model to name it.':'Analyzing movement…'):window.aeWait?'Listening…':'No movement';$('#mty').style.color=m||an?'':'var(--m)';$('#mac').textContent=m?Math.round(pred.c*100)+'% '+(INFO?.model==='ensemble'?'model votes':'score'):'';$('#mac').style.display=m?'inline-block':'none'}
 const E=t=>t*t*(3-2*t),CC=110,RW=14,NK=CC*RW,GA=2.399963,PHI=.618034,PH2=.754877;
 function initDots(){D=[];K=NK;for(let i=0;i<NK;i++){const c=i%CC,r=Math.floor(i/CC);D.push({x:0,y:0,z:0,u:c/(CC-1),rn:(r-(RW-1)/2)/((RW-1)/2),s:i,lag:Math.random()*.6,sw:(Math.random()-.5)*5,r:Math.random()*.25,ph:Math.random()*6})}}
 const jk=(rx,ry,a,b,l1,l2)=>{const mx=rx+Math.sin(a)*l1,my=ry+Math.cos(a)*l1;return[mx,my,mx+Math.sin(b)*l2,my+Math.cos(b)*l2]};
@@ -482,7 +500,7 @@ const rgbG=(u,f)=>{const S=f?[[217,58,48],[255,90,70]]:null;if(S){const q=1-u;re
 function draw(){const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,W,H);if(!D.length)initDots();
  const{x0,x1,cy}=Z,span=x1-x0,mx=(x0+x1)/2,sc=Math.min(1.3,Z.h/250),B=fo>.01?alloc(bones(fk,ev?ev.age:3.2)):null,fall=fk==='fall';
  const yw=(Math.sin(T*.35)*.3+(fk==='door'?.6:.85))*fo,cY=Math.cos(yw),sY=Math.sin(yw),pt=.45,cP=Math.cos(pt),sP=Math.sin(pt);let bi=0;
- D.forEach(p=>{const w=sg[Math.floor(p.u*(sg.length-1))];let X=x0+p.u*span-mx,Y=26-w*85*(1-.4*Math.abs(p.rn)),Zz=p.rn*140,b=0;
+ D.forEach(p=>{const w=sg[Math.floor(p.u*(sg.length-1))];let X=x0+p.u*span-mx,Y=26-w*(pred.k?85:14)*(1-.4*Math.abs(p.rn))+(pred.k?0:Math.sin(p.u*19-T*3.4)*7),Zz=p.rn*140,b=0;
   if(B){while(bi<B.length-1&&p.s>=B[bi].c0+B[bi].n)bi++;const q=bp(B[bi],p.s-B[bi].c0,B[bi].n);b=E(Math.max(0,Math.min(1,fo*1.6-p.lag)));
    X+=(q[0]*sc-X)*b;Y+=(q[1]*sc-Y)*b;Zz+=(q[2]*sc-Zz)*b;if(b<1){const a=(1-b)*p.sw,c=Math.cos(a),s2=Math.sin(a),X2=X*c+Zz*s2;Zz=-X*s2+Zz*c;X=X2}Y+=Math.sin(T*3+p.ph)*1.1*b}
   const k2=.2+.55*b;p.x+=(X-p.x)*k2;p.y+=(Y-p.y)*k2;p.z+=(Zz-p.z)*k2;
@@ -935,7 +953,7 @@ async function connectBackend(){
    REAL=true;cloudMode=!!s.cloud;on=!!s.power;$('#pw').setAttribute('aria-pressed',on);$('#led1').style.opacity=on?1:.15;$('#rl').style.opacity=on?1:.2;
    if(eventStream)eventStream.close();
    eventStream=new EventSource('/events');
-   eventStream.onmessage=m=>{const d=JSON.parse(m.data);sg.push(d.sig);sg.shift();UNT=!!d.untrained;if(d.label&&d.label!=='Quiet'&&KEY[d.label]){const k=KEY[d.label];if(!ev||ev.k!==k)ev={k,age:0,dur:99};pred={k,c:d.conf}}else if(d.untrained&&d.moving){pred={k:null,c:0};ev=ev||{k:'stand',age:0,dur:99}}else{ev=null;pred={k:null,c:.97}}};
+   eventStream.onmessage=m=>{const d=JSON.parse(m.data);window.aeLive&&aeLive(d);sg.push(d.sig);sg.shift();UNT=!!d.untrained;if(d.label&&d.label!=='Quiet'&&KEY[d.label]){const k=KEY[d.label];if(!ev||ev.k!==k)ev={k,age:0,dur:99};pred={k,c:d.conf}}else if(d.untrained&&d.moving){pred={k:null,c:0};ev=ev||{k:'stand',age:0,dur:99}}else{ev=null;pred={k:null,c:.97}}};
    INFO=await api('/api/info');
    if(INFO&&INFO.accuracy!=null)document.querySelector('#mdl .tag').textContent=INFO.trained_on_synthetic_only?'Synthetic-only model':isPublishedCnnPilot(INFO)?'Deployed CNN · recorded CSI':INFO.classes?.length<8?`Pilot · ${INFO.classes.length} classes`:'Trained model';
    const activeTab=$('#tabs button[aria-pressed="true"]');if(activeTab)panel(activeTab.dataset.t);
@@ -967,14 +985,28 @@ const H=['Use Chrome or Edge on a computer and a USB data cable. Click connect, 
 const shown=id=>{const e=document.getElementById(id);return !!e&&e.getClientRects().length>0};let last=-1;
 const update=()=>{const n=shown('wifiRoomPane')?2:shown('wifiStep')?1:0;if(n===last)return;last=n;[...list.children].forEach((li,i)=>li.className=i<n?'done':i===n?'now':'');hint.textContent=H[n]};
 new MutationObserver(update).observe(document.getElementById('overlay'),{subtree:true,attributes:true});update()})();</script>
-<script>(()=>{const frames={};const theme=()=>{const t=document.documentElement.dataset.theme;return t==='plum'?'plum':t==='latte'||true?'latte':'plum'};
-function frame(view){const key=view+theme();if(!frames[key]){const f=document.createElement('iframe');f.className='ae-view';f.title=view==='eval'?'Evaluation':'Neural network';
-f.dataset.view=view;f.src=`/neural-view.html?view=${view}&embedded=1&request=${key}&theme=${theme()}`;document.body.append(f);frames[key]=f}return frames[key]}
-window.aePreload=frame;window.aeView=view=>{const f=frame(view);f.classList.add('open');f.focus()};
-const close=()=>document.querySelectorAll('.ae-view.open').forEach(f=>f.classList.remove('open'));
-addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='aeris-neural-view-close')close()});
+<script>(()=>{const LIVE=true,frames={},back=document.createElement('div');back.className='ae-back';document.body.append(back);
+const theme=()=>{const t=document.documentElement.dataset.theme;return t==='plum'?'plum':t==='latte'||LIVE?'latte':'plum'};
+const say=(f,type)=>f.title!=='Evaluation'&&f.contentWindow?.postMessage({type:'aeris-neural-view-'+type,request:f.dataset.key},location.origin);
+function frame(view){const key=view+theme();if(!frames[key]){const f=document.createElement('iframe');f.className='ae-view';f.title=view==='eval'?'Evaluation':'Neural network';f.dataset.key=key;
+f.src=`/neural-view.html?view=${view}&embedded=1&request=${key}&theme=${theme()}`;document.body.append(f);frames[key]=f}return frames[key]}
+const close=()=>{document.querySelectorAll('.ae-view.open').forEach(f=>{f.classList.remove('open');say(f,'pause')});back.classList.remove('open')};
+window.aeView=view=>{close();const f=frame(view);f.classList.add('open');back.classList.add('open');say(f,'resume');f.focus()};back.onclick=close;
+addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.type==='aeris-neural-view-close')close();
+if(e.data?.type==='aeris-neural-view-ready'){const f=frames[e.data.request];if(f&&!f.classList.contains('open'))say(f,'pause')}});
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-document.querySelectorAll('#dock button').forEach(b=>{const v=b.dataset.open?(b.dataset.open==='results'?'eval':'net'):b.id==='evalOpen'?'eval':b.id==='netOpen'?'net':null;if(v)b.addEventListener('pointerenter',()=>frame(v),{once:true})});
-const l=document.createElement('link');l.rel='prefetch';l.href=true?'/simulation':'/real';document.head.append(l)})();</script>
+setTimeout(()=>frame('net'),2500);
+const l=document.createElement('link');l.rel='prefetch';l.href=LIVE?'/simulation':'/real';document.head.append(l)})();</script>
+<script>(()=>{const names=['Quiet','Walking','Clapping','Squatting','Jumping'],box=document.createElement('aside');box.className='ae-scores';box.hidden=true;document.body.append(box);
+window.aeLive=d=>{window.aeWait=!d.untrained&&!d.label;box.hidden=!!d.untrained;if(d.untrained)return;
+if(!d.probs){box.innerHTML=`Listening… ${Math.round((d.fill||0)*100)}%`;return}const top=d.probs.indexOf(Math.max(...d.probs));
+box.innerHTML='Model scores'+d.probs.map((p,i)=>`<div class="${i===top?'top':''}"><span>${names[i]}</span><i><b style="width:${p*100}%"></b></i><span>${Math.round(p*100)}</span></div>`).join('')};
+const card=document.createElement('section'),back=document.createElement('div');card.className='ae-card';card.setAttribute('role','dialog');card.setAttribute('aria-label','Movement model');back.className='ae-back';document.body.append(back,card);
+const close=()=>{card.classList.remove('open');back.classList.remove('open')};back.onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+addEventListener('click',e=>{if(!e.target.closest?.('#inf'))return;e.stopPropagation();e.preventDefault();const I=INFO||{},v2=I.input_version===2;
+card.innerHTML=`<button class="x" aria-label="Close">×</button><h2>Movement model</h2><div class="ae-flow"><span>52 Wi-Fi channels</span><em>→</em><span>1D-CNN</span><em>→</em><span>5 movements</span></div>
+<div class="ae-stats"><div><b>${I.accuracy?Math.round(I.accuracy*100)+'%':'–'}</b><small>accuracy on a new session</small></div><div><b>${v2?'6 s':'–'}</b><small>of signal per estimate</small></div><div><b>58,821</b><small>trainable parameters</small></div></div>
+<div class="ae-chips">${names.map(n=>`<span>${n}</span>`).join('')}</div><p>Trained on ${I.evaluated_takes||31} recordings from one person in one room. It can be wrong, especially elsewhere.</p>`;
+card.querySelector('.x').onclick=close;card.classList.add('open');back.classList.add('open')},true)})();</script>
 </body>
 </html>

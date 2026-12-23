@@ -131,6 +131,9 @@ body:not([data-view=net]) canvas{opacity:0;pointer-events:none}
 #dock .dk{width:auto!important;display:inline-flex!important;align-items:center;gap:8px;padding:0 16px!important;border-radius:999px!important;font:700 12px system-ui}
 #dock .dk[data-go=net]::after{content:"Network"}#dock .dk[data-go=eval]::after{content:"Results"}
 #evalbox{padding-top:76px}#evalbox .card{border-radius:22px}</style>
+<style>button:has(#ticon){display:none!important}
+.meta .pred{bottom:22px!important;min-width:280px;justify-content:space-between;gap:14px;padding:13px 20px!important;border-radius:18px!important;font-size:15px!important;box-shadow:0 12px 34px rgba(0,0,0,.22)}
+.meta .pred b{font-size:17px;font-weight:700}.meta .pred u{flex:1;width:auto;min-width:90px;height:8px}.meta .pred u i{background:linear-gradient(90deg,#7c3aed,#ec4899)}</style>
 </head>
 <body>
 <div class="glow" id="glow"></div>
@@ -189,7 +192,7 @@ for(let k=0;k<72;k++)nodes.push(mk(-1,k));
 const S=nodes.filter(n=>n.l>=0);
 S.forEach(a=>S.forEach(b=>{if(b.l===a.l+1)edges.push({a,b,w:Math.random()*2-1,off:Math.random(),ph:Math.random()*6.28})}));
 function layout(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,W*H>1.2e6?1.5:2);cv.width=W*dpr;cv.height=H*dpr;
- mx0=Math.max(W<700?30:56,W*.08);rx=W<700?104:Math.max(200,W*.15);colW=(W-mx0-rx)/(NL-1);const tz=118,bz=96;vs=Math.max(16,Math.min(36,(H-tz-bz-92)/(MAXN-1)));const blk=34+(MAXN-1)*vs+58;cy0=tz+Math.max(0,(H-tz-bz-blk)/2)+34+(MAXN-1)/2*vs;
+ mx0=rx=Math.max(W<700?78:130,W*.1);colW=(W-mx0-rx)/(NL-1);const tz=104,bz=150;vs=Math.max(16,Math.min(36,(H-tz-bz-92)/(MAXN-1)));const blk=34+(MAXN-1)*vs+58;cy0=tz+Math.max(0,(H-tz-bz-blk)/2)+34+(MAXN-1)/2*vs;
  S.forEach(n=>{n.lx=mx0+n.l*colW;n.ly=cy0+(n.i-(LAY[n.l].n-1)/2)*vs});if(!cam.x){cam.x=W/2;cam.y=H/2}}
 addEventListener('resize',layout);layout();
 cv.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});

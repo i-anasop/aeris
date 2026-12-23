@@ -8,6 +8,7 @@ sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "host"))
 from train_public import load, fit, FIVE
 from aeris.models import make
 from aeris.preprocess import hampel
+from aeris.config import STARTER_CLASSES
 
 LABELS = ["Quiet", "Walking", "Clapping", "Squatting", "Jumping"]
 FROM_PUBLIC = {"Standing": 0, "Walking": 1, "Hand swing": 2, "Squatting": 3, "Jumping jack": 4}
@@ -93,7 +94,7 @@ def main():
     torch.manual_seed(0); np.random.seed(0)
     final = fit(Net(), X, y, np.arange(len(y)), None, 12, 3e-3)
     held = results["across_sessions:mine_only"]
-    meta = dict(model="cnn1d_v2", classes=LABELS, accuracy=held["window"], macro_f1=held["macro_f1"],
+    meta = dict(model="cnn1d", input_version=2, classes=list(STARTER_CLASSES), accuracy=held["window"], macro_f1=held["macro_f1"],
                 evaluated_takes=held["takes"], evaluated_windows=held["windows"], final_epochs=12,
                 history=[], trained_on_synthetic_only=False,
                 evaluation="trained on one recording session, tested on the other; one person, one room")

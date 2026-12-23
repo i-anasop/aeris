@@ -477,8 +477,8 @@ class Classifier:
         else:
             metadata = s.meta
             state_dict = checkpoint
-        v2 = s.name == "cnn1d_v2"
-        model = s.make("cnn1d" if v2 else s.name, len(V2_BINS) if v2 else len(USE), len(metadata["classes"]))
+        v2 = metadata.get("input_version") == 2
+        model = s.make(s.name, len(V2_BINS) if v2 else len(USE), len(metadata["classes"]))
         model.load_state_dict(state_dict)
         model.eval()
         s.net, s.meta = model, metadata
@@ -487,7 +487,7 @@ class Classifier:
     def proba(s, w):                                             # w: [WIN,53], already divided by the room noise floor
         if s.name == "ensemble":
             return vote_probabilities([component.proba(w) for component in s.components])
-        if s.name == "cnn1d_v2":                               # w: [576,52] raw amplitudes
+        if s.meta.get("input_version") == 2:                               # w: [576,52] raw amplitudes
             with s.torch.no_grad():
                 return s.torch.softmax(s.net(s.torch.from_numpy(v2_input(w))), 1)[0].numpy()
         w = w[None]
@@ -506,7 +506,7 @@ class Classifier:
 def pipeline(clf, room):
     buf, base, probs, last, n, cal, calibration_start = [], None, [], ("Quiet", 0.0), 0, [], 0.0
     labels = clf.meta["classes"] if clf else CLASSES
-    v2, long_buf = bool(clf) and clf.name == "cnn1d_v2", []
+    v2, long_buf = bool(clf) and clf.meta.get("input_version") == 2, []
     while True:
         try: amps, truth, captured_at = FQ.get(timeout=.5)
         except queue.Empty:
@@ -534,7 +534,9 @@ def pipeline(clf, room):
             dev = x - base; row = np.interp(np.linspace(0, len(dev) - 1, 48), np.arange(len(dev)), np.abs(dev) / (6 * nf))
             moving = last[0] != "Quiet" if clf else float(np.std(np.mean(buf[-FS:], 1))) > .5 * nf if len(buf) > FS else False
             publish(dict(row=np.clip(row, 0, 1.15).round(3).tolist(), sig=float(np.clip(dev.mean() / (6 * nf), -1.2, 1.2)),
-                         label=last[0] if clf and ready and (not v2 or probs) else None, conf=last[1] if clf and ready else 0.0, moving=bool(moving), untrained=clf is None))
+                         label=last[0] if clf and ready and (not v2 or probs) else None, conf=last[1] if clf and ready else 0.0, moving=bool(moving), untrained=clf is None,
+                         fill=round(len(long_buf) / V2_FRAMES, 2) if v2 else 1.0,
+                         probs=np.mean(probs, 0).round(3).tolist() if probs else None))
         full = len(long_buf) == V2_FRAMES if v2 else len(buf) == WIN
         if clf and ready and full and n % (FS // 2) == 0:
             p = clf.proba(np.array(long_buf) if v2 else hampel(np.array(buf)) / nf); probs = (probs + [p])[-SMOOTH:]

@@ -599,6 +599,14 @@ header .brand-home{background:none!important;box-shadow:none!important;border:0!
 @view-transition{navigation:auto}
 </style>
 <style>.movement-option[aria-pressed=true] .option-copy,.movement-option[aria-pressed=true] .option-copy *{color:var(--ink)!important}</style>
+<style>.ae-back{position:fixed;inset:0;z-index:99;background:rgba(12,7,20,.55);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:.25s}
+.ae-back.open{opacity:1;visibility:visible}
+.ae-view{inset:auto!important;left:4vw!important;top:5vh!important;width:92vw!important;height:90vh!important;height:90dvh!important;border-radius:26px;box-shadow:0 40px 100px rgba(0,0,0,.45);transform:translateY(18px) scale(.96);transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1),visibility .25s!important}
+.ae-view.open{transform:none}.ae-th{width:56px!important;min-width:56px!important;height:30px!important;padding:0!important;position:relative;border-radius:999px!important;border:0!important;background:linear-gradient(120deg,#ffe2ad,#ffc3de)!important;cursor:pointer;overflow:hidden;font-size:0!important;align-self:center}
+.ae-th>*{display:none!important}
+.ae-th::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#ffb020 0 6px,#fff 7px);box-shadow:0 2px 6px #0003;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+:root:not([data-theme=latte]) .ae-th{background:linear-gradient(120deg,#231b47,#54276f)!important}
+:root:not([data-theme=latte]) .ae-th::after{transform:translateX(26px);background:transparent;box-shadow:inset -7px -5px 0 0 #f4edff}</style>
 </head>
 <body>
 <header><a class="brand-home" href="/" aria-label="Aeris home"><img src="/favicon.svg" alt=""><span>Aeris</span></a></header>
@@ -1142,14 +1150,17 @@ const H=['Use Chrome or Edge on a computer and a USB data cable. Click connect, 
 const shown=id=>{const e=document.getElementById(id);return !!e&&e.getClientRects().length>0};let last=-1;
 const update=()=>{const n=shown('wifiRoomPane')?2:shown('wifiStep')?1:0;if(n===last)return;last=n;[...list.children].forEach((li,i)=>li.className=i<n?'done':i===n?'now':'');hint.textContent=H[n]};
 new MutationObserver(update).observe(document.getElementById('overlay'),{subtree:true,attributes:true});update()})();</script>
-<script>(()=>{const frames={};const theme=()=>{const t=document.documentElement.dataset.theme;return t==='plum'?'plum':t==='latte'||false?'latte':'plum'};
-function frame(view){const key=view+theme();if(!frames[key]){const f=document.createElement('iframe');f.className='ae-view';f.title=view==='eval'?'Evaluation':'Neural network';
-f.dataset.view=view;f.src=`/neural-view.html?view=${view}&embedded=1&request=${key}&theme=${theme()}`;document.body.append(f);frames[key]=f}return frames[key]}
-window.aePreload=frame;window.aeView=view=>{const f=frame(view);f.classList.add('open');f.focus()};
-const close=()=>document.querySelectorAll('.ae-view.open').forEach(f=>f.classList.remove('open'));
-addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='aeris-neural-view-close')close()});
+<script>(()=>{const LIVE=false,frames={},back=document.createElement('div');back.className='ae-back';document.body.append(back);
+const theme=()=>{const t=document.documentElement.dataset.theme;return t==='plum'?'plum':t==='latte'||LIVE?'latte':'plum'};
+const say=(f,type)=>f.title!=='Evaluation'&&f.contentWindow?.postMessage({type:'aeris-neural-view-'+type,request:f.dataset.key},location.origin);
+function frame(view){const key=view+theme();if(!frames[key]){const f=document.createElement('iframe');f.className='ae-view';f.title=view==='eval'?'Evaluation':'Neural network';f.dataset.key=key;
+f.src=`/neural-view.html?view=${view}&embedded=1&request=${key}&theme=${theme()}`;document.body.append(f);frames[key]=f}return frames[key]}
+const close=()=>{document.querySelectorAll('.ae-view.open').forEach(f=>{f.classList.remove('open');say(f,'pause')});back.classList.remove('open')};
+window.aeView=view=>{close();const f=frame(view);f.classList.add('open');back.classList.add('open');say(f,'resume');f.focus()};back.onclick=close;
+addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.type==='aeris-neural-view-close')close();
+if(e.data?.type==='aeris-neural-view-ready'){const f=frames[e.data.request];if(f&&!f.classList.contains('open'))say(f,'pause')}});
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-document.querySelectorAll('#dock button').forEach(b=>{const v=b.dataset.open?(b.dataset.open==='results'?'eval':'net'):b.id==='evalOpen'?'eval':b.id==='netOpen'?'net':null;if(v)b.addEventListener('pointerenter',()=>frame(v),{once:true})});
-const l=document.createElement('link');l.rel='prefetch';l.href=false?'/simulation':'/real';document.head.append(l)})();</script>
+setTimeout(()=>frame('net'),2500);
+const l=document.createElement('link');l.rel='prefetch';l.href=LIVE?'/simulation':'/real';document.head.append(l)})();</script>
 </body>
 </html>
