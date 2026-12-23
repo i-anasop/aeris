@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="dashboard/favicon.svg" alt="Aeris logo" width="96">
+<img src="docs/poster.jpg" alt="Aeris: see movement through Wi-Fi signals. A person walks between a router and an ESP32." width="100%">
 
 # Aeris
 
@@ -16,8 +16,6 @@ An ESP32 reads how a 2.4 GHz signal changes as a person moves, and a neural netw
 ![Hardware](https://img.shields.io/badge/hardware-ESP32-333333)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
 
-<img src="docs/screenshots/landing.jpg" alt="Aeris landing page" width="860">
-
 </div>
 
 ## Overview
@@ -30,8 +28,8 @@ It is a university project for Artificial Neural Networks and Deep Learning, and
 
 <table>
 <tr>
+<td width="50%"><img src="docs/screenshots/landing.jpg" alt="Landing page"></td>
 <td width="50%"><img src="docs/screenshots/simulation.jpg" alt="Simulation page"></td>
-<td width="50%"><img src="docs/screenshots/closing.jpg" alt="The five movements"></td>
 </tr>
 </table>
 
@@ -105,61 +103,53 @@ flowchart LR
 | **Training** | 12 epochs, AdamW, one-cycle schedule, shift and gain augmentation |
 | **Weights** | [`host/pretrained/aeris_v2.pt`](host/pretrained/aeris_v2.pt), used by default |
 
-The code also contains a NumPy MLP written from scratch, a CNN-LSTM and a transformer.
+## Dataset
+
+31 recordings (about 26 minutes) made by the team lead with one ESP32 and router, in one room.
+
+| Movement | Quiet | Walking | Clapping | Squatting | Jumping |
+| --- | --- | --- | --- | --- | --- |
+| Recordings | 7 | 6 | 8 | 5 | 5 |
+
+The recordings are private and are not part of this repository.
 
 ## Results
 
-Scored on 31 recordings from **one person in one room**. Every number comes from recordings the model did not train on.
+Two tests, both on recordings the model did not train on:
 
-| Window accuracy | Mixed sessions (5-fold) | New session |
-| --- | --- | --- |
-| Previous design (3 s windows, noise-floor scaling) | 67% | 33% |
-| **Current design, trained on our recordings** | **70%** | **54%** |
-| Current design, pretrained on the public dataset first | 66% | 40% |
+- **Mixed sessions:** 5-fold cross-validation over whole recordings.
+- **New session:** train on one recording session, test on the other. This is closer to real use.
 
-"New session" means training on one recording session and testing on another, which is closest to real use. Chance is 20%.
+### Model comparison
 
-**Per movement, new session**
+| Network | Parameters | Mixed: accuracy | Mixed: macro-F1 | New session: accuracy | New session: macro-F1 |
+| --- | --- | --- | --- | --- | --- |
+| **1D-CNN (deployed)** | 58,821 | **70.3%** | **69.7%** | **53.8%** | **49.2%** |
+| MLP written from scratch in NumPy | 8,965 | 63.2% | 62.6% | 42.8% | 43.5% |
+| Transformer | 82,949 | 62.6% | 61.6% | 43.5% | 41.5% |
+| CNN-LSTM | 79,525 | 45.0% | 42.4% | 37.7% | 35.4% |
 
-| Movement | Precision | Recall |
-| --- | --- | --- |
-| Quiet | 90% | 77% |
-| Walking | 32% | 56% |
-| Clapping | 60% | 66% |
-| Squatting | 5% | 1% |
-| Jumping | 57% | 58% |
+The MLP uses two hand-made features per subcarrier; the others read the signal directly. Chance is about 20%.
 
-Squatting is mostly mistaken for walking.
+### Deployed model, per movement
 
-- 54% is still modest. Expect mistakes, and do not use this for anything that matters.
-- Nothing shows that the model works for another person or room.
-- The deployed file is trained on all 31 recordings; the table estimates how that method performs.
-- These designs were compared on the same small set of recordings, so the best number is likely a little optimistic.
+| Movement | Mixed: precision | Mixed: recall | New session: precision | New session: recall |
+| --- | --- | --- | --- | --- |
+| Quiet | 95% | 90% | 90% | 77% |
+| Walking | 66% | 65% | 32% | 56% |
+| Clapping | 79% | 53% | 60% | 66% |
+| Squatting | 62% | 62% | 5% | 1% |
+| Jumping | 54% | 80% | 57% | 58% |
 
-Reproduce with `research/finetune.py` and `research/baseline_current.py`.
+### Read these numbers with care
 
-## Experiments on a public dataset
+- One person, one room. Nothing shows the model works for anyone or anywhere else.
+- On a new session, squatting is mostly mistaken for walking.
+- Models and settings were compared on the same small dataset, so the best figures are likely a little optimistic.
+- Each network was trained once, with one random seed.
+- The deployed file is trained on all 31 recordings; the tables estimate how that method performs.
 
-To test how far the approach can go with more data, we trained a separate CNN on the public ESP32 CSI dataset by Zhe Yu Lim and Lee-Yeng Ong ([Mendeley Data](https://doi.org/10.17632/x4x5xttvwt.1), CC BY 4.0; [our copy](https://github.com/i-anasop/dataset)): 8 people, 3 rooms, 52 subcarriers. The five classes (standing, walking, squatting, jumping jack, hand swing) were fixed before training.
-
-| Test condition | Accuracy |
-| --- | --- |
-| Same people and rooms, unseen trials | 94.4% |
-| New people | 41.5% |
-| New people, after 2 trials per class from each | 88.8% |
-| New people, after 5 trials per class from each | 93.2% |
-| New room | 17.1% |
-| New room, after 2 trials per class per person | 77.1% |
-| New room, after 5 trials per class per person | 82.8% |
-| All 10 classes, same people and rooms | 88.5% |
-
-Chance is 20% for five classes. **The model does not carry over to new people or rooms by itself; a short recording of the user recovers most of the accuracy.** These are single-seed results from one dataset. The preprocessing was chosen on a validation person, after an earlier variant had already been scored on the test people.
-
-These research models are **not** deployed. Pretraining on this data lowered accuracy on our recordings, so the deployed model uses our data only. Reproduce it with:
-
-```shell
-python research/train_public.py --data path/to/dataset
-```
+Reproduce with `python research/compare_models.py path/to/recordings`.
 
 ## Run it yourself
 
@@ -191,17 +181,6 @@ python train_room.py --data ../data
 ```
 
 It prints precision and recall on takes left out of training and replaces the live model.
-
-### Record and train
-
-From `host/`:
-
-```shell
-python record_pilot.py --port COM5 --consent     # use your own serial port
-python -m aeris.train --data ../data --model cnn1d
-```
-
-These train the older experimental models. To rebuild the default model from your own recordings, run `research/finetune.py`. To run a different checkpoint, start the host with `python live.py --model path/to/model.pt`.
 
 ### Tests
 
@@ -236,6 +215,7 @@ aeris/
 ├── dashboard/    Landing page, guide, simulation and live UI
 ├── firmware/     ESP32 firmware (PlatformIO)
 ├── host/         Server, signal processing, training and tests
+├── research/     Model comparison and shared training code
 ├── docs/         Research notes, troubleshooting, screenshots
 ├── Dockerfile    Demo container
 └── render.yaml   Render service
