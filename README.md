@@ -10,6 +10,7 @@ An ESP32 reads how a 2.4 GHz signal changes as a person moves, and a neural netw
 
 [**Live demo**](https://getaeris.vercel.app) &nbsp;|&nbsp; [**How it works**](https://getaeris.vercel.app/how-it-works) &nbsp;|&nbsp; [**Simulation**](https://getaeris.vercel.app/simulation) &nbsp;|&nbsp; [Run it yourself](#run-it-yourself)
 
+[![Featured on GenZTech](https://img.shields.io/badge/featured-GenZTech-dc2991)](https://genztech.blog/p/aeris-nutech-wifi-movement-sensing-esp32/)
 [![CI](https://github.com/i-anasop/aeris/actions/workflows/ci.yml/badge.svg)](https://github.com/i-anasop/aeris/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-02A84B)
 ![Model](https://img.shields.io/badge/model-PyTorch%201D--CNN-ee4c2c)
@@ -17,6 +18,14 @@ An ESP32 reads how a 2.4 GHz signal changes as a person moves, and a neural netw
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
 
 </div>
+
+## Featured
+
+> 📰 **GenZTech Campus Radar** · December 2026
+>
+> ### [NUTECH Students Built a Wi-Fi Motion Sensor With No Camera](https://genztech.blog/p/aeris-nutech-wifi-movement-sensing-esp32/)
+>
+> A spotlight on how Aeris works, what it gets right and where it still fails.
 
 ## Overview
 
