@@ -635,6 +635,9 @@ class H(BaseHTTPRequestHandler):
         elif p in ("/neural-view.html", "/aeris-neural-net.html"):
             s.send_response(200); s.send_header("Content-Type", "text/html; charset=utf-8"); s.end_headers()
             s.wfile.write(open(os.path.join(HERE, "..", "dashboard", p[1:]), "rb").read())
+        elif p == "/movement.js":
+            s.send_response(200); s.send_header("Content-Type", "text/javascript; charset=utf-8"); s.end_headers()
+            s.wfile.write(open(os.path.join(HERE, "..", "dashboard", "movement.js"), "rb").read())
         elif p == "/real":
             s.send_response(200); s.send_header("Content-Type", "text/html; charset=utf-8"); s.end_headers()
             s.wfile.write(open(os.path.join(HERE, "..", "dashboard", "real.html"), "rb").read())

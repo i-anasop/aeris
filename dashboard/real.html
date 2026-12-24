@@ -420,6 +420,7 @@ header .brand-home{background:none!important;box-shadow:none!important;border:0!
  <div class="sh"><div><b id="datasetTitle">Training dataset</b><span class="tag">Summary · filenames only</span></div><button id="datasetClose" class="close-panel" aria-label="Close dataset summary"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
  <div class="dataset-content" id="datasetBody" aria-live="polite"><p class="note">Loading the dataset summary…</p></div>
 </div>
+<script src="/movement.js"></script>
 <script>
 const $$=q=>[...document.querySelectorAll(q)];
 const $=s=>document.querySelector(s),cv=$('#cv'),cx=cv.getContext('2d'),tr=document.createElement('canvas'),tx=tr.getContext('2d');
@@ -497,7 +498,14 @@ function bp(b,j,n){switch(b.t){
  case'gd':{const u=(j*PHI)%1,v=(j*PH2)%1;return[-130+((u*260-T*b.sc)%260+260)%260,108,-95+190*v]}}return[0,0,0]}
 const rgbH=h=>{const S=[[0,[47,191,113]],[.35,[200,217,58]],[.65,[255,154,43]],[1,[255,77,61]]];h=Math.max(0,Math.min(1,h));for(let k=1;k<4;k++)if(h<=S[k][0]){const a=S[k-1],b=S[k],t=(h-a[0])/(b[0]-a[0]);return a[1].map((v,i)=>v+(b[1][i]-v)*t)}return[255,77,61]};
 const rgbG=(u,f)=>{const S=f?[[217,58,48],[255,90,70]]:null;if(S){const q=1-u;return S[0].map((v,i)=>v+(S[1][i]-v)*q)}const A=[228,240,106],M=[70,219,169],Z=[61,140,240];return u<.5?A.map((v,i)=>v+(M[i]-v)*u*2):M.map((v,i)=>v+(Z[i]-v)*(u-.5)*2)};
-function draw(){const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,W,H);if(!D.length)initDots();
+/* The moving figure is the same one the Simulation page draws (movement.js). */
+const stage=AerisMovement.createStage({dots:1650,kind:'walk'});let drawn=performance.now();
+const stillMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){const now=performance.now(),dt=Math.min(.05,(now-drawn)/1000);drawn=now;
+const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,W,H);if(!D.length)initDots();
+if(fo>.01){const{x0,x1,cy}=Z;stage.setMovement(fk);stage.update(stillMotion?0:dt,fo);
+  stage.draw(cx,{mx:(x0+x1)/2,cy,sc:Math.min(1.3,Z.h/250),span:x1-x0,fo,dt,W,theme:document.documentElement.dataset.theme==='plum'?'dark':'latte',waveFn:u=>sg[Math.floor(u*(sg.length-1))]});
+  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';return}
  const{x0,x1,cy}=Z,span=x1-x0,mx=(x0+x1)/2,sc=Math.min(1.3,Z.h/250),B=fo>.01?alloc(bones(fk,ev?ev.age:3.2)):null,fall=fk==='fall';
  const yw=(Math.sin(T*.35)*.3+(fk==='door'?.6:.85))*fo,cY=Math.cos(yw),sY=Math.sin(yw),pt=.45,cP=Math.cos(pt),sP=Math.sin(pt);let bi=0;
  D.forEach(p=>{const w=sg[Math.floor(p.u*(sg.length-1))];let X=x0+p.u*span-mx,Y=26-w*(pred.k?85:14)*(1-.4*Math.abs(p.rn))+(pred.k?0:Math.sin(p.u*19-T*3.4)*7),Zz=p.rn*140,b=0;
