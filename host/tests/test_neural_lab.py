@@ -1,3 +1,4 @@
+"""Tests for the local training lab."""
 import os
 import tempfile
 import time

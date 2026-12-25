@@ -1,3 +1,4 @@
+"""Tests that the shipped model matches what the dashboard expects."""
 import os, sys, unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))

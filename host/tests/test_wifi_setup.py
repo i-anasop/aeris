@@ -1,3 +1,4 @@
+"""Tests for Wi-Fi setup over serial."""
 import json
 import threading
 import unittest

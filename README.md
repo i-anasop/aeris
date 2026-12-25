@@ -198,6 +198,20 @@ cd host && python -m unittest discover -s tests -v    # Python tests
 pio run -d firmware                                   # firmware build, from the repo root
 ```
 
+## Reproducing the results
+
+The scripts fix their random seeds and split by whole recordings. The reported numbers were produced with Python 3.11, PyTorch 2.15 and NumPy 2.4 on a CPU; other versions can differ slightly.
+
+```shell
+pip install -r host/requirements.txt
+python research/compare_models.py path/to/recordings     # model comparison
+python research/baseline_current.py path/to/recordings   # earlier design
+```
+
+Our 31 recordings are private and are not in this repository; they can be shared with the course instructor. Anyone else can record their own with `host/record_pilot.py`.
+
+Changes between versions are listed in the [changelog](CHANGELOG.md).
+
 ## Deployment
 
 | Part | Where |
@@ -240,6 +254,7 @@ Help with problems is in the [troubleshooting guide](docs/TROUBLESHOOTING.md).
 | Inshal Raza Rabbani | [@Inshal-Rabbani](https://github.com/Inshal-Rabbani) |
 | Rehan Malik | [@i-rehanop](https://github.com/i-rehanop) |
 | Ismail Shah | [@i-ismailop](https://github.com/i-ismailop) |
+| Moeen | |
 
 ## Contributing
 

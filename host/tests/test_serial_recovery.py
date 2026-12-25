@@ -1,3 +1,4 @@
+"""Tests for serial connection recovery."""
 import unittest
 
 from live import Esp, READY_EVT, S, _parse_net_line, _parse_scan_error_line

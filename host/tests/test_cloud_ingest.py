@@ -1,3 +1,4 @@
+"""Tests for authenticated cloud CSI upload."""
 import json
 import os
 import threading
