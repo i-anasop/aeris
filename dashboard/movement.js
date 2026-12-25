@@ -106,7 +106,7 @@ function events(k, a0, a1) {
   const out = [], T = PERIOD[k]; if (!T || a1 <= a0) return out;
   const add = (off, type, p, fn, min) => { for (let n = Math.floor((a0 - off) / T); n <= Math.floor((a1 - off) / T); n++) { const t = n * T + off; if (t > a0 && t <= a1 && t > (min || 0)) out.push(Object.assign({ type, p }, fn(t))); } };
   if (k === 'walk') [0, 1].forEach(i => add(i * T / 2, 'step', .5, t => { const A = ankleAt('walk', t, i); return { x: A[0] + 6, y: 108, z: i ? 9 : -9 }; }, .9));
-  else if (k === 'clap') add(0, 'clap', 1, t => { const g = clapGeom(t), x = g.S.nk[0] + 37; return { x: x * Math.cos(.72), y: g.S.nk[1] + 14, z: -x * Math.sin(.72) }; }, .6);
+  else if (k === 'clap') add(0, 'clap', 1, t => { const g = clapGeom(t), x = g.S.nk[0] + 37; return { x: x * Math.cos(.92), y: g.S.nk[1] + 10, z: -x * Math.sin(.92) }; }, .6);
   else if (k === 'squat') { add(SQUAT.down, 'press', .6, () => ({ x: FX, y: 108, z: 0 })); add(SQUAT.down + SQUAT.hold, 'rise', 1, () => ({ x: 0, y: 108, z: 0 })); add(SQUAT.down + SQUAT.hold + SQUAT.up, 'settle', .3, () => ({ x: FX, y: 108, z: 0 })); }
   else if (k === 'jump') { add(JUMP.t2, 'takeoff', .55, () => ({ x: FX, y: 108, z: 0 })); add(JUMP.t3, 'land', 1, () => ({ x: FX, y: 108, z: 0 })); }
   return out;
@@ -139,15 +139,11 @@ function addHand(B, wr, z, hd, i, cz) {
   const a = [wr[0] + d[0] * 4 + W3[0] * 6, wr[1] + d[1] * 4 + W3[1] * 6, z + W3[2] * 6], v = [d[0] * .8 + W3[0] * .55 + cvec[0] * .3 * (1 - cz), d[1] * .8 + W3[1] * .55, d[2] * .8 + W3[2] * .55 + cvec[2] * .3], l = Math.hypot(v[0], v[1], v[2]) / 9;
   B.push({ t: 'cy', a, b: [a[0] + v[0] / l, a[1] + v[1] / l, a[2] + v[2] / l], r0: 1.6, r1: 1.1, w: 9, sz: 1, fine: 1 });
 }
-/* CLAP HANDS: palms show to the viewer when apart and turn to face each other as they meet. side: -1 left, 1 right */
+/* CLAP HANDS: small, dotted like the body; fingers point up and forward so the two hands meet flat. side: -1 left, 1 right */
 function clapHand(B, wr, side, open) {
-  const k = 1.3, beta = lerp(1.3, .12, open), wd = [Math.sin(beta), 0, Math.cos(beta) * side], up = [.22, -.975, 0];
-  const at = (u, h) => [wr[0] + (wd[0] * u + up[0] * h) * k, wr[1] + (wd[1] * u + up[1] * h) * k, wr[2] + (wd[2] * u + up[2] * h) * k];
-  const palm = [at(-7, 1), at(7, 1), at(8, 15), at(-8, 15)];
-  B.push({ t: 'pl', o: palm[0], u: [palm[3][0] - palm[0][0], palm[3][1] - palm[0][1], palm[3][2] - palm[0][2]], v: [palm[1][0] - palm[0][0], palm[1][1] - palm[0][1], palm[1][2] - palm[0][2]], w: 70, cols: 6, fine: 1, hand: 'palm' });
-  [[-6, 11, -2], [-2, 14, -.7], [2.2, 13.5, .8], [6.2, 10, 2.4]].forEach(([u, len, fan]) =>
-    B.push({ t: 'cy', a: at(u, 15), b: at(u + fan * (.3 + .7 * open), 15 + len), r0: 1.6, r1: 1.2, w: 18, sz: 1, fine: 1, hand: 'finger' }));
-  B.push({ t: 'cy', a: at(6.5, 4), b: at(10 + 8 * open, 13), r0: 2, r1: 1.4, w: 20, sz: 1, fine: 1, hand: 'thumb' });
+  const tip = [wr[0] + 7, wr[1] - 14, wr[2] + side * 4 * open];
+  B.push({ t: 'cy', a: wr, b: tip, r0: 4.6, r1: 2.6, w: 46, sz: .55, fine: 1 });
+  B.push({ t: 'cy', a: [wr[0] + 1, wr[1] - 3, wr[2]], b: [wr[0] + 9, wr[1] - 7, wr[2] + side * 3], r0: 1.9, r1: 1.2, w: 10, fine: 1 });
 }
 function bones(P, cz, clk) {
   const B = [], cyl = (a, b, r0, r1, w, sz) => B.push({ t: 'cy', a, b, r0, r1, w, sz }), sph = (c, r, w) => B.push({ t: 'sp', c, r, w });
@@ -159,13 +155,14 @@ function bones(P, cz, clk) {
     const za = (i ? 21 : -21) * (1 - cz), zl = i ? 9 : -9, a = A[i], l = jk(hp[i][0], hp[i][1], P.leg[i][0], P.leg[i][1], 52, 50);
     if (cz > .001) {   // arms move side to side in front of the chest, elbows out
       const side = i ? 1 : -1, o = P.open === undefined ? .5 : P.open, mix = (p, q) => [lerp(p[0], q[0], cz), lerp(p[1], q[1], cz), lerp(p[2], q[2], cz)];
-      const s0 = mix([sh[i][0], sh[i][1], side * 21], [nk[0], nk[1] + 6, side * 19]), el = mix([a[0], a[1], side * 21], [nk[0] + 12, nk[1] + 37, side * (26 + 12 * o)]), wr = mix([a[2], a[3], side * 21], [nk[0] + 34, nk[1] + 27 - 4 * o, side * (4 + 30 * o)]);
-      cyl(s0, el, 7, 5.5, 90); cyl(el, wr, 5.5, 3.8, 80); clapHand(B, wr, side, o);
+      const s0 = mix([sh[i][0], sh[i][1], side * 21], [nk[0], nk[1] + 6, side * 19]), el = mix([a[0], a[1], side * 21], [nk[0] + 14, nk[1] + 44, side * (25 + 13 * o)]), wr = mix([a[2], a[3], side * 21], [nk[0] + 43, nk[1] + 19 - 2 * o, side * (4.5 + 26 * o)]);
+      const n0 = B.length; cyl(s0, el, 6, 4.6, 90); cyl(el, wr, 4.8, 3.4, 90); clapHand(B, wr, side, o); B.slice(n0).forEach(b => { b.arm = 1; });
     } else { L(sh[i], [a[0], a[1]], za, 7, 5.5, 90); L([a[0], a[1]], [a[2], a[3]], za, 5.5, 4.2, 80); addHand(B, [a[2], a[3]], za, P.arm[i][1], i, 0); }
     L(hp[i], [l[0], l[1]], zl, 10, 7.5, 150); L([l[0], l[1]], [l[2], l[3]], zl, 7.5, 5.5, 130); L([l[2], l[3]], [l[2] + 15, l[3] + 3], zl, 5, 3.6, 26); sph([l[2] + 15, l[3] + 3, zl], 5.8, 30);
   });
   if (cz > .001) {   // turn the body toward the viewer
-    const th = .72 * cz, c = Math.cos(th), sn2 = Math.sin(th), turn = p => [p[0] * c + p[2] * sn2, p[1], -p[0] * sn2 + p[2] * c], vec = turn;
+    const th = .92 * cz, c = Math.cos(th), sn2 = Math.sin(th), turn = p => [p[0] * c + p[2] * sn2, p[1], -p[0] * sn2 + p[2] * c], vec = turn;
+    B.forEach(b => { b.w *= b.arm ? 1 + .15 * cz : 1 - .2 * cz; });   // arms stand out from the body
     B.forEach(b => { if (b.t === 'cy') { b.a = turn(b.a); b.b = turn(b.b); } else if (b.t === 'sp') b.c = turn(b.c); else if (b.t === 'pl') { b.o = turn(b.o); b.u = vec(b.u); b.v = vec(b.v); } });
   }
   return B;
@@ -273,26 +270,6 @@ function createStage(opt) {
       }
     });
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    if (clapAmt > .02) {
-      const at2 = (x, y, z) => { pj(x, y, z); return [PJ[0], PJ[1]]; }, mixp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-      const hands = B.filter(b => b.hand).map(b => b.t === 'pl' ? { poly: [b.o, b.o.map((v, i) => v + b.u[i]), b.o.map((v, i) => v + b.u[i] + b.v[i]), b.o.map((v, i) => v + b.v[i])].map(p => at2(...p)) } : { a: at2(...b.a), b: at2(...b.b), w: b.r0 * 2.3 * sc });
-      ctx.save(); ctx.globalAlpha = clapAmt; ctx.lineCap = ctx.lineJoin = 'round';
-      for (let h = 0; h < 2; h++) {
-        const parts = hands.slice(h * 6, h * 6 + 6);
-        [[5 * sc, dark ? '#131019' : '#f8f6fb'], [0, dark ? '#4a2450' : '#f6d3e8']].forEach(([extra, col]) => parts.forEach(p => {
-          ctx.strokeStyle = ctx.fillStyle = col; ctx.beginPath();
-          if (p.poly) { p.poly.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.lineWidth = 3 * sc + extra; ctx.stroke(); ctx.fill(); }
-          else { ctx.moveTo(p.a[0], p.a[1]); ctx.lineTo(p.b[0], p.b[1]); ctx.lineWidth = p.w + extra; ctx.stroke(); }
-        }));
-        ctx.fillStyle = dark ? '#ffc3e4' : '#b0186f';
-        const dot = q => { ctx.beginPath(); ctx.arc(q[0], q[1], 1.15 * sc, 0, 7); ctx.fill(); };
-        parts.forEach(p => {
-          if (p.poly) for (let r = 0; r <= 4; r++) for (let c = 0; c <= 3; c++) dot(mixp(mixp(p.poly[0], p.poly[1], r / 4), mixp(p.poly[3], p.poly[2], r / 4), c / 3));
-          else for (let r = 0; r <= 4; r++) dot(mixp(p.a, p.b, r / 4));
-        });
-      }
-      ctx.restore();
-    }
   };
   return S;
 }
