@@ -1,78 +1,75 @@
 {
   "title": "Real-time Wi-Fi sensing pilot",
   "model": "1D-CNN",
-  "epochs": 50,
+  "epochs": 12,
   "participant_count": 1,
   "room_count": 1,
   "recording_count": 31,
   "training": {
-    "training_takes": 19,
-    "training_windows": 631,
-    "augmented_training_windows": 1893,
-    "validation_takes": 6,
-    "validation_windows": 232,
-    "held_out_takes": 6,
-    "held_out_windows": 112,
-    "window_accuracy": 0.607,
-    "macro_f1": 0.605
+    "mixed_window_accuracy": 0.703,
+    "mixed_macro_f1": 0.697,
+    "window_accuracy": 0.538,
+    "macro_f1": 0.492,
+    "takes": 31,
+    "windows": 733
   },
   "classes": [
     {
       "name": "Clapping",
       "files": [
-        "P01_roomA_person_clapping_1797072326750.csv",
-        "P01_roomA_person_clapping_1797072375745.csv",
-        "P01_roomA_person_clapping_1797072418410.csv",
-        "P01_roomA_person_clapping_1797077387648.csv",
-        "P01_roomA_person_clapping_1797077492362.csv",
-        "P01_roomA_person_clapping_1797149692840.csv",
-        "P01_roomA_person_clapping_1797149756582.csv",
-        "P01_roomA_person_clapping_1797149814138.csv"
+        "clapping_take_01.csv",
+        "clapping_take_02.csv",
+        "clapping_take_03.csv",
+        "clapping_take_04.csv",
+        "clapping_take_05.csv",
+        "clapping_take_06.csv",
+        "clapping_take_07.csv",
+        "clapping_take_08.csv"
       ]
     },
     {
       "name": "Jumping",
       "files": [
-        "P01_roomA_person_jumping_1797072611233.csv",
-        "P01_roomA_person_jumping_1797072669484.csv",
-        "P01_roomA_person_jumping_1797072723142.csv",
-        "P01_roomA_person_jumping_1797077625875.csv",
-        "P01_roomA_person_jumping_1797078180774.csv"
+        "jumping_take_01.csv",
+        "jumping_take_02.csv",
+        "jumping_take_03.csv",
+        "jumping_take_04.csv",
+        "jumping_take_05.csv"
       ]
     },
     {
       "name": "Squatting",
       "files": [
-        "P01_roomA_person_squatting_1797072470900.csv",
-        "P01_roomA_person_squatting_1797072518393.csv",
-        "P01_roomA_person_squatting_1797072564073.csv",
-        "P01_roomA_person_squatting_1797077857561.csv",
-        "P01_roomA_person_squatting_1797077964090.csv"
+        "squatting_take_01.csv",
+        "squatting_take_02.csv",
+        "squatting_take_03.csv",
+        "squatting_take_04.csv",
+        "squatting_take_05.csv"
       ]
     },
     {
       "name": "Walking",
       "files": [
-        "P01_roomA_person_walking_1797072174986.csv",
-        "P01_roomA_person_walking_1797072224122.csv",
-        "P01_roomA_person_walking_1797072268821.csv",
-        "P01_roomA_person_walking_1797077172062.csv",
-        "P01_roomA_person_walking_1797077277955.csv",
-        "P01_roomA_person_walking_1797149623009.csv"
+        "walking_take_01.csv",
+        "walking_take_02.csv",
+        "walking_take_03.csv",
+        "walking_take_04.csv",
+        "walking_take_05.csv",
+        "walking_take_06.csv"
       ]
     },
     {
       "name": "Quiet",
       "files": [
-        "P01_roomA_quiet_1797071848930.csv",
-        "P01_roomA_quiet_1797071993542.csv",
-        "P01_roomA_quiet_1797072084435.csv",
-        "P01_roomA_quiet_1797076866197.csv",
-        "P01_roomA_quiet_1797077005646.csv",
-        "P01_roomA_quiet_1797146248506.csv",
-        "P01_roomA_quiet_1797146853122.csv"
+        "quiet_take_01.csv",
+        "quiet_take_02.csv",
+        "quiet_take_03.csv",
+        "quiet_take_04.csv",
+        "quiet_take_05.csv",
+        "quiet_take_06.csv",
+        "quiet_take_07.csv"
       ]
     }
   ],
-  "notice": "This public index contains filenames and summary metrics only. CSV contents and downloads are not provided."
+  "notice": "Summary only. Recordings are private; the names shown are placeholders."
 }

@@ -226,7 +226,7 @@ The hosted backend is a **shared demo** without per-user storage. It may sleep w
 ## Privacy and limitations
 
 - No images or audio are captured. CSI is still sensor data and can reveal movement, so record people only with consent.
-- Keep real names out of filenames. The published dataset summary shows filenames, which include labels and times.
+- Keep real names out of filenames. The published dataset summary uses placeholder names.
 - Aeris does not identify people or estimate their position.
 - Do not expose the local host (port 8000) to the internet.
 

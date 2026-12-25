@@ -4,6 +4,7 @@
   python live.py --model models/mlp.json  choose a trained model (default: the first one found in models/)
 Open http://localhost:8000"""
 import argparse, csv, glob, hashlib, hmac, json, os, queue, re, secrets, socket, threading, time
+from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
 import numpy as np
@@ -570,7 +571,10 @@ class H(BaseHTTPRequestHandler):
                 s.send_header(name, value)
         s.end_headers(); s.wfile.write(b)
     def body(s):
-        n = int(s.headers.get("Content-Length", 0)); return json.loads(s.rfile.read(n) or b"{}") if n else {}
+        n = int(s.headers.get("Content-Length", 0))
+        if not 0 <= n <= 1_000_000:          # no request the dashboard sends is near this
+            s.close_connection = True; return {}
+        return json.loads(s.rfile.read(n) or b"{}") if n else {}
 
     def do_GET(s):
         p = s.path.split("?")[0]
@@ -658,6 +662,9 @@ class H(BaseHTTPRequestHandler):
     def do_POST(s):
         global CALIBRATION_START, NETS_ERROR
         p = s.path.split("?")[0]
+        origin = s.headers.get("Origin")
+        if not S["cloud"] and origin and urlsplit(origin).netloc != s.headers.get("Host"):
+            return s.js(dict(ok=False, error="Requests from other websites are not allowed."), 403)
         if p in ("/api/csi", "/api/usb/ingest"):
             if not S["cloud"]:
                 return s.js(dict(ok=False, error="Cloud CSI ingest is disabled."), 404)
@@ -823,6 +830,7 @@ class H(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--demo", action="store_true"); ap.add_argument("--model")
     ap.add_argument("--http", type=int, default=int(os.environ.get("PORT", "8000")))
+    ap.add_argument("--host", help="address to listen on; default is this computer only (all addresses in cloud mode)")
     a = ap.parse_args(); S["demo"] = a.demo
     S["cloud"] = os.environ.get("AERIS_CLOUD_MODE", "").lower() in ("1", "true", "yes")
     if S["cloud"] and not os.environ.get("AERIS_INGEST_TOKEN"):
@@ -855,7 +863,7 @@ def main():
     room = Room(os.path.join(HERE, "models", "room_profile.json")); S["calibrated"] = room.calibrated
     H.esp, H.room = (DemoEsp() if a.demo else Esp()), room
     H.lab = NeuralLab(os.path.abspath(os.path.join(HERE, "..", "data")))
-    srv = ThreadingHTTPServer(("0.0.0.0", a.http), H); srv.daemon_threads = True
+    srv = ThreadingHTTPServer((a.host or ("0.0.0.0" if S["cloud"] else "127.0.0.1"), a.http), H); srv.daemon_threads = True
     threading.Thread(target=pipeline, args=(clf, room), daemon=True).start()
     print(f"Aeris: http://localhost:{a.http}  ({'DEMO: simulated ESP32' if a.demo else 'real ESP32'}; model: {clf.name if clf else 'none yet, run train.py'})")
     srv.serve_forever()

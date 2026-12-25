@@ -6,4 +6,4 @@ COPY host ./host
 COPY dashboard ./dashboard
 WORKDIR /app/host
 EXPOSE 8000
-CMD ["python", "live.py", "--demo"]
+CMD ["python", "live.py", "--demo", "--host", "0.0.0.0"]

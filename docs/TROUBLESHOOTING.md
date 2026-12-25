@@ -6,7 +6,7 @@
 - If port 8000 is already in use, start the host with `python live.py --http 8001` and open `http://localhost:8001`.
 - Use `python live.py --demo` to check the dashboard without an ESP32; it generates synthetic signal data and is not a real CSI or model evaluation.
 - Run `live.py` and the `python -m aeris.train` command from `host/`; the package and default data paths assume that working directory.
-- The local HTTP server binds to all network interfaces. Keep port 8000 on a trusted network, use your firewall, and do not port-forward it to the public internet.
+- The local server listens on this computer only. `python live.py --host 0.0.0.0` opens it to your network; use that only on a network you trust, and never port-forward it.
 - For local inference, `python live.py --model <path>` selects a model file; without `--model`, the host uses the first available model in `host/models/`.
 
 ## USB and browser

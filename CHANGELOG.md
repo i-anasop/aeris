@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (25 December 2026) - security and consistency
+
+- The local server now listens on this computer only and rejects requests from other websites.
+- Request size limit and browser security headers.
+- Public dataset summary shows current results and placeholder names instead of real filenames.
+
 ## 1.2.0 (25 December 2026) - final submission
 
 - Live and Simulation share one movement animation (`dashboard/movement.js`).

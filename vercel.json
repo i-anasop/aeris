@@ -2,12 +2,47 @@
   "outputDirectory": "dashboard",
   "cleanUrls": true,
   "redirects": [
-    { "source": "/", "destination": "/landing.html", "permanent": false }
+    {
+      "source": "/",
+      "destination": "/landing.html",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://aeris-backend-i-anasop.onrender.com/api/:path*" },
-    { "source": "/events", "destination": "https://aeris-backend-i-anasop.onrender.com/events" },
-    { "source": "/simulation", "destination": "/simulation.html" },
-    { "source": "/lab", "destination": "/simulation.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://aeris-backend-i-anasop.onrender.com/api/:path*"
+    },
+    {
+      "source": "/events",
+      "destination": "https://aeris-backend-i-anasop.onrender.com/events"
+    },
+    {
+      "source": "/simulation",
+      "destination": "/simulation.html"
+    },
+    {
+      "source": "/lab",
+      "destination": "/simulation.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
   ]
 }
