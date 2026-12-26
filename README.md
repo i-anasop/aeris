@@ -254,7 +254,7 @@ Help with problems is in the [troubleshooting guide](docs/TROUBLESHOOTING.md).
 | Inshal Raza Rabbani | [@Inshal-Rabbani](https://github.com/Inshal-Rabbani) |
 | Rehan Malik | [@i-rehanop](https://github.com/i-rehanop) |
 | Ismail Shah | [@i-ismailop](https://github.com/i-ismailop) |
-| Moeen | |
+| Moeen | [@m-moeen](https://github.com/muhammad-moeen) |
 
 ## Contributing
 
