@@ -213,7 +213,7 @@ function createStage(opt) {
     const mx = v.mx, cy = v.cy, sc = v.sc, span = v.span, fo = v.fo, dt = v.dt || .016, W = v.W || 1e4, dark = v.theme !== 'latte', spr = sprites(v.theme), clk = S.clock;
     const clapAmt = S.kind === 'clap' ? sm(S.w) : S.prev === 'clap' ? 1 - sm(S.w) : 0;
     const B = alloc(bones(curPose(), clapAmt, clk), S.n), D = S.D, n = D.length, waveFn = v.waveFn;
-    const yaw = .8 - .18 * clapAmt + .09 * Math.sin(clk * .45), cY = Math.cos(yaw), sY = Math.sin(yaw), ww = span / sc * .92;
+    const yaw = .8 - .18 * clapAmt + .09 * Math.sin(clk * .45), cY = Math.cos(yaw), sY = Math.sin(yaw), ww = span / sc / cY * .92;
     const pj = (x, y, z) => { const xr = x * cY + z * sY, zr = -x * sY + z * cY, k = PD / (PD + y * SP + zr * CP); PJ[0] = mx + xr * k * sc; PJ[1] = cy + (y * CP - zr * SP) * k * sc; PJ[2] = k; };
     ctx.globalCompositeOperation = 'source-over';
     if (S.kind !== 'quiet') {
@@ -225,9 +225,19 @@ function createStage(opt) {
     const fa = sm(fo), FW = [];
     S.fx.forEach(e => { if (e.xf !== undefined) { const tau = clk - e.t0; FW.push({ x: e.xf - S.g, z: e.z, r: tau * 95, A: e.p * Math.exp(-2.4 * tau) }); } });
     if (fa > .01) {
-      pj(0, 108, 0);
-      const floorY = lerp(cy + 14, PJ[1], fa), ripples = FW.map(f => ({ x: mx + f.x * sc, r: f.r * sc, A: f.A }));
-      field(ctx, { x0: mx - span / 2, x1: mx + span / 2, y: floorY, t: clk, theme: v.theme, alpha: .75 * fa, scroll: S.g * sc, ripples });
+      const sx = 20, HL = Math.ceil(span / 2 / sc / cY + 60), L2 = 2 * HL, cols = Math.ceil(L2 / sx), fi = dark ? 40 : 38;
+      for (let i = 0; i < cols; i++) {
+        const xw = (((i * sx - S.g) % L2) + L2) % L2 - HL;
+        for (let r = 0; r < 7; r++) {
+          const zw = -105 + r * 35; let boost = 0;
+          for (let q = 0; q < FW.length; q++) { const f = FW[q], d = Math.hypot(xw - f.x, zw - f.z), e = (d - f.r) / 10; boost += Math.exp(-e * e) * f.A; }
+          boost = Math.min(1, boost); pj(xw, 108 - 16 * boost, zw);
+          if (PJ[0] < -20 || PJ[0] > W + 20) continue;
+          let ef = 1 - Math.abs(PJ[0] - mx) / (span * .5); ef = ef < 0 ? 0 : Math.sqrt(ef);
+          const al = fa * (.42 * ef * (1 - .35 * Math.abs(zw) / 105) + .5 * boost * (ef > 0 ? 1 : 0)); if (al < .02) continue;
+          const rr = (1.15 + 1.1 * boost) * sc * PJ[2]; ctx.globalAlpha = al; ctx.drawImage(spr[boost > .15 ? 14 : fi], PJ[0] - rr, PJ[1] - rr, rr * 2, rr * 2);
+        }
+      }
     }
     /* the dot field / figure */
     let bi = 0; const aMul = dark ? 1 : 1;
@@ -243,10 +253,8 @@ function createStage(opt) {
         Y += Math.sin(clk * 3 + p.ph) * .6 * b;
       }
       const k2 = 1 - Math.exp(-(14 + 90 * b) * dt); p.x += (X - p.x) * k2; p.y += (Y - p.y) * k2; p.z += (Z - p.z) * k2;
-      { const turn = yaw * b, c = Math.cos(turn), s2 = Math.sin(turn), xr = p.x * c + p.z * s2, zr = -p.x * s2 + p.z * c, q = PD / (PD + p.y * SP + zr * CP);
-        PJ[0] = mx + xr * q * sc; PJ[1] = cy + (p.y * CP - zr * SP) * q * sc; PJ[2] = q; }
-      const k = PJ[2], rr = Math.max(.9, (1.8 - .25 * b) * (fine ? .78 : 1) * sc * k);
-      ctx.globalAlpha = (.42 + .58 * clamp((k - .78) / .42)) * b * aMul;
+      pj(p.x, p.y, p.z); const k = PJ[2], rr = Math.max(.9, (1.8 - .25 * b) * (fine ? .78 : 1) * sc * k);
+      ctx.globalAlpha = (.42 + .58 * clamp((k - .78) / .42)) * (.5 + .5 * b) * aMul;
       ctx.drawImage(spr[Math.round(clamp((p.y + 110) / 218) * (NP - 1))], PJ[0] - rr, PJ[1] - rr, rr * 2, rr * 2);
     }
     /* accents: clap ring + sparks, rising halo on a squat, nothing heavier than dots */
@@ -265,26 +273,22 @@ function createStage(opt) {
   };
   return S;
 }
-/* The dot field between the ESP32 (left) and the router (right): still dots, with a short ridge of
-   about four columns that leaves the ESP32 and travels to the router. Shared by Simulation and Live. */
+/* Quiet state on Simulation and Live: a wide 3D field of still dots, with a short wave of about four
+   columns leaving the ESP32 (left) and travelling to the router (right). */
 function field(ctx, v) {
-  const dark = v.theme !== 'latte', t = v.t, x0 = v.x0, span = v.x1 - v.x0, mid = x0 + span / 2;
-  const gap = Math.max(11, Math.min(17, span / 72)), cols = Math.max(12, Math.floor(span / gap)), dx = span / cols, rows = 5;
-  const period = 2.8, travel = 2.4, age = t % period;
-  const head = v.pulse && age < travel ? x0 - 3 * dx + (span + 6 * dx) * (age / travel) : -1e5;
-  const shift = (((v.scroll || 0) % dx) + dx) % dx, base = dark ? [150, 134, 180] : [128, 108, 158], hot = dark ? [244, 114, 190] : [200, 30, 132];
+  const dark = v.theme !== 'latte', x0 = v.x0, span = v.x1 - v.x0, mid = x0 + span / 2;
+  const cols = Math.max(24, Math.min(110, Math.round(span / 16))), rows = 14, dx = span / (cols - 1);
+  const cP = Math.cos(.45), sP = Math.sin(.45), age = v.t % 2.8;
+  const head = v.pulse && age < 2.4 ? -3 * dx + (span + 6 * dx) * (age / 2.4) : -1e5;
+  const base = dark ? [64, 190, 170] : [30, 150, 135], hot = dark ? [244, 114, 190] : [200, 30, 132];
   for (let r = 0; r < rows; r++) {
-    const d = r / (rows - 1), k = .86 + .14 * d, y = v.y + (r - 2) * (6 + 2 * d);
-    for (let i = 0; i <= cols; i++) {
-      const flat = x0 + i * dx - shift, x = mid + (flat - mid) * k;
-      if (flat < x0 - .5 || flat > v.x1 + .5) continue;
-      const near = (flat - head) / (1.6 * dx), w = Math.exp(-near * near);
-      let ring = 0;
-      (v.ripples || []).forEach(f => { const e = (Math.abs(flat - f.x) - f.r) / 12; ring += Math.exp(-e * e) * f.A; });
-      const h = Math.max(w, Math.min(1, ring)), edge = Math.min(1, Math.min(flat - x0, v.x1 - flat) / (span * .12) + .15);
-      ctx.globalAlpha = (v.alpha === undefined ? 1 : v.alpha) * Math.max(0, edge) * (.4 + .35 * d + .25 * h);
-      ctx.fillStyle = `rgb(${base.map((c, n) => Math.round(c + (hot[n] - c) * h)).join(',')})`;
-      ctx.beginPath(); ctx.arc(x, y - w * 30 * k - Math.min(1, ring) * 9, (1.5 + .65 * d) * (1 + .55 * h), 0, 6.2832); ctx.fill();
+    const rn = (r - (rows - 1) / 2) / ((rows - 1) / 2), z = rn * 140;
+    for (let i = 0; i < cols; i++) {
+      const along = i * dx, near = (along - head) / (1.7 * dx), w = Math.exp(-near * near);
+      const y = 26 - w * 46 * (1 - .35 * Math.abs(rn)), yr = y * cP - z * sP, k = 650 / (650 + y * sP + z * cP);
+      ctx.globalAlpha = (v.alpha === undefined ? 1 : v.alpha) * (.3 + .7 * Math.max(0, Math.min(1, (k - .78) / .42)));
+      ctx.fillStyle = `rgb(${base.map((c, n) => Math.round(c + (hot[n] - c) * w)).join(',')})`;
+      ctx.beginPath(); ctx.arc(mid + (along - span / 2) * k, v.y + yr * k, 1.85 * k * (1 + .45 * w), 0, 6.2832); ctx.fill();
     }
   }
   ctx.globalAlpha = 1;

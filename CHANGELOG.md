@@ -3,8 +3,7 @@
 ## 1.2.2 (27 December 2026)
 
 - Quiet state shows still dots with a wave travelling from the ESP32 to the router.
-- The floor under the moving figure is level, on Simulation and Live.
-- Compact movement menu without empty space.
+- Movement menu without empty space: larger buttons and a visible scrollbar.
 
 ## 1.2.1 (25 December 2026) - security and consistency
 

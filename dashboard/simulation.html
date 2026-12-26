@@ -607,10 +607,16 @@ header .brand-home{background:none!important;box-shadow:none!important;border:0!
 .ae-th::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#ffb020 0 6px,#fff 7px);box-shadow:0 2px 6px #0003;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
 :root:not([data-theme=latte]) .ae-th{background:linear-gradient(120deg,#231b47,#54276f)!important}
 :root:not([data-theme=latte]) .ae-th::after{transform:translateX(26px);background:transparent;box-shadow:inset -7px -5px 0 0 #f4edff}</style>
-<style>.movement-menu{bottom:auto!important;height:max-content;align-content:start!important;grid-auto-rows:max-content;gap:4px!important;scrollbar-width:thin!important;scrollbar-color:rgba(192,38,211,.45) transparent}
-.movement-menu::before{padding:6px 10px 4px!important}
-.movement-menu::-webkit-scrollbar{display:block;width:6px}.movement-menu::-webkit-scrollbar-thumb{background:rgba(192,38,211,.45);border-radius:6px}.movement-menu::-webkit-scrollbar-track{background:transparent;margin:14px 0}
-.movement-option{min-height:48px!important}</style>
+<style>.movement-menu{bottom:auto!important;width:min(360px,calc(100vw - 28px))!important;max-height:min(262px,calc(100dvh - 170px))!important;grid-auto-rows:max-content;align-content:start!important;gap:6px!important;padding:0 6px 8px 10px!important;scrollbar-width:auto!important;scrollbar-color:auto!important;scroll-padding:34px 0 8px}
+.movement-menu::before{position:sticky;top:0;z-index:2;background:var(--pill);padding:12px 6px 6px!important}
+.movement-option{min-height:68px!important;padding:10px 12px!important;gap:14px!important}
+.movement-option .option-icon{width:44px!important;height:44px!important;flex-basis:44px!important;border-radius:13px!important}
+.movement-option .option-icon svg{width:22px!important;height:22px!important}
+.movement-option .option-copy b{font-size:15px!important}.movement-option .option-copy small{font-size:12px!important}
+.movement-menu::-webkit-scrollbar{display:block!important;width:10px}
+.movement-menu::-webkit-scrollbar-track{background:color-mix(in srgb,#c026d3 12%,transparent);border-radius:10px;margin:38px 0 12px}
+.movement-menu::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#7c3aed,#db2777);border-radius:10px;border:2px solid var(--pill)}
+@supports not selector(::-webkit-scrollbar){.movement-menu{scrollbar-width:thin!important;scrollbar-color:#c026d3 transparent!important}}</style>
 </head>
 <body>
 <header><a class="brand-home" href="/" aria-label="Aeris home"><img src="/favicon.svg" alt=""><span>Aeris</span></a></header>
@@ -829,7 +835,7 @@ const rgbH=value=>{const stops=[[0,[47,191,113]],[.35,[200,217,58]],[.65,[255,15
 const rgbG=(u,fall)=>{if(fall){const start=[217,58,48],end=[255,90,70],amount=1-u;return start.map((channel,index)=>channel+(end[index]-channel)*amount)}const low=[228,240,106],mid=[70,219,169],high=[61,140,240];return u<.5?low.map((channel,index)=>channel+(mid[index]-channel)*u*2):mid.map((channel,index)=>channel+(high[index]-channel)*(u-.5)*2)};
 function drawQuietSignal(){
  const{x0,x1,cy}=Z;
- AerisMovement.field(ctx,{x0,x1,y:cy+14,t:performance.now()/1000,pulse:!reduceMotion,theme:document.documentElement.dataset.theme==='latte'?'latte':'dark'})
+ AerisMovement.field(ctx,{x0,x1,y:cy,t:performance.now()/1000,pulse:!reduceMotion,theme:document.documentElement.dataset.theme==='latte'?'latte':'dark'})
 }
 /* AERIS: renderFrame now delegates all dot drawing (figure, hands, floor, ripples) to AerisMovement. The old pose()/bones()/bp() above are legacy and no longer called. */
 const aerisStage=AerisMovement.createStage({dots:1650,kind:'walk'});
