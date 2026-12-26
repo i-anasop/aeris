@@ -607,6 +607,10 @@ header .brand-home{background:none!important;box-shadow:none!important;border:0!
 .ae-th::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#ffb020 0 6px,#fff 7px);box-shadow:0 2px 6px #0003;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
 :root:not([data-theme=latte]) .ae-th{background:linear-gradient(120deg,#231b47,#54276f)!important}
 :root:not([data-theme=latte]) .ae-th::after{transform:translateX(26px);background:transparent;box-shadow:inset -7px -5px 0 0 #f4edff}</style>
+<style>.movement-menu{bottom:auto!important;height:max-content;align-content:start!important;grid-auto-rows:max-content;gap:4px!important;scrollbar-width:thin!important;scrollbar-color:rgba(192,38,211,.45) transparent}
+.movement-menu::before{padding:6px 10px 4px!important}
+.movement-menu::-webkit-scrollbar{display:block;width:6px}.movement-menu::-webkit-scrollbar-thumb{background:rgba(192,38,211,.45);border-radius:6px}.movement-menu::-webkit-scrollbar-track{background:transparent;margin:14px 0}
+.movement-option{min-height:48px!important}</style>
 </head>
 <body>
 <header><a class="brand-home" href="/" aria-label="Aeris home"><img src="/favicon.svg" alt=""><span>Aeris</span></a></header>
@@ -824,20 +828,8 @@ function updateSimulation(dt){T+=reduceMotion?0:dt;motionElapsed+=reduceMotion?0
 const rgbH=value=>{const stops=[[0,[47,191,113]],[.35,[200,217,58]],[.65,[255,154,43]],[1,[255,77,61]]];value=Math.max(0,Math.min(1,value));for(let index=1;index<stops.length;index++)if(value<=stops[index][0]){const before=stops[index-1],after=stops[index],ratio=(value-before[0])/(after[0]-before[0]);return before[1].map((channel,i)=>channel+(after[1][i]-channel)*ratio)}return[255,77,61]};
 const rgbG=(u,fall)=>{if(fall){const start=[217,58,48],end=[255,90,70],amount=1-u;return start.map((channel,index)=>channel+(end[index]-channel)*amount)}const low=[228,240,106],mid=[70,219,169],high=[61,140,240];return u<.5?low.map((channel,index)=>channel+(mid[index]-channel)*u*2):mid.map((channel,index)=>channel+(high[index]-channel)*(u-.5)*2)};
 function drawQuietSignal(){
- if(!D.length)initDots();
- const{x0,x1,cy}=Z,span=x1-x0,mx=(x0+x1)/2,sc=Math.min(1.3,Z.h/250),cP=Math.cos(.45),sP=Math.sin(.45);
- D.forEach(p=>{
-  const sample=signalBuffer[Math.floor(p.u*(signalBuffer.length-1))];
-  const X=x0+p.u*span-mx,Y=26-sample*85*(1-.4*Math.abs(p.rn)),Zz=p.rn*140;
-  p.x+=(X-p.x)*.2;p.y+=(Y-p.y)*.2;p.z+=(Zz-p.z)*.2;
-  const yr=p.y*cP-p.z*sP,z2=p.y*sP+p.z*cP,s=650/(650+z2),shade=rgbG(Math.max(0,Math.min(1,(p.y/sc+105)/215)),false);
-  const shimmer=.94+.06*Math.sin(T*1.7-p.u*5+p.rn*1.4);
-  ctx.globalAlpha=shimmer*(.3+.7*Math.max(0,Math.min(1,(s-.78)/.42)));
-  ctx.fillStyle=`rgb(${shade.map(Math.round).join(',')})`;
-  const radius=(1.7+.12*Math.sin(T*1.7-p.u*5+p.rn*1.4))*s*1.1;
-  ctx.beginPath();ctx.arc(mx+p.x*s,cy+yr*s,radius,0,6.3);ctx.fill()
- });
- ctx.globalAlpha=1
+ const{x0,x1,cy}=Z;
+ AerisMovement.field(ctx,{x0,x1,y:cy+14,t:performance.now()/1000,pulse:!reduceMotion,theme:document.documentElement.dataset.theme==='latte'?'latte':'dark'})
 }
 /* AERIS: renderFrame now delegates all dot drawing (figure, hands, floor, ripples) to AerisMovement. The old pose()/bones()/bp() above are legacy and no longer called. */
 const aerisStage=AerisMovement.createStage({dots:1650,kind:'walk'});
